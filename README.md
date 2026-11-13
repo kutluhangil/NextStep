@@ -1,20 +1,28 @@
 <div align="center">
 
-<img src="docs/media/hero.svg" alt="NextStep — one dashboard for every job application" width="100%">
+<img src="docs/media/hero.svg" alt="NextStep — an application card moves across the kanban to Offer while a CV gets its ATS score" width="100%">
 
 <p>
-  <a href="https://job-tracking-web-form.vercel.app"><img alt="Live" src="https://img.shields.io/badge/live-open%20NextStep-8b5cf6?style=for-the-badge&labelColor=080616"></a>
-  <img alt="React 19" src="https://img.shields.io/badge/React%2019-Tailwind%204-22d3ee?style=for-the-badge&labelColor=080616">
-  <img alt="Firebase" src="https://img.shields.io/badge/Firebase-auth%20%2B%20data-f472b6?style=for-the-badge&labelColor=080616">
-  <img alt="License" src="https://img.shields.io/badge/license-MIT-8b5cf6?style=for-the-badge&labelColor=080616">
+  <img alt="React" src="https://img.shields.io/badge/React%2019-Tailwind%204-8b7bff?style=for-the-badge&labelColor=3b2a6e">
+  <img alt="Firebase" src="https://img.shields.io/badge/Firebase-Auth%20%2B%20Firestore-ff8ad8?style=for-the-badge&labelColor=3b2a6e">
+  <img alt="Exports" src="https://img.shields.io/badge/export-Excel%20%C2%B7%20PDF%20%C2%B7%20JSON-4ee6b0?style=for-the-badge&labelColor=3b2a6e">
+  <img alt="License" src="https://img.shields.io/badge/license-MIT-8b7bff?style=for-the-badge&labelColor=3b2a6e">
 </p>
 
-<p><em>A bilingual job application tracker for serious job seekers.<br>
-Every company, recruiter, interview round and follow-up in one place, with AI help on your CV.</em></p>
+<p><em>A bilingual job application tracker: every company, recruiter, interview and follow-up in one place,<br>
+a board to see where each one stands, and an ATS check for the CV you send.</em></p>
 
-<img src="public/screen-dashboard.png" alt="The NextStep dashboard" width="100%">
+<a href="public/screen-dashboard.png"><img src="public/screen-dashboard.png" alt="The NextStep dashboard" width="100%"></a>
 
 </div>
+
+<img src="docs/media/divider.svg" width="100%" alt="">
+
+## The idea
+
+A job search turns into a spreadsheet with forty rows and no memory: which version of the CV went where, who the recruiter was, when the technical round is, whether anyone ever answered. NextStep keeps all of that per application, shows it as a list or a kanban board, reminds you when something has gone quiet, and checks your CV before you send it.
+
+> **The CV never leaves your browser to be scored.** The PDF is read with `pdf.js` on the page and scored by a plain function: keywords, sections, length and contact details. Gemini is only asked for advice when you open the chat.
 
 <img src="docs/media/divider.svg" width="100%" alt="">
 
@@ -22,14 +30,19 @@ Every company, recruiter, interview round and follow-up in one place, with AI he
 
 | | |
 |---|---|
-| **Live dashboard** | Totals, this month, in progress and offers, plus recent activity. |
-| **Kanban board** | Applications grouped by status at a glance. |
-| **Rich tracking** | Role, salary range, location, work type, contract, HR contact, interview dates, reminders and tags. |
-| **Detail and edit** | A full edit page per application and a side panel for quick looks. |
-| **Filters** | Search by company or role, filter across ten statuses, sort by date or company. |
-| **Export and import** | Excel, PDF and JSON backups, and restore from JSON. |
-| **CV analysis** | Drop a PDF to get an ATS score across five categories, then chat with Gemini for tailored feedback. |
-| **Analytics** | Funnel and response-rate charts. |
+| **Dashboard** | Totals, this month, in progress and offers, plus recent activity. |
+| **List and kanban** | Switch between a sortable list and a board grouped by status. |
+| **Ten statuses** | In progress, awaiting interview, technical interview, HR interview, case / assignment, offer received, positive, rejected, cancelled, no response. |
+| **Rich records** | Role, country, work type (remote, hybrid, office), contract (full-time, part-time, internship, contract, freelance), salary range with currency and period, platform, CV version, motivation, test link, HR name and email, interview date and notes, follow-up date, offer amount, rejection reason, priority, tags and notes. |
+| **Edit and quick view** | A full edit page per application and a side panel for a quick look. |
+| **Filters** | Search by company or role, filter by status, sort by date or company. |
+| **Reminders** | Follow-up dates and a nudge for applications that have gone inactive. |
+| **Export and import** | Excel (SheetJS), PDF (jsPDF tables) and JSON backups; restore from JSON. |
+| **CV analysis** | Drop a PDF and get an ATS score out of 100 with tips for what is missing. |
+| **Career chat** | A Gemini widget for CV and interview advice. |
+| **Analytics** | An application funnel, status breakdown and monthly trends. |
+| **TR / EN, light and dark** | A language provider for both languages and a theme switch. |
+| **Feedback** | A feedback form in settings, sent through EmailJS. |
 
 <table>
   <tr>
@@ -38,17 +51,55 @@ Every company, recruiter, interview round and follow-up in one place, with AI he
     <td width="33%"><img src="public/screen-analytics.png" alt="Analytics"></td>
   </tr>
   <tr>
-    <td align="center"><code>applications</code></td>
-    <td align="center"><code>cv</code> · ATS score</td>
-    <td align="center"><code>analytics</code></td>
+    <td align="center"><code>/applications</code></td>
+    <td align="center"><code>/cv</code> · ATS score</td>
+    <td align="center"><code>/analytics</code></td>
   </tr>
 </table>
 
 <img src="docs/media/divider.svg" width="100%" alt="">
 
+## How the ATS score adds up
+
+| Part | Points | What it checks |
+|---|---|---|
+| Keywords | 30 | Common skill and role keywords found in the text |
+| Sections | 25 | Experience, education, skills and contact headings (in English or Turkish) |
+| Length | 20 | Full marks from about 300 words |
+| Email | 10 | An email address is present |
+| Phone | 10 | A phone number is present |
+| Links | 5 | GitHub, LinkedIn, a portfolio or Behance |
+
+Each missing part turns into a tip, and the result can be saved to your account.
+
+<img src="docs/media/divider.svg" width="100%" alt="">
+
+## How it fits together
+
+```mermaid
+flowchart LR
+  U[You] --> APP[React 19 · Vite<br/>zustand store]
+  APP <--> FS[(Firestore<br/>applications · CV analyses)]
+  APP --> AUTH[Firebase Auth<br/>email · Google]
+  CV[CV PDF] --> PDFJS[pdf.js in the browser] --> ATS[ATS score]
+  APP --> GEM[Gemini · career chat]
+  APP --> EXP[Excel · PDF · JSON]
+```
+
+| Route | Page |
+|---|---|
+| `/` | Landing page |
+| `/login` · `/register` · `/forgot-password` | Auth |
+| `/dashboard` · `/analytics` | Overview and charts |
+| `/applications` · `/add` · `/edit/:id` | The tracker |
+| `/cv` | CV analysis |
+| `/settings` | Language, theme, export / import, feedback |
+
+<img src="docs/media/divider.svg" width="100%" alt="">
+
 ## Türkçe özet
 
-**NextStep**, iş arayanlar için iki dilli bir başvuru takip uygulaması. Dağınık tablolar yerine her şirketi, işe alım sorumlusunu, mülakat turunu ve takip hatırlatmasını tek panelde tutuyor. Kanban görünümü, gelişmiş filtreler, Excel/PDF/JSON dışa aktarma ve PDF olarak yüklenen CV için ATS puanı ile Gemini destekli geri bildirim var.
+**NextStep**, iş arayanlar için iki dilli bir başvuru takip uygulaması. Her şirketi, işe alım sorumlusunu, mülakat tarihini, maaş aralığını, CV sürümünü ve takip hatırlatmasını tek kayıtta tutuyor; başvurular liste ya da on durumlu Kanban panosunda görünüyor. Excel, PDF ve JSON dışa aktarma, JSON'dan geri yükleme, analitik grafikler ve CV için 100 üzerinden ATS puanı var. CV tarayıcıda okunup puanlanıyor; Gemini yalnızca sohbet penceresinde tavsiye için kullanılıyor.
 
 <img src="docs/media/divider.svg" width="100%" alt="">
 
@@ -58,17 +109,21 @@ Every company, recruiter, interview round and follow-up in one place, with AI he
 npm install
 npm run dev      # http://localhost:5173
 npm run build
+npm run lint
 ```
 
+`.env` takes the seven `VITE_FIREBASE_*` values, `VITE_GEMINI_API_KEY` for the career chat and the three `VITE_EMAILJS_*` values for the feedback form.
+
 ```
-src/pages/        dashboard, applications, add / edit, CV, analytics, settings
-src/components/   cards, kanban, filters, charts, modals
-src/store/        zustand state
-src/lib/          Firebase, export, ATS scoring
+src/pages/            Landing, auth, Dashboard, Applications, Add / Edit, Analytics, CV, Settings
+src/components/       layout (navbar, about), common (Gemini widget, floating dock, reveal), analytics
+src/store/            useAppStore: the application model and statuses
+src/lib/              firebase, auth and Firestore services, i18n, safe storage
+public/               screenshots
 ```
 
 <div align="center">
 <br>
 <a href="https://github.com/kutluhangil"><img src="docs/media/signature.svg" width="100%" alt="Built by kutluhangil"></a>
-<sub>Built during a job hunt, for the next one.</sub>
+<sub>MIT licensed · track jobs, polish CVs, land offers · companies and scores in the banner are invented.</sub>
 </div>
