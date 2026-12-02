@@ -2,37 +2,23 @@ import { useState, useRef, useEffect } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
 import { useAppStore } from '../../store/useAppStore';
 import { useLanguage } from '../../lib/i18n';
-
-const GEMINI_API_KEY = import.meta.env.VITE_GEMINI_API_KEY as string | undefined;
+import { generateWithGemini, type GeminiContent } from '../../lib/gemini';
 
 interface Message { role: 'user' | 'model'; text: string; }
 
 async function sendToGemini(messages: Message[], lang: string, appCount: number): Promise<string> {
-    if (!GEMINI_API_KEY) return lang === 'tr'
-        ? '⚠️ Gemini API anahtarı bulunamadı. `.env.local` dosyasına VITE_GEMINI_API_KEY ekleyin.'
-        : '⚠️ Gemini API key not found. Add VITE_GEMINI_API_KEY to .env.local.';
-
     const systemCtx = lang === 'tr'
         ? `Sen NextStep adlı iş başvuru takip uygulamasında çalışan kariyer koçu Gemini'sin. Kullanıcının şu an ${appCount} başvurusu var. Türkçe yanıt ver. Kısa ve net ol.`
         : `You are Gemini, a career coaching assistant in NextStep job tracking app. The user has ${appCount} job applications. Reply concisely in English.`;
 
-    const contents = [
+    const contents: GeminiContent[] = [
         { role: 'user', parts: [{ text: systemCtx }] },
         { role: 'model', parts: [{ text: lang === 'tr' ? 'Merhaba! Kariyer konusunda sana nasıl yardımcı olabilirim?' : 'Hi! How can I help you with your career today?' }] },
         ...messages.map(m => ({ role: m.role, parts: [{ text: m.text }] })),
     ];
 
-    const res = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/gemini-1.5-flash:generateContent?key=${GEMINI_API_KEY}`, {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ contents }),
-    });
-    if (!res.ok) {
-        const errBody = await res.json().catch(() => ({}));
-        throw new Error(errBody?.error?.message ?? `API error ${res.status}`);
-    }
-    const json = await res.json();
-    return json.candidates?.[0]?.content?.parts?.[0]?.text ?? (lang === 'tr' ? 'Yanıt alınamadı.' : 'No response received.');
+    const text = await generateWithGemini(contents);
+    return text || (lang === 'tr' ? 'Yanıt alınamadı.' : 'No response received.');
 }
 
 export function GeminiWidget() {

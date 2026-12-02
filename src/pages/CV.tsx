@@ -6,6 +6,7 @@ import { useDocumentTitle } from '../hooks/useDocumentTitle';
 import { useAppStore } from '../store/useAppStore';
 import { useDark } from '../hooks/useDark';
 import { Trash2 } from 'lucide-react';
+import { generateWithGemini } from '../lib/gemini';
 
 // Use bundled worker inline
 pdfjsLib.GlobalWorkerOptions.workerSrc = new URL(
@@ -51,25 +52,13 @@ function computeATSScore(text: string): { score: number; breakdown: Record<strin
     };
 }
 
-const GEMINI_API_KEY = import.meta.env.VITE_GEMINI_API_KEY as string | undefined;
-
 async function askGemini(cvText: string, userQ: string, lang: string): Promise<string> {
-    if (!GEMINI_API_KEY) return lang === 'tr'
-        ? 'Gemini API anahtarı bulunamadı. .env.local dosyasına VITE_GEMINI_API_KEY ekleyin.'
-        : 'Gemini API key not found. Add VITE_GEMINI_API_KEY to .env.local.';
-
     const systemPrompt = lang === 'tr'
         ? `Sen bir kariyer koçu ve CV uzmanısın. Kullanıcının CV'sini analiz et ve yardımcı ol. CV:\n\n${cvText.slice(0, 8000)}`
         : `You are a career coach and CV expert. Analyze the user's CV and help them. CV:\n\n${cvText.slice(0, 8000)}`;
 
-    const res = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/gemini-2.0-flash:generateContent?key=${GEMINI_API_KEY}`, {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ contents: [{ parts: [{ text: `${systemPrompt}\n\n${userQ}` }] }] }),
-    });
-    if (!res.ok) throw new Error('Gemini API error');
-    const data = await res.json();
-    return data.candidates?.[0]?.content?.parts?.[0]?.text ?? 'Yanıt alınamadı.';
+    const text = await generateWithGemini([{ parts: [{ text: `${systemPrompt}\n\n${userQ}` }] }]);
+    return text || (lang === 'tr' ? 'Yanıt alınamadı.' : 'No response received.');
 }
 
 // ── CV Sections Parser ─────────────────────────────────────────────

@@ -112,7 +112,7 @@ npm run build
 npm run lint
 ```
 
-`.env` takes the seven `VITE_FIREBASE_*` values, `VITE_GEMINI_API_KEY` for the career chat and the three `VITE_EMAILJS_*` values for the feedback form.
+`.env` takes the seven `VITE_FIREBASE_*` values, `GEMINI_API_KEY` for the career chat (read only by the `api/gemini.ts` server function, never bundled) and the three `VITE_EMAILJS_*` values for the feedback form.
 
 ```
 src/pages/            Landing, auth, Dashboard, Applications, Add / Edit, Analytics, CV, Settings
