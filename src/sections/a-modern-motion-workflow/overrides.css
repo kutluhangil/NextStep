@@ -1,6 +1,0 @@
-@scope (.a-modern-motion-workflow-root) {
-  .bottom-row { align-items: stretch; }
-  .bottom-row > .card { justify-content: space-between; }
-  .integration-content { flex: none; }
-  .button:hover { transition: background-color .15s; }
-}

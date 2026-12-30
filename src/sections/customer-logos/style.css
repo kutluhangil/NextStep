@@ -1,0 +1,13 @@
+@scope (.customer-logos-root) {
+  .customer-logos { width: 100%; padding: 40px 32px 8px; }
+  p { margin: 0; text-align: center; font-size: 14px; opacity: .5; }
+  .logo-grid { display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); column-gap: 20px; }
+  .slot { display: flex; align-items: center; justify-content: center; height: 88px; text-align: center; font-size: clamp(16px, 1.55vw, 23px); font-weight: 600; line-height: 1.05; letter-spacing: -.04em; transition: opacity 1s ease; }
+  .slot.faded { opacity: 0; }
+  @media (max-width: 950px) {
+    .customer-logos { padding: 32px 24px 12px; }
+    .logo-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+    .slot { height: 60px; font-size: 18px; }
+    .slot:nth-child(n + 4) { display: none; }
+  }
+}

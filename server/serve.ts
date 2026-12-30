@@ -28,6 +28,12 @@ const SECURITY_HEADERS = {
   'X-Content-Type-Options': 'nosniff',
 };
 
+function cacheFor(pathname: string) {
+  if (pathname.startsWith('/assets/')) return 'public, max-age=31536000, immutable';
+  if (pathname.startsWith('/landing/') && extname(pathname)) return 'public, max-age=86400';
+  return 'no-cache';
+}
+
 function sendText(res: ServerResponse, status: number, body: string) {
   res.writeHead(status, { ...SECURITY_HEADERS, 'Content-Type': 'text/plain; charset=utf-8', 'Cache-Control': 'no-store' });
   res.end(body);
@@ -49,7 +55,7 @@ async function serveFile(req: IncomingMessage, res: ServerResponse, pathname: st
     ...SECURITY_HEADERS,
     'Content-Type': TYPES[extname(file)] ?? 'application/octet-stream',
     'Content-Length': info.size,
-    'Cache-Control': pathname.startsWith('/assets/') ? 'public, max-age=31536000, immutable' : 'no-cache',
+    'Cache-Control': cacheFor(pathname),
   });
   if (req.method === 'HEAD') return res.end();
   await pipeline(createReadStream(file), res);

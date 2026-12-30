@@ -8,7 +8,6 @@ import { useDocumentTitle } from '../../hooks/useDocumentTitle';
 import { safeStorage } from '../../lib/safeStorage';
 import { AuthShell } from '../../components/auth/AuthShell';
 import { useLanguage } from '../../lib/i18n';
-import type { MascotMood } from '../../components/mascots';
 
 const Login = () => {
     const { lang } = useLanguage();
@@ -20,7 +19,6 @@ const Login = () => {
     const [loading, setLoading] = useState(false);
     const [error, setError] = useState('');
     const [showPass, setShowPass] = useState(false);
-    const [focusField, setFocusField] = useState<'none' | 'email' | 'password'>('none');
 
     const login = useAppStore(state => state.login);
     const navigate = useNavigate();
@@ -32,31 +30,6 @@ const Login = () => {
             setRememberMe(true);
         }
     }, []);
-
-    const mascotMood: MascotMood = error
-        ? 'confused'
-        : focusField === 'password'
-          ? showPass
-              ? 'peek'
-              : 'coverEyes'
-          : loading
-            ? 'celebrate'
-            : 'idle';
-
-    const mascotCaption =
-        focusField === 'password' && !showPass
-            ? lang === 'tr'
-                ? 'Merak etme, şifrene bakmıyoruz!'
-                : "Don't worry, we're covering our eyes!"
-            : focusField === 'password' && showPass
-              ? lang === 'tr'
-                  ? 'Şifre açık, tek gözle kontrol ediyoruz.'
-                  : 'Password visible — peeking carefully.'
-              : error
-                ? lang === 'tr'
-                    ? 'Hmm, bilgileri tekrar kontrol edelim.'
-                    : "Hmm, let's double-check those details."
-                : undefined;
 
     const handleGoogleLogin = async () => {
         if (loading) return;
@@ -121,57 +94,50 @@ const Login = () => {
         <AuthShell
             title={lang === 'tr' ? 'Tekrar hoş geldin' : 'Welcome back'}
             subtitle={lang === 'tr' ? 'NextStep hesabına giriş yap.' : 'Sign in to your NextStep account.'}
-            mascotMood={mascotMood}
-            mascotLook={{ x: focusField === 'email' ? Math.min(1, email.length / 18) : 0.4, y: focusField === 'email' ? 0.2 : 0 }}
-            mascotCaption={mascotCaption}
         >
             <form onSubmit={handleLogin} className="flex flex-col gap-4">
                 {error && (
-                    <div className="rounded-xl border border-rose-200 bg-rose-50 px-4 py-3 text-[13px] font-semibold text-rose-700">
+                    <div className="rounded-xl border border-rose-500/25 bg-rose-500/8 px-4 py-3 text-[13px] font-medium text-rose-600">
                         {error}
                     </div>
                 )}
 
                 <div>
-                    <label className="mb-1.5 block text-[12px] font-semibold text-[#52525b]">
+                    <label className="mb-1.5 block text-[12px] font-medium text-ns-muted">
                         {lang === 'tr' ? 'E-posta' : 'Email'}
                     </label>
                     <input
                         type="email"
                         value={email}
-                        onFocus={() => setFocusField('email')}
-                        onBlur={() => setFocusField('none')}
                         onChange={e => setEmail(e.target.value)}
                         autoComplete="email"
                         inputMode="email"
                         pattern="[a-zA-Z0-9._%+\-]+@[a-zA-Z0-9.\-]+\.[a-zA-Z]{2,}"
-                        className="w-full rounded-xl border border-[#e4e4e7] bg-[#fafafa] px-4 py-3 text-base sm:text-sm font-medium text-[#09090b] outline-none transition-all placeholder:text-[#a1a1aa] focus:border-[#009f93] focus:bg-white focus:ring-2 focus:ring-[#009f93]/15"
+                        className="w-full rounded-xl border border-ns-border bg-ns-surface px-4 py-3 text-base sm:text-sm font-medium text-ns-ink outline-none transition-all placeholder:text-ns-muted focus:border-ns-ink focus:bg-ns-bg focus:ring-2 focus:ring-ns-ink"
                         placeholder="ornek@email.com"
                         required
                     />
                 </div>
 
                 <div>
-                    <label className="mb-1.5 block text-[12px] font-semibold text-[#52525b]">
+                    <label className="mb-1.5 block text-[12px] font-medium text-ns-muted">
                         {lang === 'tr' ? 'Şifre' : 'Password'}
                     </label>
                     <div className="relative">
                         <input
                             type={showPass ? 'text' : 'password'}
                             value={password}
-                            onFocus={() => setFocusField('password')}
-                            onBlur={() => setFocusField('none')}
                             onChange={e => setPassword(e.target.value)}
                             autoComplete="current-password"
                             minLength={6}
-                            className="w-full rounded-xl border border-[#e4e4e7] bg-[#fafafa] px-4 py-3 pr-11 text-base sm:text-sm font-medium text-[#09090b] outline-none transition-all placeholder:text-[#a1a1aa] focus:border-[#009f93] focus:bg-white focus:ring-2 focus:ring-[#009f93]/15"
+                            className="w-full rounded-xl border border-ns-border bg-ns-surface px-4 py-3 pr-11 text-base sm:text-sm font-medium text-ns-ink outline-none transition-all placeholder:text-ns-muted focus:border-ns-ink focus:bg-ns-bg focus:ring-2 focus:ring-ns-ink"
                             placeholder="••••••••"
                             required
                         />
                         <button
                             type="button"
                             onClick={() => setShowPass(p => !p)}
-                            className="absolute right-3.5 top-1/2 -translate-y-1/2 text-[#71717a] hover:text-[#09090b] transition-colors cursor-pointer"
+                            className="absolute right-3.5 top-1/2 -translate-y-1/2 text-ns-muted hover:text-ns-ink transition-colors cursor-pointer"
                             tabIndex={-1}
                             aria-label={showPass ? 'Hide password' : 'Show password'}
                         >
@@ -186,15 +152,15 @@ const Login = () => {
                             type="checkbox"
                             checked={rememberMe}
                             onChange={e => setRememberMe(e.target.checked)}
-                            className="w-4 h-4 rounded accent-[#009f93] cursor-pointer"
+                            className="w-4 h-4 rounded accent-ns-ink cursor-pointer"
                         />
-                        <span className="text-[13px] font-medium text-[#52525b]">
+                        <span className="text-[13px] font-medium text-ns-muted">
                             {lang === 'tr' ? 'Beni hatırla' : 'Remember me'}
                         </span>
                     </label>
                     <Link
                         to="/forgot-password"
-                        className="text-[13px] font-semibold text-[#009f93] hover:text-[#008b80] transition-colors"
+                        className="text-[13px] font-medium text-ns-ink hover:opacity-60 transition-colors"
                     >
                         {lang === 'tr' ? 'Şifremi unuttum' : 'Forgot password?'}
                     </Link>
@@ -204,7 +170,7 @@ const Login = () => {
                     type="submit"
                     disabled={loading || !email || !password}
                     whileTap={{ scale: 0.98 }}
-                    className="mt-2 w-full ns-btn-teal py-3.5 text-[14.5px] flex items-center justify-center gap-2 disabled:opacity-50 disabled:cursor-not-allowed cursor-pointer"
+                    className="mt-2 w-full ns-btn-primary py-3.5 text-[14.5px] flex items-center justify-center gap-2 disabled:opacity-50 disabled:cursor-not-allowed cursor-pointer"
                 >
                     {loading && <Loader2 className="w-4 h-4 animate-spin" />}
                     {loading
@@ -219,10 +185,10 @@ const Login = () => {
 
             <div className="relative my-5">
                 <div className="absolute inset-0 flex items-center">
-                    <div className="w-full border-t border-[#e4e4e7]" />
+                    <div className="w-full border-t border-ns-border" />
                 </div>
                 <div className="relative flex justify-center">
-                    <span className="bg-white px-3 text-xs font-medium text-[#a1a1aa]">
+                    <span className="bg-ns-bg px-3 text-xs font-medium text-ns-muted">
                         {lang === 'tr' ? 'veya' : 'or'}
                     </span>
                 </div>
@@ -232,7 +198,7 @@ const Login = () => {
                 type="button"
                 onClick={handleGoogleLogin}
                 disabled={loading}
-                className="w-full flex items-center justify-center gap-2.5 rounded-xl border border-[#e4e4e7] bg-white py-3 text-[14px] font-semibold text-[#18181b] hover:bg-[#fafafa] transition-colors disabled:opacity-50 cursor-pointer"
+                className="w-full flex items-center justify-center gap-2.5 rounded-full border border-ns-border bg-ns-bg py-3 text-[14px] font-medium text-ns-ink hover:bg-ns-surface transition-colors disabled:opacity-50 cursor-pointer"
             >
                 <svg width="18" height="18" viewBox="0 0 48 48" aria-hidden="true">
                     <path fill="#FFC107" d="M43.6 20H24v8h11.3C33.6 33.8 29.3 37 24 37c-7.2 0-13-5.8-13-13s5.8-13 13-13c3.1 0 5.9 1.1 8.1 2.9l5.7-5.7C34.5 5.1 29.5 3 24 3 12.4 3 3 12.4 3 24s9.4 21 21 21c10.5 0 20-7.5 20-21 0-1.3-.1-2.7-.4-4z" />
@@ -243,9 +209,9 @@ const Login = () => {
                 {lang === 'tr' ? 'Google ile Giriş Yap' : 'Continue with Google'}
             </button>
 
-            <p className="mt-6 text-center text-[13.5px] text-[#71717a]">
+            <p className="mt-6 text-center text-[13.5px] text-ns-muted">
                 {lang === 'tr' ? 'Hesabın yok mu?' : "Don't have an account?"}{' '}
-                <Link to="/register" className="font-semibold text-[#009f93] hover:text-[#008b80]">
+                <Link to="/register" className="font-medium text-ns-ink hover:opacity-60">
                     {lang === 'tr' ? 'Ücretsiz kayıt ol' : 'Sign up free'}
                 </Link>
             </p>

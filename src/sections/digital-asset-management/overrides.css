@@ -1,6 +1,0 @@
-@scope (.digital-asset-management-root) {
-  @media (min-width: 768px) and (max-width: 1279px) {
-    .digital-assets { gap: 24px; }
-    .asset-collage { width: 100%; right: 0; }
-  }
-}

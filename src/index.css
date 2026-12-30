@@ -1,66 +1,43 @@
 @import "tailwindcss";
+@import "@fontsource-variable/inter-tight";
 
 /* The theme is an app setting, not the OS preference. */
 @custom-variant dark (&:where([data-theme="dark"], [data-theme="dark"] *));
 
-@theme {
-  --font-display: 'DM Sans', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
-  --font-sans: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;
-
-  /* LottieFiles + Family.co Design Tokens */
-  --color-ns-bg: #ffffff;
-  --color-ns-surface: #fafafa;
-  --color-ns-surface-2: #f4f4f5;
-  --color-ns-border: #e4e4e7;
-  --color-ns-ink: #09090b;
-  --color-ns-muted: #71717a;
-  --color-ns-subtle: #a1a1aa;
-
-  /* Signature Lottie Teal & Accent Palette */
-  --color-ns-teal: #009f93;
-  --color-ns-teal-hover: #008b80;
-  --color-ns-mint: #00ddb3;
-  --color-ns-yellow: #f4b400;
-  --color-ns-pink: #ff6bd6;
-  --color-ns-blue: #2d7ff9;
-  --color-ns-orange: #ff7a2f;
-  --color-ns-purple: #9b6bff;
-
-  --color-background: var(--color-ns-bg);
-  --color-foreground: var(--color-ns-ink);
+@theme inline {
+  --font-sans: 'Inter Tight Variable', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;
+  --color-ns-bg: var(--ns-bg);
+  --color-ns-surface: var(--ns-surface);
+  --color-ns-surface-2: var(--ns-surface-2);
+  --color-ns-border: var(--ns-border);
+  --color-ns-ink: var(--ns-ink);
+  --color-ns-muted: var(--ns-muted);
 }
 
 :root,
 [data-theme="light"] {
-  --ns-limb: #0b3534;
   --ns-bg: #ffffff;
-  --ns-surface: #fafafa;
-  --ns-surface-2: #f4f4f5;
-  --ns-border: #e4e4e7;
-  --ns-ink: #09090b;
-  --ns-muted: #71717a;
-  --ns-teal: #009f93;
-  --ns-teal-hover: #008b80;
-  --ns-mint: #00ddb3;
+  --ns-surface: #f5f5f3;
+  --ns-surface-2: #ebebe8;
+  --ns-border: #e3e3df;
+  --ns-ink: #0a0a0a;
+  --ns-muted: #6b6b67;
+  color-scheme: light;
 }
 
 [data-theme="dark"] {
-  --ns-limb: #4fa69b;
-  --ns-bg: #09090b;
-  --ns-surface: #141416;
-  --ns-surface-2: #18181b;
-  --ns-border: #27272a;
-  --ns-ink: #fafafa;
-  --ns-muted: #a1a1aa;
-  --ns-teal: #00c9a7;
-  --ns-teal-hover: #00ddb3;
+  --ns-bg: #0a0a0a;
+  --ns-surface: #171716;
+  --ns-surface-2: #262624;
+  --ns-border: #2c2c2a;
+  --ns-ink: #f5f5f3;
+  --ns-muted: #a3a39d;
+  color-scheme: dark;
 }
 
 html {
   scroll-behavior: smooth;
-  font-family: var(--font-sans);
-  overflow-x: hidden;
-  max-width: 100vw;
+  overflow-x: clip;
 }
 
 body {
@@ -69,83 +46,56 @@ body {
   font-family: var(--font-sans);
   -webkit-font-smoothing: antialiased;
   -moz-osx-font-smoothing: grayscale;
-  overflow-x: hidden;
-  max-width: 100vw;
-}
-
-h1, h2, h3, h4, .font-display {
-  font-family: var(--font-display);
+  overflow-x: clip;
 }
 
 ::selection {
-  background-color: #009f93;
+  background-color: #0055ff;
   color: #ffffff;
+}
+
+:focus-visible {
+  outline: 2px solid #0055ff;
+  outline-offset: 2px;
 }
 
 @layer utilities {
   .ns-page-title {
-    font-family: var(--font-display);
-    font-optical-sizing: none;
-    font-size: clamp(34px, 4.4vw, 56px);
+    font-size: clamp(40px, 4.4vw, 64px);
     font-weight: 500;
-    line-height: 1.1;
-    letter-spacing: -0.04em;
-    margin-bottom: 8px;
+    line-height: 1;
+    letter-spacing: -.03em;
+    margin-bottom: 12px;
   }
 
-  .ns-btn-teal {
-    background-color: #009f93;
-    color: #ffffff;
-    font-weight: 500;
-    border-radius: 12px;
-    transition: transform 0.18s cubic-bezier(0.22, 1, 0.36, 1), background-color 0.18s ease, box-shadow 0.2s ease;
+  .ns-btn-primary,
+  .ns-btn-outline {
+    font-weight: 450;
+    border-radius: 36px;
+    transition: opacity .2s ease, background-color .2s ease;
   }
 
-  .ns-btn-teal:hover {
-    background-color: #008b80;
-    box-shadow: 0 8px 22px -8px rgba(0, 159, 147, 0.55);
-    transform: translateY(-1px);
+  .ns-btn-primary {
+    background-color: var(--ns-ink);
+    color: var(--ns-bg);
   }
 
-  .ns-btn-teal:active {
-    transform: scale(0.98);
+  .ns-btn-primary:hover:not(:disabled) {
+    opacity: .7;
   }
 
   .ns-btn-outline {
     background-color: var(--ns-bg);
     color: var(--ns-ink);
-    border: 1px solid var(--ns-border);
-    font-weight: 500;
-    border-radius: 12px;
-    transition: transform 0.18s cubic-bezier(0.22, 1, 0.36, 1), background-color 0.18s ease, border-color 0.18s ease;
+    box-shadow: inset 0 0 0 1px var(--ns-border);
   }
 
-  .ns-btn-outline:hover {
-    background-color: var(--ns-surface-2);
-    border-color: #d4d4d8;
-    transform: translateY(-1px);
-  }
-
-  [data-theme="dark"] .ns-btn-outline:hover {
-    border-color: #3f3f46;
-  }
-
-  .glass-dock {
-    background: rgba(255, 255, 255, 0.86);
-    backdrop-filter: blur(20px);
-    -webkit-backdrop-filter: blur(20px);
-    border: 1px solid rgba(9, 9, 11, 0.08);
-    box-shadow: 0 12px 36px -8px rgba(9, 9, 11, 0.14), 0 2px 8px rgba(9, 9, 11, 0.05);
-  }
-
-  [data-theme="dark"] .glass-dock {
-    background: rgba(20, 20, 22, 0.88);
-    border-color: rgba(255, 255, 255, 0.1);
-    box-shadow: 0 16px 40px -8px rgba(0, 0, 0, 0.65);
+  .ns-btn-outline:hover:not(:disabled) {
+    background-color: var(--ns-surface);
   }
 }
 
-/* Mobile-first safe typography & tap targets */
+/* Smaller text makes iOS zoom into the field. */
 @media (max-width: 640px) {
   input,
   select,
@@ -154,14 +104,19 @@ h1, h2, h3, h4, .font-display {
   }
 
   button,
-  [role="button"],
-  a.btn {
-    min-height: 44px;
+  [role="button"] {
+    min-height: 40px;
   }
 }
 
 @media (hover: none) {
   body {
     -webkit-tap-highlight-color: transparent;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
   }
 }

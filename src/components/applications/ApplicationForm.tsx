@@ -11,29 +11,21 @@ import {
     Loader2,
     AlertCircle,
 } from 'lucide-react';
-import type { Application, ApplicationStatus, WorkType, ContractType, SalaryPeriod } from '../../store/useAppStore';
-import { useDark } from '../../hooks/useDark';
+import type { Application, WorkType, ContractType, SalaryPeriod } from '../../store/useAppStore';
 import { useLanguage } from '../../lib/i18n';
-import { StarNekoMascot, BeatsMascot } from '../mascots';
-
-const STATUSES: ApplicationStatus[] = [
-    'Süreçte',
-    'Görüşme Bekleniyor',
-    'Teknik Mülakat',
-    'İK Mülakatı',
-    'Vaka / Ödev',
-    'Teklif Alındı',
-    'Olumlu',
-    'Reddedildi',
-    'İptal',
-    'Yanıt Yok',
-];
+import { PLATFORMS } from '../../lib/platforms';
+import { STATUSES } from '../../lib/statuses';
 
 const WORK_TYPES: WorkType[] = ['Uzaktan', 'Hibrit', 'Ofis', 'Belirtilmedi'];
 const CONTRACT_TYPES: ContractType[] = ['Tam Zamanlı', 'Yarı Zamanlı', 'Staj', 'Sözleşmeli', 'Freelance'];
 const SALARY_PERIODS: SalaryPeriod[] = ['Aylık', 'Yıllık'];
 const CURRENCIES = ['TRY', 'USD', 'EUR', 'GBP'];
-const PLATFORMS = ['LinkedIn', 'Kariyer.net', 'Indeed', 'Glassdoor', 'Wellfound', 'Şirket Sitesi', 'Referans', 'Diğer'];
+const OPTION_EN: Record<string, string> = {
+    Uzaktan: 'Remote', Hibrit: 'Hybrid', Ofis: 'On-site', Belirtilmedi: 'Not specified',
+    'Tam Zamanlı': 'Full-time', 'Yarı Zamanlı': 'Part-time', Staj: 'Internship', Sözleşmeli: 'Contract',
+    Aylık: 'Monthly', Yıllık: 'Yearly', Düşük: 'Low', Orta: 'Medium', Yüksek: 'High',
+    'Şirket Sitesi': 'Company site', Referans: 'Referral', Diğer: 'Other',
+};
 const PRIORITIES: ('Düşük' | 'Orta' | 'Yüksek')[] = ['Düşük', 'Orta', 'Yüksek'];
 
 const DEFAULT_APPLICATION_FORM: Omit<Application, 'id' | 'no' | 'createdAt'> = {
@@ -80,8 +72,8 @@ export const ApplicationForm: React.FC<ApplicationFormProps> = ({
     onSubmit,
     onCancel,
 }) => {
-    const isDark = useDark();
     const { lang } = useLanguage();
+    const optionLabel = (value: string) => (lang === 'en' && OPTION_EN[value]) || value;
     const [form, setForm] = useState<Omit<Application, 'id' | 'no' | 'createdAt'>>({
         ...DEFAULT_APPLICATION_FORM,
         ...initialValues,
@@ -90,22 +82,14 @@ export const ApplicationForm: React.FC<ApplicationFormProps> = ({
     const [submitting, setSubmitting] = useState(false);
     const [savedToast, setSavedToast] = useState(false);
 
-    const cardCls = isDark
-        ? 'bg-[#18181b] border-transparent text-white'
-        : 'bg-[#f4f4f5] border-transparent text-[#09090b]';
-    const headerBorder = isDark ? 'border-[#27272a]' : 'border-[#e4e4e7]';
-    const muted = isDark ? 'text-zinc-400' : 'text-zinc-500';
+    const cardCls = 'bg-ns-surface border-transparent text-ns-ink';
+    const headerBorder = 'border-ns-border';
+    const muted = 'text-ns-muted';
     const inputCls = (hasErr?: boolean) =>
-        `w-full rounded-xl border px-3.5 py-2.5 text-base sm:text-[13.5px] font-medium outline-none transition-all ${
-            isDark
-                ? 'bg-[#18181b] text-white placeholder:text-zinc-500 focus:bg-[#1e1e23]'
-                : 'bg-white text-[#09090b] placeholder:text-zinc-400 focus:bg-white'
-        } ${
+        `w-full rounded-xl border px-3.5 py-2.5 text-base sm:text-[13.5px] font-medium outline-none transition-all bg-ns-bg text-ns-ink placeholder:text-ns-muted focus:bg-ns-bg ${
             hasErr
                 ? 'border-rose-400 focus:border-rose-400 focus:ring-2 focus:ring-rose-400/20'
-                : isDark
-                  ? 'border-[#27272a] focus:border-[#00c9a7] focus:ring-2 focus:ring-[#00c9a7]/20'
-                  : 'border-[#e4e4e7] focus:border-[#009f93] focus:ring-2 focus:ring-[#009f93]/15'
+                : 'border-ns-border focus:border-ns-ink focus:ring-2 focus:ring-ns-ink'
         }`;
 
     const handleChange = (e: React.ChangeEvent<HTMLInputElement | HTMLTextAreaElement | HTMLSelectElement>) => {
@@ -185,13 +169,13 @@ export const ApplicationForm: React.FC<ApplicationFormProps> = ({
         opts?: { full?: boolean; required?: boolean; error?: string }
     ) => (
         <div className={`space-y-1.5 ${opts?.full ? 'sm:col-span-2' : ''}`}>
-            <label className={`block text-[12px] font-semibold ${muted}`}>
+            <label className={`block text-[12px] font-medium ${muted}`}>
                 {label}
                 {opts?.required && <span className="text-rose-500 ml-1">*</span>}
             </label>
             {children}
             {opts?.error && (
-                <p className="text-xs font-semibold text-rose-500 flex items-center gap-1" role="alert">
+                <p className="text-[13px] font-medium text-rose-500 flex items-center gap-1" role="alert">
                     <AlertCircle className="w-3.5 h-3.5 shrink-0" />
                     {opts.error}
                 </p>
@@ -199,13 +183,11 @@ export const ApplicationForm: React.FC<ApplicationFormProps> = ({
         </div>
     );
 
-    const renderSection = (title: string, icon: React.ReactNode, color: string, children: React.ReactNode) => (
-        <div className={`rounded-[24px] border overflow-hidden ${cardCls}`}>
+    const renderSection = (title: string, icon: React.ReactNode, children: React.ReactNode) => (
+        <div className={`rounded-2xl border overflow-hidden ${cardCls}`}>
             <div className={`px-6 py-4 border-b flex items-center gap-2.5 ${headerBorder}`}>
-                <span className="w-11 h-11 rounded-xl text-[#09090b] flex items-center justify-center" style={{ backgroundColor: color }}>
-                    {icon}
-                </span>
-                <h2 className="font-display font-medium text-[20px]">{title}</h2>
+                {icon}
+                <h2 className="font-medium text-[20px]">{title}</h2>
             </div>
             <div className="p-6 grid grid-cols-1 sm:grid-cols-2 gap-4">{children}</div>
         </div>
@@ -220,11 +202,10 @@ export const ApplicationForm: React.FC<ApplicationFormProps> = ({
                         initial={{ opacity: 0, y: -16, scale: 0.96 }}
                         animate={{ opacity: 1, y: 0, scale: 1 }}
                         exit={{ opacity: 0 }}
-                        className="fixed top-20 left-1/2 -translate-x-1/2 z-50 flex items-center gap-3 rounded-2xl bg-[#09090b] text-white border border-[#00ddb3]/40 px-5 py-3 shadow-2xl"
+                        className="fixed top-20 left-1/2 -translate-x-1/2 z-50 flex items-center gap-3 rounded-2xl bg-ns-ink text-white border border-ns-ink px-5 py-3 shadow-2xl"
                     >
-                        <StarNekoMascot size={42} mood="celebrate" />
-                        <div className="flex items-center gap-2 text-sm font-semibold">
-                            <CheckCircle2 className="w-4 h-4 text-[#00ddb3]" />
+                        <div className="flex items-center gap-2 text-sm font-medium">
+                            <CheckCircle2 className="w-4 h-4 text-ns-ink" />
                             {mode === 'add'
                                 ? lang === 'tr'
                                     ? 'Başvuru kaydedildi!'
@@ -264,13 +245,10 @@ export const ApplicationForm: React.FC<ApplicationFormProps> = ({
                             : 'Capture company, stage, salary, and follow-up details cleanly.'}
                     </p>
                 </div>
-                <div className="hidden sm:block shrink-0">
-                    <BeatsMascot size={78} mood={submitting ? 'celebrate' : 'wave'} />
-                </div>
             </div>
 
             {errors._form && (
-                <div className="mb-5 rounded-xl border border-rose-300 bg-rose-50 px-4 py-3 text-sm font-semibold text-rose-700">
+                <div className="mb-5 rounded-xl border border-rose-500/25 bg-rose-500/8 px-4 py-3 text-sm font-medium text-rose-600">
                     {errors._form}
                 </div>
             )}
@@ -280,7 +258,6 @@ export const ApplicationForm: React.FC<ApplicationFormProps> = ({
                 {renderSection(
                     lang === 'tr' ? 'Temel Bilgiler' : 'Core Information',
                     <Briefcase className="w-5 h-5" />,
-                    '#00ddb3',
                     <>
                         {renderField(
                             lang === 'tr' ? 'Firma Adı' : 'Company Name',
@@ -329,7 +306,7 @@ export const ApplicationForm: React.FC<ApplicationFormProps> = ({
                             lang === 'tr' ? 'Durum' : 'Status',
                             <select name="status" value={form.status} onChange={handleChange} className={inputCls()}>
                                 {STATUSES.map(s => (
-                                    <option key={s} value={s}>{s}</option>
+                                    <option key={s.tr} value={s.tr}>{s[lang]}</option>
                                 ))}
                             </select>
                         )}
@@ -337,7 +314,7 @@ export const ApplicationForm: React.FC<ApplicationFormProps> = ({
                             lang === 'tr' ? 'Öncelik' : 'Priority',
                             <select name="priority" value={form.priority} onChange={handleChange} className={inputCls()}>
                                 {PRIORITIES.map(p => (
-                                    <option key={p} value={p}>{p}</option>
+                                    <option key={p} value={p}>{optionLabel(p)}</option>
                                 ))}
                             </select>
                         )}
@@ -360,7 +337,6 @@ export const ApplicationForm: React.FC<ApplicationFormProps> = ({
                 {renderSection(
                     lang === 'tr' ? 'Konum & Çalışma Biçimi' : 'Location & Work Style',
                     <MapPin className="w-5 h-5" />,
-                    '#6aa8ff',
                     <>
                         {renderField(
                             lang === 'tr' ? 'Şehir' : 'City',
@@ -374,7 +350,7 @@ export const ApplicationForm: React.FC<ApplicationFormProps> = ({
                             lang === 'tr' ? 'Çalışma Biçimi' : 'Work Type',
                             <select name="workType" value={form.workType} onChange={handleChange} className={inputCls()}>
                                 {WORK_TYPES.map(w => (
-                                    <option key={w} value={w}>{w}</option>
+                                    <option key={w} value={w}>{optionLabel(w)}</option>
                                 ))}
                             </select>
                         )}
@@ -382,7 +358,7 @@ export const ApplicationForm: React.FC<ApplicationFormProps> = ({
                             lang === 'tr' ? 'Sözleşme Türü' : 'Contract Type',
                             <select name="contractType" value={form.contractType} onChange={handleChange} className={inputCls()}>
                                 {CONTRACT_TYPES.map(c => (
-                                    <option key={c} value={c}>{c}</option>
+                                    <option key={c} value={c}>{optionLabel(c)}</option>
                                 ))}
                             </select>
                         )}
@@ -393,7 +369,6 @@ export const ApplicationForm: React.FC<ApplicationFormProps> = ({
                 {renderSection(
                     lang === 'tr' ? 'Maaş & Teklif' : 'Compensation & Offer',
                     <Banknote className="w-5 h-5" />,
-                    '#ffbf00',
                     <>
                         {renderField(
                             lang === 'tr' ? 'Minimum Maaş' : 'Min Salary',
@@ -407,7 +382,7 @@ export const ApplicationForm: React.FC<ApplicationFormProps> = ({
                             lang === 'tr' ? 'Para Birimi' : 'Currency',
                             <select name="salaryCurrency" value={form.salaryCurrency} onChange={handleChange} className={inputCls()}>
                                 {CURRENCIES.map(c => (
-                                    <option key={c} value={c}>{c}</option>
+                                    <option key={c} value={c}>{optionLabel(c)}</option>
                                 ))}
                             </select>
                         )}
@@ -415,7 +390,7 @@ export const ApplicationForm: React.FC<ApplicationFormProps> = ({
                             lang === 'tr' ? 'Periyot' : 'Period',
                             <select name="salaryPeriod" value={form.salaryPeriod} onChange={handleChange} className={inputCls()}>
                                 {SALARY_PERIODS.map(p => (
-                                    <option key={p} value={p}>{p}</option>
+                                    <option key={p} value={p}>{optionLabel(p)}</option>
                                 ))}
                             </select>
                         )}
@@ -431,13 +406,12 @@ export const ApplicationForm: React.FC<ApplicationFormProps> = ({
                 {renderSection(
                     lang === 'tr' ? 'Platform, CV & Etiketler' : 'Platform, CV & Tags',
                     <Globe className="w-5 h-5" />,
-                    '#ff8eed',
                     <>
                         {renderField(
                             lang === 'tr' ? 'Platform' : 'Platform',
                             <select name="platform" value={form.platform} onChange={handleChange} className={inputCls()}>
                                 {PLATFORMS.map(p => (
-                                    <option key={p} value={p}>{p}</option>
+                                    <option key={p} value={p}>{optionLabel(p)}</option>
                                 ))}
                             </select>
                         )}
@@ -460,7 +434,6 @@ export const ApplicationForm: React.FC<ApplicationFormProps> = ({
                 {renderSection(
                     lang === 'tr' ? 'İK & Takip Tarihleri' : 'Recruiter & Dates',
                     <Calendar className="w-5 h-5" />,
-                    '#ff9a5c',
                     <>
                         {renderField(
                             lang === 'tr' ? 'İK / Yetkili Adı' : 'Recruiter Name',
@@ -493,7 +466,6 @@ export const ApplicationForm: React.FC<ApplicationFormProps> = ({
                 {renderSection(
                     lang === 'tr' ? 'Motivasyon & Süreç Notları' : 'Cover Letter & Process Notes',
                     <FileText className="w-5 h-5" />,
-                    '#b79bff',
                     <>
                         {renderField(
                             lang === 'tr' ? 'Motivasyon / Ön Yazı' : 'Cover Letter / Motivation',
@@ -545,7 +517,7 @@ export const ApplicationForm: React.FC<ApplicationFormProps> = ({
                     <button
                         type="submit"
                         disabled={submitting}
-                        className="ns-btn-teal px-7 py-3 text-[14px] inline-flex items-center gap-2 disabled:opacity-60 cursor-pointer"
+                        className="ns-btn-primary px-7 py-3 text-[14px] inline-flex items-center gap-2 disabled:opacity-60 cursor-pointer"
                     >
                         {submitting && <Loader2 className="w-4 h-4 animate-spin" />}
                         {submitting

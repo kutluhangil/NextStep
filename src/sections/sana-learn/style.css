@@ -1,0 +1,50 @@
+@scope (.sana-learn-root) {
+  :scope { --bounce: linear(0,.041 1.2%,.161 2.5%,.819 7.1%,1.055 9.1%,1.203 11.1%,1.244 12.1%,1.263 13.1%,1.262 14.4%,1.231 15.9%,1.043 20.9%,.98 23%,.945 24.8%,.93 26.7%,.936 29.2%,1.001 36.1%,1.019 40.3%,.995 53.8%,1); }
+  h2, p { margin: 0; }
+  .learn-section { background: #efefed; text-align: center; overflow: hidden; padding: 64px 75px 0; }
+  .intro { display: flex; flex-direction: column; align-items: center; }
+  h2 { font-size: 48px; font-weight: 500; line-height: 1; letter-spacing: -.03em; }
+  .intro p { max-width: 420px; margin-top: 16px; opacity: .8; }
+  .button { display: inline-flex; align-items: center; height: 38px; padding: 0 16px; border-radius: 32px; font-weight: 450; transition: opacity .2s; }
+  .button:hover { opacity: .6; }
+  .explore { margin-top: 16px; background: #05f; color: #fff; }
+  .features { display: grid; grid-template-columns: repeat(4, 1fr); gap: 12px 24px; max-width: 912px; margin: 48px auto; font-size: 14px; font-weight: 450; }
+  .feature { display: flex; flex-direction: column; align-items: center; }
+  .feature svg { margin-bottom: 8px; }
+  .feature strong { font-weight: 500; }
+  .feature span { opacity: .8; text-wrap: balance; }
+  .product-photo { display: block; width: calc(100% + 150px); height: auto; max-width: none; margin-left: -75px; }
+
+  .notice { position: fixed; bottom: 32px; left: 50%; z-index: 20; transform: translateX(-50%); padding: 12px 32px; border-radius: 32px; background: #fff; color: #000; font-size: 14px; font-weight: 450; white-space: nowrap; box-shadow: 0 0 0 1px #0a0a0a0d, 0 8px 16px #0a0a0a14; transition: box-shadow .6s cubic-bezier(.22,1,.36,1), opacity .3s, visibility .3s; }
+  .notice:hover { box-shadow: 0 0 0 1px #0a0a0a1a, 0 8px 16px #0a0a0a26; }
+  .release { position: fixed; bottom: 32px; right: 48px; z-index: 30; display: flex; flex-direction: column; align-items: center; width: 325px; pointer-events: none; transition: opacity .3s, visibility .3s; }
+  .away { opacity: 0; visibility: hidden; }
+  .release-images { position: relative; aspect-ratio: 325/210; width: 100%; transform: translate(-5%, 7%); }
+  .release-icon { position: absolute; height: auto; pointer-events: auto; transform-origin: center; transition: transform 1s var(--bounce); }
+  .icon-0 { left: 35.08%; top: 19.05%; width: 41.22%; }
+  .icon-1 { left: 16%; top: 12.71%; width: 14.22%; }
+  .icon-2 { left: 20.31%; top: 59.25%; width: 11.22%; }
+  .icon-3 { left: .15%; top: 34.89%; width: 27.16%; }
+  .icon-4 { left: 78.84%; top: 13.33%; width: 12.04%; }
+  .icon-5 { left: 81.85%; top: 47.34%; width: 16.63%; }
+  .release:hover .icon-0 { transform: translate(2%, -10%) rotate(3deg); }
+  .release:hover .icon-1 { transform: translate(-5%, -25%) rotate(-5deg); }
+  .release:hover .icon-2 { transform: translate(-10%, 25%) rotate(-5deg); }
+  .release:hover .icon-3 { transform: translate(-15%, -5%) rotate(-5deg); }
+  .release:hover .icon-4 { transform: translate(15%, -45%) rotate(5deg); }
+  .release:hover .icon-5 { transform: translate(15%, -5%) rotate(8deg); }
+  .release .button { background: #000; color: #fff; font-size: 14px; font-weight: 500; pointer-events: auto; }
+  .release:hover .button { background: #4a4a4a; opacity: 1; }
+  a:focus-visible { outline: 2px solid #05f; outline-offset: 5px; }
+
+  /* Keeps the collage clear of the fourth feature on common laptop widths. */
+  @media (max-width: 1599px) { .release { right: 32px; width: 232px; } }
+  @media (max-width: 950px) {
+    .learn-section { padding: 42px 48px 0; }
+    h2 { font-size: 40px; }
+    .features { grid-template-columns: repeat(2, 1fr); row-gap: 32px; }
+    .product-photo { width: calc(100% + 96px); margin-left: -48px; }
+    .release { right: 50%; bottom: 24px; transform: translateX(50%); }
+    .release-images, .notice { display: none; }
+  }
+}

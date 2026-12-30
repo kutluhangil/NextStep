@@ -1,0 +1,27 @@
+@scope (.sana-ai-summit-root) {
+  .summit-section { padding: 32px 32px 40px; }
+  .summit-card { position: relative; padding: 40px; border: 1px solid #0000001a; border-radius: 24px; overflow: hidden; }
+  .card-content { position: relative; z-index: 2; display: flex; flex-direction: column; align-items: flex-start; row-gap: 120px; pointer-events: none; }
+  .chip { display: inline-flex; align-items: center; height: 29px; margin-bottom: 20px; padding: 0 10px; border: 1px solid #0000001a; border-radius: 15px; background: #fff; font-size: 15px; }
+  h2 { margin: 0; font-size: 48px; font-weight: 500; line-height: 48px; letter-spacing: -.03em; }
+  h2 span { color: #999; }
+  .summit-button { display: inline-flex; align-items: center; height: 38px; padding: 0 16px; border-radius: 32px; background: #000; color: #fff; font-weight: 450; white-space: nowrap; pointer-events: auto; transition: background-color .2s; }
+  .summit-button:hover { background: #4a4a4a; }
+  .summit-button:focus-visible { outline: 2px solid #555; outline-offset: 5px; }
+  .collage { position: absolute; inset: 0; z-index: 1; }
+  .collage img { position: absolute; max-width: none; height: auto; object-fit: cover; transform: translate(0) scale(var(--from)); animation: sana-ai-summit-drift ease-in-out infinite alternate paused; will-change: transform; }
+  .playing .collage img { animation-play-state: running; }
+  @media (max-width: 950px) {
+    .summit-section { padding-inline: 24px; }
+    .summit-card { padding: 28px 24px; }
+    h2 { font-size: 34px; line-height: 34px; }
+    .collage img { margin-left: 14%; width: 22% !important; }
+    .collage img:nth-child(2) { margin-left: 34%; }
+    .collage img:nth-child(1) { margin: 24% 0 0 40%; }
+  }
+  @media (prefers-reduced-motion: reduce) { .collage img { animation: none; } }
+}
+@keyframes sana-ai-summit-drift {
+  from { transform: translate(0) scale(var(--from)); }
+  to { transform: translate(var(--dx), var(--dy)) scale(var(--to)); }
+}

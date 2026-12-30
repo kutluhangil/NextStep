@@ -1,0 +1,23 @@
+@scope (.spotify-testimonial-root) {
+  p { margin: 0; }
+  .statement { margin: 32px; border-radius: 16px; overflow: hidden; padding: 128px 0; background: linear-gradient(90deg, #120c0b99 45%, #120c0b00 80%), url('/landing/evening-2400.webp') 60% 50% / cover; }
+  .statement-content { display: flex; flex-direction: column; align-items: center; width: calc(100% - 64px); max-width: 685px; margin-left: clamp(32px, calc(-110.5px + 15vw), 122px); color: #fff; text-align: center; }
+  .quote { margin-bottom: 1em; font-size: 32px; font-weight: 500; line-height: 1.1; letter-spacing: -.02em; text-wrap: balance; text-shadow: 0 1px 24px #0009; }
+  .attribution { text-shadow: 0 1px 12px #0009; }
+  .attribution strong { font-weight: 500; }
+  .attribution span { opacity: .75; }
+  .pill { align-items: center; height: 38px; padding: 0 16px; border-radius: 32px; font-weight: 450; transition: opacity .2s ease; }
+  .pill:hover { opacity: .6; }
+  .pill:focus-visible { outline: 2px solid #05f; outline-offset: 5px; }
+  .desktop-button { display: inline-flex; margin-top: 40px; background: #fff; color: #000; }
+  .mobile-photo, .mobile-button { display: none; }
+  @media (max-width: 950px) {
+    .statement { display: flex; flex-direction: column; align-items: center; margin: 60px 24px; padding: 0; border-radius: 0; background: none; }
+    .statement-content { width: 100%; margin: 0 0 32px; color: #000; }
+    .quote, .attribution { text-shadow: none; }
+    .quote { font-size: 28px; }
+    .desktop-button { display: none; }
+    .mobile-photo { display: block; width: 100%; aspect-ratio: 16/9; border-radius: 16px; object-fit: cover; object-position: 90% 50%; }
+    .mobile-button { display: inline-flex; margin-top: 32px; background: #000; color: #fff; }
+  }
+}

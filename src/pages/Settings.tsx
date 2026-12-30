@@ -18,13 +18,11 @@ import {
     CheckCircle2,
 } from 'lucide-react';
 import emailjs from '@emailjs/browser';
-import { useAppStore, type Application, type MascotMode, type Theme } from '../store/useAppStore';
+import { useAppStore, type Application, type Theme } from '../store/useAppStore';
 import { useLanguage, type Lang } from '../lib/i18n';
-import { useDark } from '../hooks/useDark';
 import { logoutUser, resetPassword } from '../lib/authService';
 import { useDocumentTitle } from '../hooks/useDocumentTitle';
 import { safeStorage } from '../lib/safeStorage';
-import { MintMascot } from '../components/mascots';
 
 const Settings = () => {
     const { t, lang, setLang } = useLanguage();
@@ -35,15 +33,12 @@ const Settings = () => {
     const applications = useAppStore(s => s.applications);
     const theme = useAppStore(s => s.theme);
     const setTheme = useAppStore(s => s.setTheme);
-    const mascotMode = useAppStore(s => s.mascotMode);
-    const setMascotMode = useAppStore(s => s.setMascotMode);
     const notifications = useAppStore(s => s.notifications);
     const setNotifications = useAppStore(s => s.setNotifications);
     const wipeApplications = useAppStore(s => s.wipeApplications);
     const addApplicationAsync = useAppStore(s => s.addApplicationAsync);
 
     const navigate = useNavigate();
-    const isDark = useDark();
 
     const [toastMsg, setToastMsg] = useState<string | null>(null);
     const [sendingReset, setSendingReset] = useState(false);
@@ -197,9 +192,9 @@ const Settings = () => {
         }
     };
 
-    const card = isDark ? 'bg-[#18181b] border-transparent text-white' : 'bg-[#f4f4f5] border-transparent text-[#09090b]';
-    const muted = isDark ? 'text-zinc-400' : 'text-zinc-500';
-    const borderCls = isDark ? 'border-[#27272a]' : 'border-[#e4e4e7]';
+    const card = 'bg-ns-surface border-transparent text-ns-ink';
+    const muted = 'text-ns-muted';
+    const borderCls = 'border-ns-border';
     const notifPerm = typeof Notification !== 'undefined' ? Notification.permission : 'unsupported';
     const initials = user?.name?.split(' ').map(n => n[0]).join('').slice(0, 2).toUpperCase() || 'NS';
 
@@ -207,12 +202,6 @@ const Settings = () => {
         { value: 'light', label: t('settings.themeLight'), icon: Sun },
         { value: 'dark', label: t('settings.themeDark'), icon: Moon },
         { value: 'system', label: t('settings.themeSystem'), icon: Monitor },
-    ];
-
-    const mascotChoices: { value: MascotMode; label: { tr: string; en: string } }[] = [
-        { value: 'active', label: { tr: 'Canlı Yürüyüş', en: 'Active Walking' } },
-        { value: 'calm', label: { tr: 'Sakin', en: 'Calm' } },
-        { value: 'hidden', label: { tr: 'Gizli', en: 'Hidden' } },
     ];
 
     return (
@@ -224,9 +213,9 @@ const Settings = () => {
                         initial={{ opacity: 0, y: -12 }}
                         animate={{ opacity: 1, y: 0 }}
                         exit={{ opacity: 0, y: -12 }}
-                        className="fixed top-20 left-1/2 -translate-x-1/2 z-50 rounded-full bg-[#09090b] text-white border border-[#00ddb3]/40 px-5 py-2.5 text-xs font-semibold shadow-2xl flex items-center gap-2"
+                        className="fixed top-20 left-1/2 -translate-x-1/2 z-50 rounded-full bg-ns-ink text-white border border-ns-ink px-5 py-2.5 text-[13px] font-medium shadow-2xl flex items-center gap-2"
                     >
-                        <CheckCircle2 className="w-4 h-4 text-[#00ddb3]" />
+                        <CheckCircle2 className="w-4 h-4 text-ns-ink" />
                         {toastMsg}
                     </motion.div>
                 )}
@@ -243,27 +232,24 @@ const Settings = () => {
                     </h1>
                     <p className={`text-sm ${muted}`}>{t('settings.manage')}</p>
                 </div>
-                <div className="hidden sm:block shrink-0">
-                    <MintMascot size={74} mood="wave" />
-                </div>
             </div>
 
             {/* 1. Profile */}
-            <div className={`rounded-[24px] border p-6 ${card}`}>
+            <div className={`rounded-2xl border p-6 ${card}`}>
                 <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
                     <div className="flex items-center gap-4">
-                        <div className="w-14 h-14 rounded-2xl bg-[#009f93] text-white font-display font-medium text-xl flex items-center justify-center shrink-0">
+                        <div className="w-14 h-14 rounded-2xl bg-ns-ink text-ns-bg font-medium text-xl flex items-center justify-center shrink-0">
                             {initials}
                         </div>
                         <div>
-                            <div className="font-display font-medium text-lg">{user?.name || 'NextStep'}</div>
+                            <div className="font-medium text-lg">{user?.name || 'NextStep'}</div>
                             <div className={`text-sm ${muted}`}>{user?.email}</div>
                         </div>
                     </div>
                     <button
                         type="button"
                         onClick={handleLogout}
-                        className="ns-btn-outline inline-flex items-center gap-2 px-4 py-2 text-xs self-start sm:self-auto cursor-pointer"
+                        className="ns-btn-outline inline-flex items-center gap-2 px-4 py-2 text-[13px] self-start sm:self-auto cursor-pointer"
                     >
                         <LogOut className="w-3.5 h-3.5" />
                         {t('settings.signOut')}
@@ -271,18 +257,18 @@ const Settings = () => {
                 </div>
             </div>
 
-            {/* 2. Appearance, Language & Mascots */}
-            <div className={`rounded-[24px] border p-6 space-y-5 ${card}`}>
+            {/* 2. Appearance & Language */}
+            <div className={`rounded-2xl border p-6 space-y-5 ${card}`}>
                 <div className="flex items-center gap-2">
-                    <Sparkles className="w-4 h-4 text-[#009f93]" />
-                    <h2 className="font-display font-medium text-[21px] tracking-[-0.01em]">{t('settings.appearanceTitle')}</h2>
+                    <Sparkles className="w-4 h-4 text-ns-ink" />
+                    <h2 className="font-medium text-[20px] tracking-[-0.015em]">{t('settings.appearanceTitle')}</h2>
                 </div>
 
                 {/* Theme */}
                 <div className={`flex flex-col sm:flex-row sm:items-center justify-between gap-3 pb-5 border-b ${borderCls}`}>
                     <div>
-                        <div className="font-semibold text-sm">{t('settings.themeRow')}</div>
-                        <div className={`text-xs ${muted}`}>{t('settings.themeDesc')}</div>
+                        <div className="font-medium text-sm">{t('settings.themeRow')}</div>
+                        <div className={`text-[13px] ${muted}`}>{t('settings.themeDesc')}</div>
                     </div>
                     <div className="flex flex-wrap gap-1.5">
                         {themeChoices.map(opt => {
@@ -293,12 +279,10 @@ const Settings = () => {
                                     type="button"
                                     key={opt.value}
                                     onClick={() => { setTheme(opt.value); notify(t('settings.themeUpdated')); }}
-                                    className={`inline-flex items-center gap-1.5 rounded-xl px-3.5 py-2 text-xs font-semibold border transition-colors cursor-pointer ${
+                                    className={`inline-flex items-center gap-1.5 rounded-xl px-3.5 py-2 text-[13px] font-medium border transition-colors cursor-pointer ${
                                         active
-                                            ? 'bg-[#009f93] text-white border-[#009f93]'
-                                            : isDark
-                                              ? 'bg-[#18181b] border-[#27272a] text-zinc-300'
-                                              : 'bg-white border-[#e4e4e7] text-zinc-700'
+                                            ? 'bg-ns-ink text-ns-bg border-ns-ink'
+                                            : 'bg-ns-bg border-ns-border text-ns-ink'
                                     }`}
                                 >
                                     <Icon className="w-3.5 h-3.5" />
@@ -309,46 +293,11 @@ const Settings = () => {
                     </div>
                 </div>
 
-                {/* Walking Mascots Preference */}
-                <div className={`flex flex-col sm:flex-row sm:items-center justify-between gap-3 pb-5 border-b ${borderCls}`}>
-                    <div>
-                        <div className="font-semibold text-sm">
-                            {lang === 'tr' ? 'Yürüyen Maskot Ekibi (NextStep Crew)' : 'Walking Mascot Crew'}
-                        </div>
-                        <div className={`text-xs ${muted}`}>
-                            {lang === 'tr'
-                                ? 'Paneldeki animasyonlu yürüyüş parkurunu canlı, sakin veya gizli yap.'
-                                : 'Control the animated mascot playground across your workspace.'}
-                        </div>
-                    </div>
-                    <div className="flex flex-wrap gap-1.5">
-                        {mascotChoices.map(m => {
-                            const active = mascotMode === m.value;
-                            return (
-                                <button
-                                    type="button"
-                                    key={m.value}
-                                    onClick={() => { setMascotMode(m.value); notify(t('settings.prefUpdated')); }}
-                                    className={`rounded-xl px-3.5 py-2 text-xs font-semibold border transition-colors cursor-pointer ${
-                                        active
-                                            ? 'bg-[#009f93] text-white border-[#009f93]'
-                                            : isDark
-                                              ? 'bg-[#18181b] border-[#27272a] text-zinc-300'
-                                              : 'bg-white border-[#e4e4e7] text-zinc-700'
-                                    }`}
-                                >
-                                    {m.label[lang]}
-                                </button>
-                            );
-                        })}
-                    </div>
-                </div>
-
                 {/* Language */}
                 <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
                     <div>
-                        <div className="font-semibold text-sm">{t('settings.langTitle')}</div>
-                        <div className={`text-xs ${muted}`}>{t('settings.langDesc')}</div>
+                        <div className="font-medium text-sm">{t('settings.langTitle')}</div>
+                        <div className={`text-[13px] ${muted}`}>{t('settings.langDesc')}</div>
                     </div>
                     <div className="flex gap-1.5">
                         {(['tr', 'en'] as Lang[]).map(code => (
@@ -356,12 +305,10 @@ const Settings = () => {
                                 type="button"
                                 key={code}
                                 onClick={() => { setLang(code); notify(t('settings.langChanged')); }}
-                                className={`rounded-xl px-4 py-2 text-xs font-semibold border transition-colors cursor-pointer ${
+                                className={`rounded-xl px-4 py-2 text-[13px] font-medium border transition-colors cursor-pointer ${
                                     lang === code
-                                        ? 'bg-[#009f93] text-white border-[#009f93]'
-                                        : isDark
-                                          ? 'bg-[#18181b] border-[#27272a] text-zinc-300'
-                                          : 'bg-white border-[#e4e4e7] text-zinc-700'
+                                        ? 'bg-ns-ink text-ns-bg border-ns-ink'
+                                        : 'bg-ns-bg border-ns-border text-ns-ink'
                                 }`}
                             >
                                 {code === 'tr' ? 'Türkçe' : 'English'}
@@ -372,16 +319,16 @@ const Settings = () => {
             </div>
 
             {/* 3. Notifications (Honest, Real Browser Follow-up Alerts) */}
-            <div className={`rounded-[24px] border p-6 space-y-4 ${card}`}>
+            <div className={`rounded-2xl border p-6 space-y-4 ${card}`}>
                 <div className="flex items-center gap-2">
-                    <Bell className="w-4 h-4 text-[#009f93]" />
-                    <h2 className="font-display font-medium text-[21px] tracking-[-0.01em]">{t('settings.notifTitle')}</h2>
+                    <Bell className="w-4 h-4 text-ns-ink" />
+                    <h2 className="font-medium text-[20px] tracking-[-0.015em]">{t('settings.notifTitle')}</h2>
                 </div>
 
                 <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
                     <div>
-                        <div className="font-semibold text-sm">{t('settings.browserNotif')}</div>
-                        <div className={`text-xs ${muted}`}>{t('settings.browserNotifDesc')}</div>
+                        <div className="font-medium text-sm">{t('settings.browserNotif')}</div>
+                        <div className={`text-[13px] ${muted}`}>{t('settings.browserNotifDesc')}</div>
                     </div>
                     <div className="flex items-center gap-2">
                         {notifPerm === 'granted' ? (
@@ -391,12 +338,10 @@ const Settings = () => {
                                     setNotifications({ reminderInactive: !notifications.reminderInactive });
                                     notify(t('settings.prefUpdated'));
                                 }}
-                                className={`rounded-xl px-4 py-2 text-xs font-semibold border cursor-pointer ${
+                                className={`rounded-xl px-4 py-2 text-[13px] font-medium border cursor-pointer ${
                                     notifications.reminderInactive
-                                        ? 'bg-[#009f93] text-white border-[#009f93]'
-                                        : isDark
-                                          ? 'bg-[#18181b] border-[#27272a] text-zinc-300'
-                                          : 'bg-white border-[#e4e4e7] text-zinc-700'
+                                        ? 'bg-ns-ink text-ns-bg border-ns-ink'
+                                        : 'bg-ns-bg border-ns-border text-ns-ink'
                                 }`}
                             >
                                 {notifications.reminderInactive
@@ -411,7 +356,7 @@ const Settings = () => {
                             <button
                                 type="button"
                                 onClick={() => void handleRequestNotification()}
-                                className="ns-btn-teal px-4 py-2 text-xs cursor-pointer"
+                                className="ns-btn-primary px-4 py-2 text-[13px] cursor-pointer"
                             >
                                 {t('settings.allowNotif')}
                             </button>
@@ -421,15 +366,15 @@ const Settings = () => {
             </div>
 
             {/* 4. Security (Real Firebase Password Reset) */}
-            <div className={`rounded-[24px] border p-6 space-y-4 ${card}`}>
+            <div className={`rounded-2xl border p-6 space-y-4 ${card}`}>
                 <div className="flex items-center gap-2">
-                    <Shield className="w-4 h-4 text-[#009f93]" />
-                    <h2 className="font-display font-medium text-[21px] tracking-[-0.01em]">{t('settings.securityTitle')}</h2>
+                    <Shield className="w-4 h-4 text-ns-ink" />
+                    <h2 className="font-medium text-[20px] tracking-[-0.015em]">{t('settings.securityTitle')}</h2>
                 </div>
                 <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
                     <div>
-                        <div className="font-semibold text-sm">{t('settings.changePassword')}</div>
-                        <div className={`text-xs ${muted}`}>
+                        <div className="font-medium text-sm">{t('settings.changePassword')}</div>
+                        <div className={`text-[13px] ${muted}`}>
                             {lang === 'tr'
                                 ? 'Firebase üzerinden e-posta adresine güvenli şifre yenileme bağlantısı gönderir.'
                                 : 'Sends a secure Firebase password reset link to your email.'}
@@ -439,7 +384,7 @@ const Settings = () => {
                         type="button"
                         disabled={sendingReset || !user?.email}
                         onClick={() => void handleSendPasswordReset()}
-                        className="ns-btn-outline inline-flex items-center gap-2 px-4 py-2 text-xs disabled:opacity-50 cursor-pointer"
+                        className="ns-btn-outline inline-flex items-center gap-2 px-4 py-2 text-[13px] disabled:opacity-50 cursor-pointer"
                     >
                         <KeyRound className="w-3.5 h-3.5" />
                         {sendingReset
@@ -454,13 +399,13 @@ const Settings = () => {
             </div>
 
             {/* 5. Data Management */}
-            <div className={`rounded-[24px] border p-6 space-y-4 ${card}`}>
+            <div className={`rounded-2xl border p-6 space-y-4 ${card}`}>
                 <div className="flex items-center justify-between">
                     <div className="flex items-center gap-2">
-                        <Database className="w-4 h-4 text-[#009f93]" />
-                        <h2 className="font-display font-medium text-[21px] tracking-[-0.01em]">{t('settings.dataTitle')}</h2>
+                        <Database className="w-4 h-4 text-ns-ink" />
+                        <h2 className="font-medium text-[20px] tracking-[-0.015em]">{t('settings.dataTitle')}</h2>
                     </div>
-                    <span className={`text-xs font-semibold ${muted}`}>
+                    <span className={`text-[13px] font-medium ${muted}`}>
                         {applications.length} {t('settings.storageCount')}
                     </span>
                 </div>
@@ -469,18 +414,18 @@ const Settings = () => {
                     <button
                         type="button"
                         onClick={handleExportJSON}
-                        className="ns-btn-outline inline-flex items-center gap-2 px-4 py-2.5 text-xs cursor-pointer"
+                        className="ns-btn-outline inline-flex items-center gap-2 px-4 py-2.5 text-[13px] cursor-pointer"
                     >
-                        <Download className="w-3.5 h-3.5 text-[#009f93]" />
+                        <Download className="w-3.5 h-3.5 text-ns-ink" />
                         {t('settings.exportBtn')}
                     </button>
                     <button
                         type="button"
                         disabled={importing}
                         onClick={() => importRef.current?.click()}
-                        className="ns-btn-outline inline-flex items-center gap-2 px-4 py-2.5 text-xs disabled:opacity-50 cursor-pointer"
+                        className="ns-btn-outline inline-flex items-center gap-2 px-4 py-2.5 text-[13px] disabled:opacity-50 cursor-pointer"
                     >
-                        <Upload className="w-3.5 h-3.5 text-[#2d7ff9]" />
+                        <Upload className="w-3.5 h-3.5 text-ns-ink" />
                         {importing ? t('settings.importingBtn') : t('settings.importBtn')}
                     </button>
                     <input ref={importRef} type="file" accept=".json,application/json" onChange={e => void handleImportFile(e)} className="hidden" />
@@ -488,10 +433,10 @@ const Settings = () => {
             </div>
 
             {/* 6. Feedback */}
-            <div className={`rounded-[24px] border p-6 space-y-4 ${card}`}>
+            <div className={`rounded-2xl border p-6 space-y-4 ${card}`}>
                 <div className="flex items-center gap-2">
-                    <MessageSquare className="w-4 h-4 text-[#009f93]" />
-                    <h2 className="font-display font-medium text-[21px] tracking-[-0.01em]">{t('settings.fbTitle')}</h2>
+                    <MessageSquare className="w-4 h-4 text-ns-ink" />
+                    <h2 className="font-medium text-[20px] tracking-[-0.015em]">{t('settings.fbTitle')}</h2>
                 </div>
                 <div className="flex flex-wrap gap-2">
                     {[t('settings.fbBug'), t('settings.fbSuggestion'), t('settings.fbOther')].map(opt => (
@@ -499,12 +444,10 @@ const Settings = () => {
                             type="button"
                             key={opt}
                             onClick={() => setFbType(opt)}
-                            className={`rounded-xl px-3 py-1.5 text-xs font-semibold border cursor-pointer ${
+                            className={`rounded-xl px-3 py-1.5 text-[13px] font-medium border cursor-pointer ${
                                 fbType === opt
-                                    ? 'bg-[#009f93] text-white border-[#009f93]'
-                                    : isDark
-                                      ? 'bg-[#18181b] border-[#27272a] text-zinc-300'
-                                      : 'bg-white border-[#e4e4e7] text-zinc-700'
+                                    ? 'bg-ns-ink text-ns-bg border-ns-ink'
+                                    : 'bg-ns-bg border-ns-border text-ns-ink'
                             }`}
                         >
                             {opt}
@@ -516,19 +459,15 @@ const Settings = () => {
                     value={fbMessage}
                     onChange={e => setFbMessage(e.target.value)}
                     placeholder={t('settings.fbSub')}
-                    className={`w-full rounded-xl border p-3.5 text-sm outline-none ${
-                        isDark
-                            ? 'bg-[#18181b] border-[#27272a] text-white focus:border-[#00c9a7]'
-                            : 'bg-white border-[#e4e4e7] text-[#09090b] focus:border-[#009f93] focus:bg-white'
-                    }`}
+                    className={`w-full rounded-xl border p-3.5 text-sm outline-none bg-ns-bg border-ns-border text-ns-ink focus:border-ns-ink focus:bg-ns-bg`}
                 />
                 <div className="flex items-center justify-between">
-                    <span className={`text-xs ${muted}`}>destek@kutluhangil.dev</span>
+                    <span className={`text-[13px] ${muted}`}>destek@kutluhangil.dev</span>
                     <button
                         type="button"
                         disabled={!fbMessage.trim() || fbSending}
                         onClick={() => void handleFeedback()}
-                        className="ns-btn-teal px-5 py-2 text-xs disabled:opacity-50 cursor-pointer"
+                        className="ns-btn-primary px-5 py-2 text-[13px] disabled:opacity-50 cursor-pointer"
                     >
                         {fbSent ? t('settings.fbSent') : t('settings.fbSend')}
                     </button>
@@ -536,20 +475,20 @@ const Settings = () => {
             </div>
 
             {/* 7. Danger Zone */}
-            <div className={`rounded-[24px] border p-6 ${isDark ? 'bg-rose-500/5 border-rose-500/25' : 'bg-rose-50/50 border-rose-200'}`}>
+            <div className={`rounded-2xl border p-6 bg-rose-500/8 border-rose-500/25`}>
                 <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
                     <div>
-                        <div className="flex items-center gap-2 font-display font-medium text-rose-600 dark:text-rose-400">
+                        <div className="flex items-center gap-2 font-medium text-rose-600 ">
                             <Trash2 className="w-4 h-4" />
                             {t('settings.dangerTitle')}
                         </div>
-                        <p className={`text-xs mt-1 ${muted}`}>{t('settings.wipeDesc')}</p>
+                        <p className={`text-[13px] mt-1 ${muted}`}>{t('settings.wipeDesc')}</p>
                     </div>
                     {!showConfirmWipe ? (
                         <button
                             type="button"
                             onClick={() => setShowConfirmWipe(true)}
-                            className="rounded-xl border border-rose-400/60 px-4 py-2 text-xs font-semibold text-rose-600 dark:text-rose-400 hover:bg-rose-500 hover:text-white transition-colors cursor-pointer"
+                            className="rounded-xl border border-rose-400/60 px-4 py-2 text-[13px] font-medium text-rose-600 hover:bg-rose-500 hover:text-white transition-colors cursor-pointer"
                         >
                             {t('settings.wipeBtn')}
                         </button>
@@ -558,7 +497,7 @@ const Settings = () => {
                             <button
                                 type="button"
                                 onClick={() => setShowConfirmWipe(false)}
-                                className="ns-btn-outline px-3.5 py-2 text-xs cursor-pointer"
+                                className="ns-btn-outline px-3.5 py-2 text-[13px] cursor-pointer"
                             >
                                 {t('action.cancel')}
                             </button>
@@ -566,7 +505,7 @@ const Settings = () => {
                                 type="button"
                                 disabled={wiping}
                                 onClick={() => void handleWipe()}
-                                className="rounded-xl bg-rose-600 px-4 py-2 text-xs font-semibold text-white hover:bg-rose-700 disabled:opacity-50 cursor-pointer"
+                                className="rounded-xl bg-rose-600 px-4 py-2 text-[13px] font-medium text-white hover:bg-rose-700 disabled:opacity-50 cursor-pointer"
                             >
                                 {wiping ? t('settings.wiping') : t('settings.wipeConfirm')}
                             </button>

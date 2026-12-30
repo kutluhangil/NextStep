@@ -1,23 +1,11 @@
 import { useMemo } from 'react';
 import { useNavigate } from 'react-router-dom';
-import {
-    Plus,
-    FileText,
-    ArrowUpRight,
-    Calendar,
-    BellRing,
-    Briefcase,
-    Sparkles,
-    CheckCircle2,
-    Clock,
-} from 'lucide-react';
+import { Plus, FileText, ArrowUpRight, Calendar, BellRing } from 'lucide-react';
 import { useAppStore } from '../store/useAppStore';
-import { useDark } from '../hooks/useDark';
 import { useDocumentTitle } from '../hooks/useDocumentTitle';
 import { useLanguage } from '../lib/i18n';
 import { STATUS_BADGE, statusLabel } from '../lib/applicationStatus';
 import { KpiCard } from '../components/common/KpiCard';
-import { WalkingMascotStage, MintMascot, StarNekoMascot } from '../components/mascots';
 
 const Dashboard = () => {
     const { t, lang } = useLanguage();
@@ -27,7 +15,6 @@ const Dashboard = () => {
     const applications = useAppStore(state => state.applications);
     const cvAnalysis = useAppStore(state => state.cvAnalysis);
     const navigate = useNavigate();
-    const isDark = useDark();
 
     const total = applications.length;
     const activeProcess = applications.filter(a =>
@@ -68,33 +55,23 @@ const Dashboard = () => {
         {
             label: t('dashboard.total'),
             value: total,
-            color: '#00ddb3',
-            icon: Briefcase,
         },
         {
             label: t('dashboard.thisMonth'),
             value: thisMonthApps,
-            color: '#6aa8ff',
-            icon: Clock,
         },
         {
             label: lang === 'tr' ? 'Aktif Süreç' : 'Active Pipeline',
             value: activeProcess,
-            color: '#ffbf00',
-            icon: Sparkles,
         },
         {
             label: t('dashboard.positive'),
             value: offers,
-            color: '#ff8eed',
-            icon: CheckCircle2,
         },
     ];
 
-    const cardSurface = isDark
-        ? 'bg-[#18181b] border-transparent text-white'
-        : 'bg-[#f4f4f5] border-transparent text-[#09090b]';
-    const muted = isDark ? 'text-zinc-400' : 'text-zinc-500';
+    const cardSurface = 'bg-ns-surface border-transparent text-ns-ink';
+    const muted = 'text-ns-muted';
 
     return (
         <div className="mx-auto max-w-[1440px] lg:px-8 px-4 sm:px-6 pt-7 pb-10 space-y-6">
@@ -109,7 +86,7 @@ const Dashboard = () => {
                         })}
                     </p>
                     <h1 className="mt-1 ns-page-title">
-                        {t('dashboard.hello')}, <span className="text-[#009f93]">{firstName}</span>
+                        {t('dashboard.hello')}, <span className="text-ns-ink">{firstName}</span>
                     </h1>
                     <p className={`mt-1 text-[14.5px] ${muted}`}>
                         {total === 0
@@ -124,7 +101,7 @@ const Dashboard = () => {
                         onClick={() => navigate('/cv')}
                         className="ns-btn-outline inline-flex items-center gap-2 px-4 py-2.5 text-[13.5px] cursor-pointer"
                     >
-                        <FileText className="w-4 h-4 text-[#009f93]" />
+                        <FileText className="w-4 h-4 text-ns-ink" />
                         <span>
                             {cvAnalysis
                                 ? `ATS ${cvAnalysis.atsScore}/100`
@@ -133,23 +110,12 @@ const Dashboard = () => {
                                   : 'CV ATS Audit'}
                         </span>
                     </button>
-                    <button
-                        type="button"
-                        onClick={() => navigate('/add')}
-                        className="ns-btn-teal inline-flex items-center gap-2 px-4 py-2.5 text-[13.5px] cursor-pointer"
-                    >
-                        <Plus className="w-4 h-4" />
-                        <span>{lang === 'tr' ? 'Başvuru Ekle' : 'Add Application'}</span>
-                    </button>
                 </div>
             </div>
 
-            {/* ── 2. Living Walking Mascot Playground (NextStep Crew) ─ */}
-            <WalkingMascotStage height={200} />
-
             {/* ── 3. KPI Cards ── */}
             <div className="grid grid-cols-2 lg:grid-cols-4 gap-3.5 sm:gap-4">
-                {stats.map((s, i) => <KpiCard key={s.label} {...s} delay={i * 0.05} />)}
+                {stats.map(s => <KpiCard key={s.label} {...s} />)}
             </div>
 
             {/* ── 4. Actionable Alerts (Due Follow-ups & Upcoming) ──── */}
@@ -157,13 +123,9 @@ const Dashboard = () => {
                 <div className={`grid grid-cols-1 gap-4 ${dueFollowUps.length > 0 && upcomingItems.length > 0 ? 'lg:grid-cols-2' : ''}`}>
                     {dueFollowUps.length > 0 && (
                         <div
-                            className={`rounded-[24px] border p-5 ${
-                                isDark
-                                    ? 'bg-amber-500/8 border-amber-500/25'
-                                    : 'bg-[#FFFBEB] border-amber-200/80'
-                            }`}
+                            className={`rounded-2xl border p-5 bg-ns-bg border-ns-border`}
                         >
-                            <div className="flex items-center gap-2 text-amber-600 dark:text-amber-300 font-display text-[21px] font-medium tracking-[-0.01em] mb-4">
+                            <div className="flex items-center gap-2 text-[20px] font-medium tracking-[-0.015em] mb-4">
                                 <BellRing className="w-4 h-4" />
                                 {lang === 'tr'
                                     ? `Takip Zamanı Gelenler (${dueFollowUps.length})`
@@ -175,17 +137,13 @@ const Dashboard = () => {
                                         type="button"
                                         key={app.id}
                                         onClick={() => navigate(`/edit/${app.id}`)}
-                                        className={`w-full flex items-center justify-between gap-3 rounded-xl px-3.5 py-2.5 text-left border transition-colors cursor-pointer ${
-                                            isDark
-                                                ? 'bg-[#141416] border-white/8 hover:border-amber-400/40'
-                                                : 'bg-white border-amber-200/60 hover:border-amber-400'
-                                        }`}
+                                        className={`w-full flex items-center justify-between gap-3 rounded-xl px-3.5 py-2.5 text-left border transition-colors cursor-pointer bg-ns-bg border-amber-200/60 hover:border-amber-400`}
                                     >
                                         <div className="min-w-0">
-                                            <div className="text-[13.5px] font-bold truncate">{app.companyName}</div>
+                                            <div className="text-[13.5px] font-medium truncate">{app.companyName}</div>
                                             <div className={`text-[12px] truncate ${muted}`}>{app.position}</div>
                                         </div>
-                                        <span className="text-[11.5px] font-semibold text-amber-600 dark:text-amber-300 shrink-0">
+                                        <span className="text-[12.5px] font-medium shrink-0">
                                             {shortDate(app.followUpDate)}
                                         </span>
                                     </button>
@@ -195,9 +153,9 @@ const Dashboard = () => {
                     )}
 
                     {upcomingItems.length > 0 && (
-                        <div className={`rounded-[24px] border p-5 ${cardSurface}`}>
-                            <div className="flex items-center gap-2 font-display text-[21px] font-medium tracking-[-0.01em] mb-4">
-                                <Calendar className="w-5 h-5 text-[#009f93]" />
+                        <div className={`rounded-2xl border p-5 ${cardSurface}`}>
+                            <div className="flex items-center gap-2 text-[20px] font-medium tracking-[-0.015em] mb-4">
+                                <Calendar className="w-5 h-5 text-ns-ink" />
                                 {lang === 'tr' ? 'Yaklaşan Mülakat & Takipler' : 'Upcoming Interviews & Dates'}
                             </div>
                             <div className={`grid gap-2 ${dueFollowUps.length === 0 ? 'lg:grid-cols-2' : ''}`}>
@@ -206,17 +164,13 @@ const Dashboard = () => {
                                         type="button"
                                         key={app.id}
                                         onClick={() => navigate(`/edit/${app.id}`)}
-                                        className={`w-full flex items-center justify-between gap-3 rounded-xl px-3.5 py-2.5 text-left border transition-colors cursor-pointer ${
-                                            isDark
-                                                ? 'bg-[#18181b] border-white/8 hover:border-[#00c9a7]/40'
-                                                : 'bg-white border-[#e4e4e7] hover:border-[#009f93]/50'
-                                        }`}
+                                        className={`w-full flex items-center justify-between gap-3 rounded-xl px-3.5 py-2.5 text-left border transition-colors cursor-pointer bg-ns-bg border-ns-border hover:border-ns-ink`}
                                     >
                                         <div className="min-w-0">
-                                            <div className="text-[13.5px] font-bold truncate">{app.companyName}</div>
+                                            <div className="text-[13.5px] font-medium truncate">{app.companyName}</div>
                                             <div className={`text-[12px] truncate ${muted}`}>{app.position}</div>
                                         </div>
-                                        <span className="text-[11.5px] font-semibold text-[#009f93] shrink-0">
+                                        <span className="text-[12.5px] font-medium text-ns-ink shrink-0">
                                             {shortDate(app.interviewDate || app.followUpDate)}
                                         </span>
                                     </button>
@@ -228,15 +182,13 @@ const Dashboard = () => {
             )}
 
             {/* ── 5. Recent Applications Table ──────────────────────── */}
-            <div className={`rounded-[24px] border overflow-hidden ${cardSurface}`}>
+            <div className={`rounded-2xl border overflow-hidden ${cardSurface}`}>
                 <div
-                    className={`px-6 py-4 flex items-center justify-between border-b ${
-                        isDark ? 'border-[#27272a]' : 'border-[#e4e4e7]'
-                    }`}
+                    className={`px-6 py-4 flex items-center justify-between border-b border-ns-border`}
                 >
                     <div>
-                        <h2 className="font-display font-medium text-[24px] tracking-[-0.02em]">{t('dashboard.recentLabel')}</h2>
-                        <p className={`text-xs mt-0.5 ${muted}`}>
+                        <h2 className="font-medium text-[20px] tracking-[-0.015em]">{t('dashboard.recentLabel')}</h2>
+                        <p className={`text-[13px] mt-0.5 ${muted}`}>
                             {lang === 'tr'
                                 ? 'Düzenlemek için herhangi bir başvuruya tıkla.'
                                 : 'Click any application row to edit details.'}
@@ -245,7 +197,7 @@ const Dashboard = () => {
                     <button
                         type="button"
                         onClick={() => navigate('/applications')}
-                        className="inline-flex items-center gap-1 text-[13px] font-semibold text-[#009f93] hover:text-[#008b80] cursor-pointer"
+                        className="inline-flex items-center gap-1 text-[13px] font-medium text-ns-ink hover:opacity-60 cursor-pointer"
                     >
                         {t('dashboard.viewAll')}
                     </button>
@@ -253,22 +205,18 @@ const Dashboard = () => {
 
                 {applications.length === 0 ? (
                     <div className="px-6 py-14 flex flex-col items-center text-center">
-                        <div className="flex items-end gap-2 mb-3">
-                            <MintMascot size={82} mood="wave" />
-                            <StarNekoMascot size={92} mood="idle" />
-                        </div>
-                        <h3 className="font-display font-medium text-[19px]">
+                        <h3 className="font-medium text-[19px]">
                             {t('dashboard.noAppsEmpty')}
                         </h3>
                         <p className={`mt-1 text-[14px] max-w-sm ${muted}`}>
                             {lang === 'tr'
-                                ? 'İlk başvurunu kaydet; ekibimiz sürecini seninle takip etsin.'
-                                : 'Log your first application and let the crew track your momentum.'}
+                                ? 'İlk başvurunu kaydet; gerisi burada birikir.'
+                                : 'Log your first application and everything after that builds up here.'}
                         </p>
                         <button
                             type="button"
                             onClick={() => navigate('/add')}
-                            className="mt-5 ns-btn-teal inline-flex items-center gap-2 px-5 py-2.5 text-[14px] cursor-pointer"
+                            className="mt-5 ns-btn-primary inline-flex items-center gap-2 px-5 py-2.5 text-[14px] cursor-pointer"
                         >
                             <Plus className="w-4 h-4" />
                             {lang === 'tr' ? 'İlk Başvurunu Ekle' : 'Add Your First Role'}
@@ -279,11 +227,7 @@ const Dashboard = () => {
                         <table className="max-sm:block w-full text-left border-collapse">
                             <thead className="max-sm:hidden">
                                 <tr
-                                    className={`border-b text-[13px] font-medium ${
-                                        isDark
-                                            ? 'border-[#27272a] text-zinc-400'
-                                            : 'border-[#e4e4e7] text-zinc-500'
-                                    }`}
+                                    className={`border-b text-[13px] font-medium border-ns-border text-ns-muted`}
                                 >
                                     <th className="py-3.5 pl-6 pr-4">{t('col.company')}</th>
                                     <th className="py-3.5 px-4">{t('col.status')}</th>
@@ -298,20 +242,16 @@ const Dashboard = () => {
                                     <tr
                                         key={app.id}
                                         onClick={() => navigate(`/edit/${app.id}`)}
-                                        className={`max-sm:grid max-sm:grid-cols-[1fr_auto] max-sm:items-center border-b last:border-b-0 cursor-pointer transition-colors ${
-                                            isDark
-                                                ? 'border-[#27272a] hover:bg-white/[0.03]'
-                                                : 'border-[#e4e4e7] hover:bg-white'
-                                        }`}
+                                        className={`max-sm:grid max-sm:grid-cols-[1fr_auto] max-sm:items-center border-b last:border-b-0 cursor-pointer transition-colors border-ns-border hover:bg-ns-bg`}
                                     >
                                         <td className="py-4 pl-6 pr-4">
-                                            <div className="font-semibold text-[14px]">{app.companyName}</div>
+                                            <div className="font-medium text-[14px]">{app.companyName}</div>
                                             <div className={`text-[12.5px] ${muted}`}>{app.position}</div>
                                         </td>
                                         <td className="py-4 px-4 max-sm:order-3 max-sm:pt-0 max-sm:pl-6">
                                             <span
-                                                className={`inline-flex items-center rounded-full border px-2.5 py-1 text-[11.5px] font-semibold ${
-                                                    STATUS_BADGE[app.status] ?? 'bg-zinc-500/10 text-zinc-500 border-zinc-500/20'
+                                                className={`inline-flex items-center rounded-full border px-2.5 py-1 text-[12.5px] font-medium ${
+                                                    STATUS_BADGE[app.status] ?? 'bg-zinc-500/10 text-ns-muted border-zinc-500/20'
                                                 }`}
                                             >
                                                 {statusLabel(app.status, lang)}
@@ -333,13 +273,13 @@ const Dashboard = () => {
                                                     target="_blank"
                                                     rel="noopener noreferrer"
                                                     onClick={e => e.stopPropagation()}
-                                                    className="inline-flex items-center gap-1 text-[12.5px] font-semibold text-[#009f93] hover:underline"
+                                                    className="inline-flex items-center gap-1 text-[12.5px] font-medium text-ns-ink hover:underline"
                                                 >
                                                     {lang === 'tr' ? 'Aç' : 'Open'}
                                                     <ArrowUpRight className="w-3.5 h-3.5" />
                                                 </a>
                                             ) : (
-                                                <span className={`text-xs max-sm:hidden ${muted}`}>—</span>
+                                                <span className={`text-[13px] max-sm:hidden ${muted}`}>—</span>
                                             )}
                                         </td>
                                     </tr>

@@ -1,155 +1,130 @@
-import React from 'react';
-import { Link, useNavigate } from 'react-router-dom';
-import { Plus, Globe, Moon, Sun, LogOut, Sparkles } from 'lucide-react';
-import { BrandMark } from '../common/BrandMark';
+import { useEffect, useRef, useState } from 'react';
+import { ChevronDown, Menu, Plus, X } from 'lucide-react';
+import { Link, NavLink, useLocation, useNavigate } from 'react-router-dom';
 import { useAppStore } from '../../store/useAppStore';
 import { useLanguage } from '../../lib/i18n';
 import { useDark } from '../../hooks/useDark';
 import { logoutUser } from '../../lib/authService';
 
-export const AppTopBar: React.FC = () => {
+const ITEM = 'flex min-h-10 w-full cursor-pointer items-center rounded-md px-3 text-left text-[14px] hover:bg-ns-surface';
+
+export function AppTopBar() {
     const user = useAppStore(s => s.user);
-    const theme = useAppStore(s => s.theme);
     const setTheme = useAppStore(s => s.setTheme);
-    const mascotMode = useAppStore(s => s.mascotMode);
-    const setMascotMode = useAppStore(s => s.setMascotMode);
     const logout = useAppStore(s => s.logout);
-    const { lang, setLang } = useLanguage();
+    const { lang, setLang, t } = useLanguage();
     const isDark = useDark();
     const navigate = useNavigate();
+    const { pathname } = useLocation();
+    const tr = lang === 'tr';
 
+    const [accountOpen, setAccountOpen] = useState(false);
+    const [mobileOpen, setMobileOpen] = useState(false);
+    const account = useRef<HTMLDivElement>(null);
+
+    useEffect(() => {
+        const close = (e: PointerEvent) => { if (!account.current?.contains(e.target as Node)) setAccountOpen(false); };
+        document.addEventListener('pointerdown', close);
+        return () => document.removeEventListener('pointerdown', close);
+    }, []);
+    useEffect(() => {
+        document.body.style.overflow = mobileOpen ? 'hidden' : '';
+        return () => { document.body.style.overflow = ''; };
+    }, [mobileOpen]);
+    useEffect(() => {
+        const wide = matchMedia('(min-width: 951px)');
+        const reset = () => { if (wide.matches) setMobileOpen(false); };
+        wide.addEventListener('change', reset);
+        return () => wide.removeEventListener('change', reset);
+    }, []);
+
+    const closeMenus = () => { setAccountOpen(false); setMobileOpen(false); };
     const handleLogout = async () => {
+        closeMenus();
         await logoutUser();
         logout();
         navigate('/', { replace: true });
     };
 
-    const toggleTheme = () => {
-        if (theme === 'dark' || (theme === 'system' && isDark)) setTheme('light');
-        else setTheme('dark');
-    };
-
-    const cycleMascotMode = () => {
-        const next = mascotMode === 'active' ? 'calm' : mascotMode === 'calm' ? 'hidden' : 'active';
-        setMascotMode(next);
-    };
-
-    const initial = (user?.name?.trim()[0] || user?.email?.[0] || 'N').toUpperCase();
+    const pages = [
+        { to: '/dashboard', label: t('nav.dashboard') },
+        { to: '/applications', label: t('nav.applications') },
+        { to: '/analytics', label: t('nav.analytics') },
+        { to: '/cv', label: t('nav.cv') },
+    ];
+    const isCurrent = (to: string) => pathname === to || (to === '/applications' && pathname.startsWith('/edit'));
+    const settings = [
+        { label: isDark ? (tr ? 'Açık tema' : 'Light theme') : (tr ? 'Koyu tema' : 'Dark theme'), run: () => setTheme(isDark ? 'light' : 'dark') },
+        { label: tr ? 'English' : 'Türkçe', run: () => setLang(tr ? 'en' : 'tr') },
+        { label: tr ? 'Çıkış yap' : 'Sign out', run: () => void handleLogout() },
+    ];
 
     return (
         <header
-            className={`sticky top-0 z-40 w-full backdrop-blur-md border-b transition-colors ${
-                isDark
-                    ? 'bg-[#09090b]/85 border-[#27272a]'
-                    : 'bg-white/88 border-transparent'
-            }`}
+            className={`sticky top-0 z-40 w-full backdrop-blur-md ${mobileOpen ? 'bg-ns-bg' : 'bg-ns-bg/90'}`}
+            onKeyDown={e => { if (e.key === 'Escape') closeMenus(); }}
         >
-            <div className="mx-auto max-w-[1440px] px-4 sm:px-6 lg:px-8 h-16 flex items-center justify-between gap-3">
-                <Link to="/dashboard" className="shrink-0">
-                    <BrandMark size={28} inverted={isDark} />
-                </Link>
+            <div className="mx-auto flex h-[52px] max-w-[1496px] items-center gap-5 px-6 min-[951px]:px-8">
+                <Link to="/dashboard" onClick={closeMenus} className="shrink-0 text-[19px] font-semibold leading-none tracking-[-0.045em]">NextStep</Link>
 
-                <div className="flex items-center gap-2">
-                    <button
-                        type="button"
-                        onClick={() => navigate('/add')}
-                        className="ns-btn-teal inline-flex items-center gap-1.5 px-3.5 py-2 text-[13px] cursor-pointer"
-                    >
-                        <Plus className="w-4 h-4" />
-                        <span className="hidden sm:inline">
-                            {lang === 'tr' ? 'Yeni Başvuru' : 'New Role'}
-                        </span>
-                    </button>
+                <nav aria-label={tr ? 'Uygulama menüsü' : 'App navigation'} className="hidden flex-1 items-center gap-2 min-[951px]:flex">
+                    {pages.map(page => (
+                        <NavLink
+                            key={page.to}
+                            to={page.to}
+                            aria-current={isCurrent(page.to) ? 'page' : undefined}
+                            className={`inline-flex min-h-9 items-center rounded-md px-3 text-[14px] transition-colors ${isCurrent(page.to) ? 'bg-ns-surface-2' : 'text-ns-muted hover:bg-ns-surface hover:text-ns-ink'}`}
+                        >
+                            {page.label}
+                        </NavLink>
+                    ))}
+                </nav>
 
-                    <button
-                        type="button"
-                        onClick={cycleMascotMode}
-                        title={
-                            lang === 'tr'
-                                ? `Maskotlar: ${mascotMode === 'active' ? 'Canlı' : mascotMode === 'calm' ? 'Sakin' : 'Gizli'}`
-                                : `Mascots: ${mascotMode}`
-                        }
-                        className={`inline-flex items-center gap-1 rounded-[10px] border px-2.5 py-2 text-xs font-semibold transition-colors cursor-pointer ${
-                            mascotMode === 'active'
-                                ? isDark
-                                    ? 'border-[#00c9a7]/40 bg-[#00c9a7]/15 text-[#00ddb3]'
-                                    : 'border-[#009f93]/30 bg-[#009f93]/10 text-[#009f93]'
-                                : isDark
-                                  ? 'border-[#27272a] bg-[#141416] text-zinc-400 hover:text-white'
-                                  : 'border-[#e4e4e7] bg-white text-zinc-500 hover:text-zinc-900'
-                        }`}
-                    >
-                        <Sparkles className="w-3.5 h-3.5" />
-                        <span className="hidden md:inline">
-                            {mascotMode === 'active'
-                                ? lang === 'tr'
-                                    ? 'Canlı'
-                                    : 'Live'
-                                : mascotMode === 'calm'
-                                  ? lang === 'tr'
-                                      ? 'Sakin'
-                                      : 'Calm'
-                                  : lang === 'tr'
-                                    ? 'Gizli'
-                                    : 'Off'}
-                        </span>
-                    </button>
-
-                    <button
-                        type="button"
-                        onClick={() => setLang(lang === 'tr' ? 'en' : 'tr')}
-                        className={`inline-flex items-center gap-1 rounded-[10px] border px-2.5 py-2 text-xs font-semibold transition-colors cursor-pointer ${
-                            isDark
-                                ? 'border-[#27272a] bg-[#141416] text-zinc-200 hover:bg-[#1c1c20]'
-                                : 'border-[#e4e4e7] bg-white text-zinc-700 hover:bg-[#f4f4f5]'
-                        }`}
-                        title={lang === 'tr' ? 'Switch to English' : "Türkçe'ye geç"}
-                    >
-                        <Globe className="w-3.5 h-3.5 opacity-70" />
-                        <span>{lang === 'tr' ? 'TR' : 'EN'}</span>
-                    </button>
-
-                    <button
-                        type="button"
-                        onClick={toggleTheme}
-                        aria-label={isDark ? 'Switch to light mode' : 'Switch to dark mode'}
-                        className={`p-2 rounded-[10px] border transition-colors cursor-pointer ${
-                            isDark
-                                ? 'border-[#27272a] bg-[#141416] text-zinc-200 hover:bg-[#1c1c20]'
-                                : 'border-[#e4e4e7] bg-white text-zinc-700 hover:bg-[#f4f4f5]'
-                        }`}
-                    >
-                        {isDark ? <Sun className="w-4 h-4 text-amber-400" /> : <Moon className="w-4 h-4" />}
-                    </button>
-
-                    <div
-                        className={`hidden sm:flex items-center gap-2 rounded-full border pl-1.5 pr-3 py-1 ${
-                            isDark ? 'border-[#27272a] bg-[#141416]' : 'border-[#e4e4e7] bg-white'
-                        }`}
-                    >
-                        <span className="w-6 h-6 rounded-full bg-[#009f93] text-white text-xs font-bold flex items-center justify-center">
-                            {initial}
-                        </span>
-                        <span className="text-xs font-semibold max-w-[110px] truncate">
-                            {user?.name?.split(' ')[0] || (lang === 'tr' ? 'Hesap' : 'Account')}
-                        </span>
+                <div className="ml-auto flex items-center gap-2">
+                    <div ref={account} className="relative hidden min-[951px]:block">
+                        <button
+                            type="button"
+                            aria-expanded={accountOpen}
+                            aria-haspopup="true"
+                            onClick={() => setAccountOpen(!accountOpen)}
+                            className="inline-flex min-h-9 cursor-pointer items-center gap-1 rounded-md px-3 text-[14px] hover:bg-ns-surface"
+                        >
+                            <span className="max-w-[140px] truncate">{user?.name?.split(' ')[0] || (tr ? 'Hesap' : 'Account')}</span>
+                            <ChevronDown className={`h-3.5 w-3.5 transition-transform duration-300 ${accountOpen ? 'rotate-180' : ''}`} strokeWidth={1.6} />
+                        </button>
+                        {accountOpen && (
+                            <div className="absolute right-0 top-[calc(100%+3px)] min-w-[240px] rounded-[10px] bg-ns-bg p-1 shadow-[0_0_0_1px_var(--ns-border),0_8px_16px_#00000014]">
+                                <Link to="/settings" onClick={closeMenus} className={ITEM}>{t('nav.settings')}</Link>
+                                {settings.map(item => <button type="button" key={item.label} onClick={() => { closeMenus(); item.run(); }} className={ITEM}>{item.label}</button>)}
+                            </div>
+                        )}
                     </div>
-
+                    <Link to="/add" onClick={closeMenus} className="ns-btn-primary inline-flex h-9 items-center gap-1.5 pl-3 pr-4 text-[14px]">
+                        <Plus className="h-4 w-4" strokeWidth={1.8} />
+                        {tr ? 'Yeni başvuru' : 'New application'}
+                    </Link>
                     <button
                         type="button"
-                        onClick={handleLogout}
-                        title={lang === 'tr' ? 'Çıkış Yap' : 'Sign Out'}
-                        aria-label={lang === 'tr' ? 'Çıkış Yap' : 'Sign Out'}
-                        className={`p-2 rounded-[10px] border transition-colors cursor-pointer ${
-                            isDark
-                                ? 'border-[#27272a] bg-[#141416] text-zinc-400 hover:text-rose-400 hover:border-rose-500/40'
-                                : 'border-[#e4e4e7] bg-white text-zinc-500 hover:text-rose-600 hover:border-rose-200'
-                        }`}
+                        aria-label={mobileOpen ? (tr ? 'Menüyü kapat' : 'Close menu') : (tr ? 'Menüyü aç' : 'Open menu')}
+                        aria-expanded={mobileOpen}
+                        onClick={() => setMobileOpen(!mobileOpen)}
+                        className="-mr-3 grid h-11 w-11 cursor-pointer place-items-center min-[951px]:hidden"
                     >
-                        <LogOut className="w-4 h-4" />
+                        {mobileOpen ? <X className="h-[22px] w-[22px]" strokeWidth={1.6} /> : <Menu className="h-[22px] w-[22px]" strokeWidth={1.6} />}
                     </button>
                 </div>
             </div>
+
+            {mobileOpen && (
+                <nav aria-label={tr ? 'Mobil menü' : 'Mobile navigation'} className="absolute left-0 top-[52px] h-[calc(100svh-52px)] w-full overflow-y-auto bg-ns-bg px-6 py-8 min-[951px]:hidden">
+                    {[...pages, { to: '/settings', label: t('nav.settings') }].map(page => (
+                        <Link key={page.to} to={page.to} onClick={closeMenus} aria-current={isCurrent(page.to) ? 'page' : undefined} className="flex min-h-[54px] items-center border-b border-ns-border">{page.label}</Link>
+                    ))}
+                    {settings.map(item => (
+                        <button type="button" key={item.label} onClick={item.run} className="flex min-h-[54px] w-full cursor-pointer items-center border-b border-ns-border text-left text-ns-muted">{item.label}</button>
+                    ))}
+                </nav>
+            )}
         </header>
     );
-};
+}

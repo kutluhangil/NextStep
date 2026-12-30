@@ -12,22 +12,19 @@ import {
     Cell,
     CartesianGrid,
 } from 'recharts';
-import { Plus, TrendingUp, Target, Clock, Award, Layers, Flame } from 'lucide-react';
+import { Plus, TrendingUp, Clock, Flame } from 'lucide-react';
 import { useAppStore } from '../store/useAppStore';
-import { useDark } from '../hooks/useDark';
 import { useDocumentTitle } from '../hooks/useDocumentTitle';
 import { useLanguage } from '../lib/i18n';
 import { statusLabel } from '../lib/applicationStatus';
 import { KpiCard } from '../components/common/KpiCard';
-import { DuoMascot, WalkingMascotStage } from '../components/mascots';
 
-const PALETTE = ['#009f93', '#2d7ff9', '#f4b400', '#9b6bff', '#ff7a2f', '#ff6bd6', '#10b981'];
+const PALETTE = ['var(--ns-ink)', '#0055ff', '#ff6400', '#8f8f8a', '#c3c3bd', '#7aa5ff', '#ffb27f', '#1a9c5b', '#e0506a', '#b9a37e'];
 
 const Analytics = () => {
     const { lang } = useLanguage();
     useDocumentTitle(lang === 'tr' ? 'Analiz' : 'Analytics');
     const applications = useAppStore(s => s.applications);
-    const isDark = useDark();
     const navigate = useNavigate();
 
     const total = applications.length;
@@ -135,26 +132,23 @@ const Analytics = () => {
 
     // Real Funnel
     const funnel = [
-        { label: lang === 'tr' ? 'Toplam Başvuru' : 'Applied', count: total, color: '#009f93' },
-        { label: lang === 'tr' ? 'Süreç / Değerlendirme' : 'Active / Screening', count: applications.filter(a => ['Süreçte', 'Vaka / Ödev'].includes(a.status)).length, color: '#2d7ff9' },
-        { label: lang === 'tr' ? 'Mülakat Aşaması' : 'Interview Rounds', count: applications.filter(a => ['Görüşme Bekleniyor', 'Teknik Mülakat', 'İK Mülakatı'].includes(a.status)).length, color: '#9b6bff' },
-        { label: lang === 'tr' ? 'Teklif & Olumlu' : 'Offer / Positive', count: offerCount, color: '#10b981' },
+        { label: lang === 'tr' ? 'Toplam Başvuru' : 'Applied', count: total, color: 'var(--ns-ink)' },
+        { label: lang === 'tr' ? 'Süreç / Değerlendirme' : 'Active / Screening', count: applications.filter(a => ['Süreçte', 'Vaka / Ödev'].includes(a.status)).length, color: '#0055ff' },
+        { label: lang === 'tr' ? 'Mülakat Aşaması' : 'Interview Rounds', count: applications.filter(a => ['Görüşme Bekleniyor', 'Teknik Mülakat', 'İK Mülakatı'].includes(a.status)).length, color: '#ff6400' },
+        { label: lang === 'tr' ? 'Teklif & Olumlu' : 'Offer / Positive', count: offerCount, color: '#1a9c5b' },
     ];
 
     const percent = (n: number) => (lang === 'tr' ? `%${n}` : `${n}%`);
-    const card = isDark ? 'bg-[#18181b] border-transparent text-white' : 'bg-[#f4f4f5] border-transparent text-[#09090b]';
-    const muted = isDark ? 'text-zinc-400' : 'text-zinc-500';
-    const gridStroke = isDark ? '#27272a' : '#f4f4f5';
-    const axisColor = isDark ? '#a1a1aa' : '#71717a';
+    const card = 'bg-ns-surface border-transparent text-ns-ink';
+    const muted = 'text-ns-muted';
+    const gridStroke = 'var(--ns-surface-2)';
+    const axisColor = 'var(--ns-muted)';
 
     return (
         <div className="mx-auto max-w-[1440px] lg:px-8 px-4 sm:px-6 pt-7 pb-10 space-y-6">
             {/* Header */}
             <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
                 <div className="flex items-center gap-4">
-                    <div className="hidden sm:block shrink-0 -my-3">
-                        <DuoMascot size={74} mood={total > 0 ? 'wave' : 'idle'} />
-                    </div>
                     <div>
                         <p className={`text-[15px] ${muted}`}>
                             {lang === 'tr' ? 'İçgörüler' : 'Insights'}
@@ -172,9 +166,8 @@ const Analytics = () => {
             </div>
 
             {total === 0 ? (
-                <div className={`rounded-[26px] border p-12 text-center flex flex-col items-center ${card}`}>
-                    <DuoMascot size={108} mood="wave" />
-                    <h2 className="mt-4 font-display font-medium text-2xl">
+                <div className={`rounded-2xl border p-12 text-center flex flex-col items-center ${card}`}>
+                    <h2 className="mt-4 font-medium text-2xl">
                         {lang === 'tr' ? 'Henüz analiz edilecek veri yok' : 'No data to analyze yet'}
                     </h2>
                     <p className={`mt-2 text-sm max-w-md ${muted}`}>
@@ -185,7 +178,7 @@ const Analytics = () => {
                     <button
                         type="button"
                         onClick={() => navigate('/add')}
-                        className="mt-6 ns-btn-teal inline-flex items-center gap-2 px-5 py-2.5 text-sm cursor-pointer"
+                        className="mt-6 ns-btn-primary inline-flex items-center gap-2 px-5 py-2.5 text-sm cursor-pointer"
                     >
                         <Plus className="w-4 h-4" />
                         {lang === 'tr' ? 'İlk Başvurunu Ekle' : 'Add Your First Application'}
@@ -193,67 +186,37 @@ const Analytics = () => {
                 </div>
             ) : (
                 <>
-                    {/* Compact walking mascot strip with analytics tips */}
-                    <WalkingMascotStage
-                        roster={['duo', 'star', 'tri', 'bot']}
-                        height={168}
-                        contextTips={{
-                            tr: [
-                                `Mülakata dönüşüm oranın %${interviewRate}!`,
-                                realResponseStats.avg !== null
-                                    ? `Gerçek ortalama mülakat dönüş süren ${realResponseStats.avg} gün.`
-                                    : 'Mülakat tarihi girdikçe gerçek yanıt süreni hesaplarım!',
-                                `Toplam ${total} başvurudan ${offerCount} olumlu/teklif var.`,
-                            ],
-                            en: [
-                                `Your interview conversion rate is ${interviewRate}%!`,
-                                realResponseStats.avg !== null
-                                    ? `Average real time to interview: ${realResponseStats.avg} days.`
-                                    : 'Add interview dates so I can calculate your real response time!',
-                                `${offerCount} offer/positive outcome(s) out of ${total} roles.`,
-                            ],
-                        }}
-                    />
-
                     {/* Top KPI Row */}
                     <div className="grid grid-cols-2 lg:grid-cols-4 gap-4">
                         {[
                             {
-                                icon: Layers,
                                 label: lang === 'tr' ? 'Toplam Başvuru' : 'Total Applied',
                                 value: String(total),
-                                color: '#00ddb3',
                             },
                             {
-                                icon: Target,
                                 label: lang === 'tr' ? 'Mülakat Dönüşümü' : 'Interview Rate',
                                 value: percent(interviewRate),
-                                color: '#6aa8ff',
                             },
                             {
-                                icon: Award,
                                 label: lang === 'tr' ? 'Teklif & Olumlu' : 'Offers & Positive',
                                 value: String(offerCount),
-                                color: '#ff8eed',
                             },
                             {
-                                icon: Clock,
                                 label: lang === 'tr' ? 'Ort. Görüşme Süresi' : 'Avg. Time to Interview',
                                 value:
                                     realResponseStats.avg !== null
                                         ? `${realResponseStats.avg} ${lang === 'tr' ? 'gün' : 'd'}`
                                         : '—',
-                                color: '#ffbf00',
                             },
-                        ].map((k, i) => <KpiCard key={k.label} {...k} delay={i * 0.05} />)}
+                        ].map(k => <KpiCard key={k.label} {...k} />)}
                     </div>
 
                     {/* Charts Row 1: Monthly Trend + Status Donut */}
                     <div className="grid grid-cols-1 lg:grid-cols-12 gap-5">
-                        <div className={`lg:col-span-7 rounded-[24px] border p-6 ${card}`}>
+                        <div className={`lg:col-span-7 rounded-2xl border p-6 ${card}`}>
                             <div className="flex items-center gap-2 mb-5">
-                                <TrendingUp className="w-4 h-4 text-[#009f93]" />
-                                <h2 className="font-display font-medium text-[21px] tracking-[-0.01em]">
+                                <TrendingUp className="w-4 h-4 text-ns-ink" />
+                                <h2 className="font-medium text-[20px] tracking-[-0.015em]">
                                     {lang === 'tr' ? 'Son 6 Ay Başvuru Ritmi' : 'Last 6 Months Velocity'}
                                 </h2>
                             </div>
@@ -265,20 +228,20 @@ const Analytics = () => {
                                         <YAxis allowDecimals={false} stroke={axisColor} fontSize={12} tickLine={false} axisLine={false} />
                                         <Tooltip
                                             contentStyle={{
-                                                backgroundColor: isDark ? '#18181b' : '#ffffff',
-                                                borderColor: isDark ? '#27272a' : '#e4e4e7',
+                                                backgroundColor: 'var(--ns-bg)',
+                                                borderColor: 'var(--ns-border)',
                                                 borderRadius: 12,
                                                 fontSize: 12,
                                             }}
                                         />
-                                        <Bar dataKey="count" fill="#009f93" radius={[8, 8, 0, 0]} maxBarSize={42} />
+                                        <Bar dataKey="count" fill="var(--ns-ink)" radius={[8, 8, 0, 0]} maxBarSize={42} />
                                     </BarChart>
                                 </ResponsiveContainer>
                             </div>
                         </div>
 
-                        <div className={`lg:col-span-5 rounded-[24px] border p-6 ${card}`}>
-                            <h2 className="font-display font-medium text-[21px] tracking-[-0.01em] mb-4">
+                        <div className={`lg:col-span-5 rounded-2xl border p-6 ${card}`}>
+                            <h2 className="font-medium text-[20px] tracking-[-0.015em] mb-4">
                                 {lang === 'tr' ? 'Durum Dağılımı' : 'Status Breakdown'}
                             </h2>
                             <div className="h-[190px]">
@@ -298,8 +261,8 @@ const Analytics = () => {
                                         </Pie>
                                         <Tooltip
                                             contentStyle={{
-                                                backgroundColor: isDark ? '#18181b' : '#ffffff',
-                                                borderColor: isDark ? '#27272a' : '#e4e4e7',
+                                                backgroundColor: 'var(--ns-bg)',
+                                                borderColor: 'var(--ns-border)',
                                                 borderRadius: 12,
                                                 fontSize: 12,
                                             }}
@@ -308,12 +271,10 @@ const Analytics = () => {
                                 </ResponsiveContainer>
                             </div>
                             <div className="mt-3 flex flex-wrap gap-2">
-                                {statusData.slice(0, 6).map((s, idx) => (
+                                {statusData.map((s, idx) => (
                                     <span
                                         key={s.name}
-                                        className={`inline-flex items-center gap-1.5 rounded-full px-2.5 py-1 text-[11px] font-semibold ${
-                                            isDark ? 'bg-white/5 text-zinc-200' : 'bg-white border border-[#e4e4e7] text-zinc-700'
-                                        }`}
+                                        className={`inline-flex items-center gap-1.5 rounded-full px-2.5 py-1 text-[12px] font-medium bg-ns-bg border border-ns-border text-ns-ink`}
                                     >
                                         <span className="w-2 h-2 rounded-full" style={{ backgroundColor: PALETTE[idx % PALETTE.length] }} />
                                         {statusLabel(s.name, lang)}: {s.value}
@@ -326,8 +287,8 @@ const Analytics = () => {
                     {/* Charts Row 2: Conversion Funnel + Real Time-to-Interview */}
                     <div className="grid grid-cols-1 lg:grid-cols-2 gap-5">
                         {/* Conversion Funnel */}
-                        <div className={`rounded-[24px] border p-6 ${card}`}>
-                            <h2 className="font-display font-medium text-[21px] tracking-[-0.01em] mb-5">
+                        <div className={`rounded-2xl border p-6 ${card}`}>
+                            <h2 className="font-medium text-[20px] tracking-[-0.015em] mb-5">
                                 {lang === 'tr' ? 'Dönüşüm Hunisi' : 'Conversion Funnel'}
                             </h2>
                             <div className="space-y-4">
@@ -335,13 +296,13 @@ const Analytics = () => {
                                     const pct = total > 0 ? Math.round((stage.count / total) * 100) : 0;
                                     return (
                                         <div key={stage.label}>
-                                            <div className="flex items-center justify-between text-xs font-semibold mb-1.5">
+                                            <div className="flex items-center justify-between text-[13px] font-medium mb-1.5">
                                                 <span>{stage.label}</span>
                                                 <span className={muted}>
                                                     {stage.count} ({pct}%)
                                                 </span>
                                             </div>
-                                            <div className={`h-2.5 rounded-full overflow-hidden ${isDark ? 'bg-white/8' : 'bg-[#f4f4f5]'}`}>
+                                            <div className={`h-2.5 rounded-full overflow-hidden bg-ns-surface`}>
                                                 <div
                                                     className="h-full rounded-full transition-all duration-500"
                                                     style={{ width: `${Math.max(pct, stage.count > 0 ? 4 : 0)}%`, backgroundColor: stage.color }}
@@ -354,15 +315,15 @@ const Analytics = () => {
                         </div>
 
                         {/* Real Time to Interview (Replaces synthetic formula) */}
-                        <div className={`rounded-[24px] border p-6 flex flex-col justify-between ${card}`}>
+                        <div className={`rounded-2xl border p-6 flex flex-col justify-between ${card}`}>
                             <div>
                                 <div className="flex items-center justify-between mb-2">
-                                    <h2 className="font-display font-medium text-[21px] tracking-[-0.01em]">
+                                    <h2 className="font-medium text-[20px] tracking-[-0.015em]">
                                         {lang === 'tr' ? 'Gerçek Başvuru → Görüşme Süresi' : 'Real Application → Interview Time'}
                                     </h2>
-                                    <Clock className="w-4 h-4 text-[#f4b400]" />
+                                    <Clock className="w-4 h-4 text-ns-ink" />
                                 </div>
-                                <p className={`text-xs mb-4 ${muted}`}>
+                                <p className={`text-[13px] mb-4 ${muted}`}>
                                     {lang === 'tr'
                                         ? 'Başvuru tarihi ile mülakat tarihi arasındaki gerçek gün farkından hesaplanır.'
                                         : 'Calculated from actual days between application date and interview date.'}
@@ -371,9 +332,7 @@ const Analytics = () => {
 
                             {realResponseStats.samples.length === 0 ? (
                                 <div
-                                    className={`rounded-2xl border border-dashed p-6 text-center text-sm ${
-                                        isDark ? 'border-[#27272a] text-zinc-400' : 'border-[#e4e4e7] text-zinc-500'
-                                    }`}
+                                    className={`rounded-2xl border border-dashed p-6 text-center text-sm border-ns-border text-ns-muted`}
                                 >
                                     {lang === 'tr'
                                         ? 'Henüz mülakat tarihi girilmiş başvuru yok. Başvuru düzenlerken "Mülakat Tarihi" eklediğinde gerçek yanıt süren burada görünür.'
@@ -384,12 +343,10 @@ const Analytics = () => {
                                     {realResponseStats.samples.map((s, idx) => (
                                         <div
                                             key={`${s.company}-${idx}`}
-                                            className={`flex items-center justify-between rounded-xl px-3.5 py-2.5 text-sm ${
-                                                isDark ? 'bg-white/[0.03]' : 'bg-white'
-                                            }`}
+                                            className={`flex items-center justify-between rounded-xl px-3.5 py-2.5 text-sm bg-ns-bg`}
                                         >
-                                            <span className="font-semibold truncate">{s.company}</span>
-                                            <span className="font-mono text-xs font-bold text-[#009f93] shrink-0">
+                                            <span className="font-medium truncate">{s.company}</span>
+                                            <span className="text-[13px] font-medium text-ns-ink shrink-0">
                                                 {s.days} {lang === 'tr' ? 'gün' : 'days'}
                                             </span>
                                         </div>
@@ -402,20 +359,20 @@ const Analytics = () => {
                     {/* Row 3: Platform + CV Version + Weekday Heatmap */}
                     <div className="grid grid-cols-1 lg:grid-cols-3 gap-5">
                         {/* Platform Performance */}
-                        <div className={`rounded-[24px] border p-6 ${card}`}>
-                            <h2 className="font-display font-medium text-[21px] tracking-[-0.01em] mb-4">
+                        <div className={`rounded-2xl border p-6 ${card}`}>
+                            <h2 className="font-medium text-[20px] tracking-[-0.015em] mb-4">
                                 {lang === 'tr' ? 'Platform Performansı' : 'Platform Performance'}
                             </h2>
                             <div className="space-y-3">
                                 {platformData.map(p => (
                                     <div key={p.name} className="flex items-center justify-between text-sm">
                                         <div>
-                                            <div className="font-semibold">{p.name}</div>
-                                            <div className={`text-xs ${muted}`}>
+                                            <div className="font-medium">{p.name}</div>
+                                            <div className={`text-[13px] ${muted}`}>
                                                 {p.apps} {lang === 'tr' ? 'başvuru' : 'apps'}
                                             </div>
                                         </div>
-                                        <span className="rounded-full bg-[#009f93]/12 text-[#009f93] px-2.5 py-1 text-xs font-bold">
+                                        <span className="rounded-full bg-ns-surface-2 text-ns-ink px-2.5 py-1 text-[13px] font-medium">
                                             {percent(p.rate)}
                                         </span>
                                     </div>
@@ -424,20 +381,20 @@ const Analytics = () => {
                         </div>
 
                         {/* CV Version Performance */}
-                        <div className={`rounded-[24px] border p-6 ${card}`}>
-                            <h2 className="font-display font-medium text-[21px] tracking-[-0.01em] mb-4">
+                        <div className={`rounded-2xl border p-6 ${card}`}>
+                            <h2 className="font-medium text-[20px] tracking-[-0.015em] mb-4">
                                 {lang === 'tr' ? 'CV Versiyon Başarısı' : 'CV Version Success'}
                             </h2>
                             <div className="space-y-3">
                                 {cvData.map(c => (
                                     <div key={c.name} className="flex items-center justify-between text-sm">
                                         <div className="min-w-0">
-                                            <div className="font-semibold truncate">{c.name}</div>
-                                            <div className={`text-xs ${muted}`}>
+                                            <div className="font-medium truncate">{c.name}</div>
+                                            <div className={`text-[13px] ${muted}`}>
                                                 {c.apps} {lang === 'tr' ? 'başvuru' : 'apps'}
                                             </div>
                                         </div>
-                                        <span className="rounded-full bg-[#2d7ff9]/12 text-[#2d7ff9] px-2.5 py-1 text-xs font-bold shrink-0">
+                                        <span className="rounded-full bg-ns-surface-2 text-ns-ink px-2.5 py-1 text-[13px] font-medium shrink-0">
                                             {percent(c.rate)}
                                         </span>
                                     </div>
@@ -446,31 +403,29 @@ const Analytics = () => {
                         </div>
 
                         {/* Weekday Heatmap */}
-                        <div className={`rounded-[24px] border p-6 ${card}`}>
+                        <div className={`rounded-2xl border p-6 ${card}`}>
                             <div className="flex items-center justify-between mb-4">
-                                <h2 className="font-display font-medium text-[21px] tracking-[-0.01em]">
+                                <h2 className="font-medium text-[20px] tracking-[-0.015em]">
                                     {lang === 'tr' ? 'Haftalık Aktivite' : 'Weekday Activity'}
                                 </h2>
-                                <Flame className="w-4 h-4 text-[#ff7a2f]" />
+                                <Flame className="w-4 h-4 text-ns-ink" />
                             </div>
                             <div className="grid grid-cols-7 gap-2 pt-2">
                                 {weekdayData.map(d => (
                                     <div key={d.day} className="flex flex-col items-center gap-1.5">
                                         <div
-                                            className="w-full aspect-square rounded-xl flex items-center justify-center text-xs font-bold transition-colors"
+                                            className="w-full aspect-square rounded-xl flex items-center justify-center text-[13px] font-medium transition-colors"
                                             style={{
                                                 backgroundColor:
                                                     d.count === 0
-                                                        ? isDark
-                                                            ? '#1f1f23'
-                                                            : '#f4f4f5'
-                                                        : `rgba(0, 159, 147, ${0.22 + d.ratio * 0.78})`,
-                                                color: d.ratio > 0.5 ? '#ffffff' : isDark ? '#e4e4e7' : '#09090b',
+                                                        ? 'var(--ns-surface-2)'
+                                                        : `color-mix(in srgb, var(--ns-ink) ${Math.round(14 + d.ratio * 86)}%, var(--ns-surface))`,
+                                                color: d.ratio >= 0.4 ? 'var(--ns-bg)' : '#09090b',
                                             }}
                                         >
                                             {d.count}
                                         </div>
-                                        <span className={`text-[11px] font-semibold ${muted}`}>{d.day}</span>
+                                        <span className={`text-[12px] font-medium ${muted}`}>{d.day}</span>
                                     </div>
                                 ))}
                             </div>

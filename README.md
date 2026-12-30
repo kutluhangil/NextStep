@@ -117,12 +117,13 @@ The live site, [nextstep.kutluhangil.dev](https://nextstep.kutluhangil.dev), run
 
 ```
 src/pages/            Landing, auth, Dashboard, Applications, Add / Edit, Analytics, CV, Settings
-src/components/       layout (navbar, about), common (floating dock, reveal), analytics
+src/sections/         the seven landing page sections, each with its own scoped CSS
+src/components/       layout (top bar, about), auth shell, application form, common
 src/store/            useAppStore: the application model and statuses
 src/lib/              firebase, auth and Firestore services, i18n, safe storage
 server/serve.ts       serves the build (Node 24, no dependencies)
 deploy/               Docker Compose setup and deploy script
-public/               screenshots
+public/               screenshots and landing page images (sources in docs/media/CREDITS.md)
 ```
 
 <div align="center">

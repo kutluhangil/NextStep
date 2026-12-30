@@ -5,8 +5,6 @@ import * as pdfjsLib from 'pdfjs-dist';
 import { useLanguage } from '../lib/i18n';
 import { useDocumentTitle } from '../hooks/useDocumentTitle';
 import { useAppStore } from '../store/useAppStore';
-import { useDark } from '../hooks/useDark';
-import { BotMascot } from '../components/mascots';
 
 pdfjsLib.GlobalWorkerOptions.workerSrc = new URL(
     'pdfjs-dist/build/pdf.worker.min.mjs',
@@ -94,14 +92,14 @@ const BREAKDOWN_EN: Record<string, string> = {
     'Profil Linkleri': 'Profile links',
 };
 
-const ScoreRing = ({ score, isDark }: { score: number; isDark: boolean }) => {
+const ScoreRing = ({ score }: { score: number }) => {
     const r = 52;
     const c = 2 * Math.PI * r;
-    const color = score >= 75 ? '#009f93' : score >= 50 ? '#f4b400' : '#ef4444';
+    const color = score >= 75 ? 'var(--ns-ink)' : score >= 50 ? '#ff6400' : '#ef4444';
     return (
         <div className="relative flex items-center justify-center w-36 h-36">
             <svg viewBox="0 0 120 120" className="w-36 h-36 -rotate-90">
-                <circle cx="60" cy="60" r={r} strokeWidth="10" stroke={isDark ? 'rgba(255,255,255,0.08)' : '#f4f4f5'} fill="none" />
+                <circle cx="60" cy="60" r={r} strokeWidth="10" stroke={'var(--ns-surface-2)'} fill="none" />
                 <circle
                     cx="60"
                     cy="60"
@@ -116,10 +114,10 @@ const ScoreRing = ({ score, isDark }: { score: number; isDark: boolean }) => {
                 />
             </svg>
             <div className="absolute text-center">
-                <div className="font-display text-3xl font-bold leading-none" style={{ color }}>
+                <div className="text-3xl font-medium leading-none" style={{ color }}>
                     {score}
                 </div>
-                <div className={`text-xs font-semibold mt-1 ${isDark ? 'text-zinc-400' : 'text-zinc-500'}`}>/ 100</div>
+                <div className={`text-[13px] font-medium mt-1 text-ns-muted`}>/ 100</div>
             </div>
         </div>
     );
@@ -134,7 +132,6 @@ const CVPage = () => {
     const deleteCVAnalysisAsync = useAppStore(s => s.deleteCVAnalysisAsync);
     const setCVAnalysis = useAppStore(s => s.setCVAnalysis);
     const firebaseUid = useAppStore(s => s.firebaseUid);
-    const isDark = useDark();
 
     const [loading, setLoading] = useState(false);
     const [dragOver, setDragOver] = useState(false);
@@ -186,37 +183,26 @@ const CVPage = () => {
         }
     };
 
-    const card = isDark ? 'bg-[#18181b] border-transparent text-white' : 'bg-[#f4f4f5] border-transparent text-[#09090b]';
-    const muted = isDark ? 'text-zinc-400' : 'text-zinc-500';
-
-    const botMood = loading
-        ? 'scan'
-        : cvAnalysis
-          ? cvAnalysis.atsScore >= 75
-              ? 'celebrate'
-              : 'wave'
-          : 'idle';
+    const card = 'bg-ns-surface border-transparent text-ns-ink';
+    const muted = 'text-ns-muted';
 
     return (
-        <div className="mx-auto max-w-[1200px] px-4 sm:px-6 pt-7 pb-10 space-y-6">
-            {/* Header Banner with Bot Mascot */}
-            <div className="rounded-[32px] bg-[#ffbf00] text-[#09090b] p-7 sm:p-10 flex flex-col sm:flex-row items-center justify-between gap-6">
+        <div className="mx-auto max-w-[1440px] lg:px-8 px-4 sm:px-6 pt-7 pb-10 space-y-6">
+            {/* Header */}
+            <div className="pb-2">
                 <div>
-                    <span className="inline-flex items-center gap-1.5 rounded-full bg-[#09090b] text-[#00ddb3] px-3 py-1 text-[13px] font-medium">
+                    <span className="inline-flex items-center gap-1.5 text-[14px] text-ns-muted">
                         <ShieldCheck className="w-3.5 h-3.5" />
                         {lang === 'tr' ? 'PDF tarayıcında okunur' : 'Your PDF is read in the browser'}
                     </span>
                     <h1 className="mt-4 ns-page-title">
                         {lang === 'tr' ? 'CV & ATS Puanlayıcı' : 'CV & ATS Audit'}
                     </h1>
-                    <p className="mt-3 text-[17px] leading-7 text-[#09090b]/80 max-w-lg">
+                    <p className="mt-3 text-[17px] leading-7 text-ns-muted max-w-lg">
                         {lang === 'tr'
                             ? 'PDF dosyan tarayıcıda anında ayrıştırılır; 5 eksenli ATS puanını ve eksik noktaları saniyeler içinde gör.'
                             : 'Your PDF is parsed locally in your browser for an instant 5-axis ATS score and actionable fixes.'}
                     </p>
-                </div>
-                <div className="shrink-0">
-                    <BotMascot size={168} mood={botMood} />
                 </div>
             </div>
 
@@ -231,12 +217,10 @@ const CVPage = () => {
                     if (file) void processPDF(file);
                 }}
                 onClick={() => fileRef.current?.click()}
-                className={`rounded-[24px] border-2 border-dashed p-8 sm:p-10 text-center cursor-pointer transition-all ${
+                className={`rounded-2xl border-2 border-dashed p-8 sm:p-10 text-center cursor-pointer transition-all ${
                     dragOver
-                        ? 'border-[#009f93] bg-[#009f93]/8'
-                        : isDark
-                          ? 'border-[#27272a] bg-[#141416] hover:border-[#00c9a7]/50'
-                          : 'border-[#d4d4d8] bg-white hover:border-[#009f93]'
+                        ? 'border-ns-ink bg-ns-surface-2'
+                        : 'border-ns-border bg-ns-bg hover:border-ns-ink'
                 }`}
             >
                 <input
@@ -250,21 +234,21 @@ const CVPage = () => {
                         e.target.value = '';
                     }}
                 />
-                <div className="w-12 h-12 rounded-2xl bg-[#009f93]/12 text-[#009f93] flex items-center justify-center mx-auto mb-3">
+                <div className="w-12 h-12 rounded-2xl bg-ns-surface-2 text-ns-ink flex items-center justify-center mx-auto mb-3">
                     <Upload className="w-5 h-5" />
                 </div>
-                <div className="font-display font-medium text-[21px] tracking-[-0.01em]">
+                <div className="font-medium text-[20px] tracking-[-0.015em]">
                     {loading
                         ? lang === 'tr'
-                            ? 'Bot PDF metnini tarıyor...'
-                            : 'Bot is scanning your PDF...'
+                            ? 'PDF okunuyor...'
+                            : 'Reading your PDF...'
                         : fileName
                           ? `${fileName} (${lang === 'tr' ? 'değiştirmek için tıkla' : 'click to replace'})`
                           : lang === 'tr'
                             ? 'PDF CV dosyanı buraya sürükle veya tıkla'
                             : 'Drag & drop your PDF resume here, or click to browse'}
                 </div>
-                <p className={`mt-1 text-xs ${muted}`}>
+                <p className={`mt-1 text-[13px] ${muted}`}>
                     {lang === 'tr'
                         ? 'PDF dosyası yüklenmez. Okunan metin, puan ve öneriler hesabına kaydedilir; istediğin an temizleyebilirsin.'
                         : 'The PDF itself is never uploaded. The extracted text, score and tips are saved to your account, and you can clear them anytime.'}
@@ -272,7 +256,7 @@ const CVPage = () => {
             </div>
 
             {errorMsg && (
-                <div className="rounded-xl border border-rose-300 bg-rose-50 px-4 py-3 text-sm font-semibold text-rose-700">
+                <div className="rounded-xl border border-rose-500/25 bg-rose-500/8 px-4 py-3 text-sm font-medium text-rose-600">
                     {errorMsg}
                 </div>
             )}
@@ -288,23 +272,23 @@ const CVPage = () => {
                     >
                         <div className="grid grid-cols-1 lg:grid-cols-12 gap-5">
                             {/* Score Card */}
-                            <div className={`lg:col-span-5 rounded-[24px] border p-6 flex flex-col items-center justify-between text-center ${card}`}>
+                            <div className={`lg:col-span-5 rounded-2xl border p-6 flex flex-col items-center justify-between text-center ${card}`}>
                                 <div className="w-full flex items-center justify-between mb-2">
-                                    <span className={`text-xs font-bold uppercase tracking-wider ${muted}`}>
+                                    <span className={`text-[13px] font-medium  ${muted}`}>
                                         {lang === 'tr' ? 'ATS SKORU' : 'ATS SCORE'}
                                     </span>
                                     <button
                                         type="button"
                                         onClick={() => void deleteCVAnalysisAsync()}
-                                        className="inline-flex items-center gap-1 text-xs font-semibold text-rose-500 hover:underline cursor-pointer"
+                                        className="inline-flex items-center gap-1 text-[13px] font-medium text-rose-500 hover:underline cursor-pointer"
                                     >
                                         <Trash2 className="w-3.5 h-3.5" />
                                         {lang === 'tr' ? 'Temizle' : 'Clear'}
                                     </button>
                                 </div>
-                                <ScoreRing score={cvAnalysis.atsScore} isDark={isDark} />
+                                <ScoreRing score={cvAnalysis.atsScore} />
                                 <div className="mt-3">
-                                    <div className="font-display font-medium text-lg">
+                                    <div className="font-medium text-lg">
                                         {cvAnalysis.atsScore >= 80
                                             ? lang === 'tr'
                                                 ? 'Güçlü ATS Uyumu!'
@@ -317,13 +301,13 @@ const CVPage = () => {
                                                 ? 'Geliştirilmesi Gerekiyor'
                                                 : 'Needs Improvement'}
                                     </div>
-                                    <p className={`text-xs mt-1 truncate max-w-[260px] ${muted}`}>{fileName}</p>
+                                    <p className={`text-[13px] mt-1 truncate max-w-[260px] ${muted}`}>{fileName}</p>
                                 </div>
                             </div>
 
                             {/* Breakdown Bars */}
-                            <div className={`lg:col-span-7 rounded-[24px] border p-6 ${card}`}>
-                                <h2 className="font-display font-medium text-[21px] tracking-[-0.01em] mb-5">
+                            <div className={`lg:col-span-7 rounded-2xl border p-6 ${card}`}>
+                                <h2 className="font-medium text-[20px] tracking-[-0.015em] mb-5">
                                     {lang === 'tr' ? '5 Eksenli Puan Kırılımı' : '5-Axis Score Breakdown'}
                                 </h2>
                                 <div className="space-y-4">
@@ -332,15 +316,15 @@ const CVPage = () => {
                                         const pct = Math.min(100, Math.round((v / max) * 100));
                                         return (
                                             <div key={k}>
-                                                <div className="flex justify-between text-xs font-semibold mb-1.5">
+                                                <div className="flex justify-between text-[13px] font-medium mb-1.5">
                                                     <span>{lang === 'en' ? (BREAKDOWN_EN[k] ?? k) : k}</span>
                                                     <span className={muted}>
                                                         {v} / {max}
                                                     </span>
                                                 </div>
-                                                <div className={`h-2.5 rounded-full overflow-hidden ${isDark ? 'bg-white/8' : 'bg-[#f4f4f5]'}`}>
+                                                <div className={`h-2.5 rounded-full overflow-hidden bg-ns-surface`}>
                                                     <div
-                                                        className="h-full rounded-full bg-[#009f93] transition-all duration-500"
+                                                        className="h-full rounded-full bg-ns-ink transition-all duration-500"
                                                         style={{ width: `${pct}%` }}
                                                     />
                                                 </div>
@@ -352,12 +336,12 @@ const CVPage = () => {
                         </div>
 
                         {/* Improvement Tips */}
-                        <div className={`rounded-[24px] border p-6 ${card}`}>
-                            <h2 className="font-display font-medium text-[21px] tracking-[-0.01em] mb-4">
+                        <div className={`rounded-2xl border p-6 ${card}`}>
+                            <h2 className="font-medium text-[20px] tracking-[-0.015em] mb-4">
                                 {lang === 'tr' ? 'İyileştirme Önerileri' : 'Actionable Recommendations'}
                             </h2>
                             {cvAnalysis.atsTips.length === 0 ? (
-                                <div className="flex items-center gap-2.5 text-sm font-semibold text-[#009f93]">
+                                <div className="flex items-center gap-2.5 text-sm font-medium text-ns-ink">
                                     <CheckCircle2 className="w-5 h-5" />
                                     {lang === 'tr'
                                         ? 'Tüm temel ATS kontrolleri başarıyla geçti!'
@@ -368,11 +352,7 @@ const CVPage = () => {
                                     {cvAnalysis.atsTips.map(tip => (
                                         <div
                                             key={tip}
-                                            className={`flex items-start gap-2.5 rounded-xl border p-3.5 text-sm ${
-                                                isDark
-                                                    ? 'bg-amber-500/8 border-amber-500/20 text-amber-200'
-                                                    : 'bg-[#FFFBEB] border-amber-200 text-amber-900'
-                                            }`}
+                                            className={`flex items-start gap-2.5 rounded-xl border p-3.5 text-sm bg-ns-bg border-ns-border`}
                                         >
                                             <AlertTriangle className="w-4 h-4 shrink-0 mt-0.5 text-amber-500" />
                                             <span>{tip}</span>
@@ -384,10 +364,10 @@ const CVPage = () => {
 
                         {/* Parsed Sections */}
                         {sectionKeys.length > 0 && (
-                            <div className={`rounded-[24px] border p-6 ${card}`}>
+                            <div className={`rounded-2xl border p-6 ${card}`}>
                                 <div className="flex items-center gap-2 mb-4">
-                                    <FileText className="w-4 h-4 text-[#009f93]" />
-                                    <h2 className="font-display font-medium text-[21px] tracking-[-0.01em]">
+                                    <FileText className="w-4 h-4 text-ns-ink" />
+                                    <h2 className="font-medium text-[20px] tracking-[-0.015em]">
                                         {lang === 'tr' ? 'Ayrıştırılan CV Bölümleri' : 'Parsed CV Sections'}
                                     </h2>
                                 </div>
@@ -397,12 +377,10 @@ const CVPage = () => {
                                             type="button"
                                             key={key}
                                             onClick={() => setActiveSection(key)}
-                                            className={`rounded-xl px-3.5 py-1.5 text-xs font-semibold transition-colors cursor-pointer ${
+                                            className={`rounded-xl px-3.5 py-1.5 text-[13px] font-medium transition-colors cursor-pointer ${
                                                 currentSectionKey === key
-                                                    ? 'bg-[#009f93] text-white'
-                                                    : isDark
-                                                      ? 'bg-white/6 text-zinc-300 hover:bg-white/10'
-                                                      : 'bg-[#f4f4f5] text-zinc-700 hover:bg-[#e4e4e7]'
+                                                    ? 'bg-ns-ink text-ns-bg'
+                                                    : 'bg-ns-surface text-ns-ink hover:bg-ns-surface-2'
                                             }`}
                                         >
                                             {key}
@@ -410,9 +388,7 @@ const CVPage = () => {
                                     ))}
                                 </div>
                                 <pre
-                                    className={`rounded-2xl border p-4 text-xs sm:text-sm whitespace-pre-wrap font-sans leading-relaxed max-h-[300px] overflow-y-auto ${
-                                        isDark ? 'bg-[#0d0d10] border-[#27272a] text-zinc-200' : 'bg-white border-[#e4e4e7] text-zinc-800'
-                                    }`}
+                                    className={`rounded-2xl border p-4 text-xs sm:text-sm whitespace-pre-wrap font-sans leading-relaxed max-h-[300px] overflow-y-auto bg-ns-bg border-ns-border text-ns-ink`}
                                 >
                                     {sections[currentSectionKey]?.trim()}
                                 </pre>

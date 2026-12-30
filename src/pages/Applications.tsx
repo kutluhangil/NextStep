@@ -21,11 +21,9 @@ import jsPDF from 'jspdf';
 import autoTable from 'jspdf-autotable';
 import { useAppStore } from '../store/useAppStore';
 import type { Application, ApplicationStatus } from '../store/useAppStore';
-import { useDark } from '../hooks/useDark';
 import { useDocumentTitle } from '../hooks/useDocumentTitle';
 import { useLanguage } from '../lib/i18n';
 import { STATUS_BADGE, statusLabel } from '../lib/applicationStatus';
-import { TriMascot, MintMascot } from '../components/mascots';
 
 const ALL_STATUSES: ApplicationStatus[] = [
     'Süreçte',
@@ -48,7 +46,6 @@ const Applications = () => {
     const updateApplicationAsync = useAppStore(s => s.updateApplicationAsync);
     const deleteApplicationAsync = useAppStore(s => s.deleteApplicationAsync);
     const navigate = useNavigate();
-    const isDark = useDark();
 
     const [searchTerm, setSearchTerm] = useState('');
     const [statusFilter, setStatusFilter] = useState('');
@@ -162,7 +159,7 @@ const Applications = () => {
                     a.cvVersion || '—',
                 ]),
                 styles: { fontSize: 9 },
-                headStyles: { fillColor: [0, 159, 147] },
+                headStyles: { fillColor: [10, 10, 10] },
             });
             doc.save(`nextstep-basvurular-${new Date().toISOString().split('T')[0]}.pdf`);
         } finally {
@@ -170,22 +167,17 @@ const Applications = () => {
         }
     };
 
-    const card = isDark ? 'bg-[#18181b] border-transparent text-white' : 'bg-[#f4f4f5] border-transparent text-[#09090b]';
-    const muted = isDark ? 'text-zinc-400' : 'text-zinc-500';
-    const inputCls = isDark
-        ? 'rounded-xl border border-[#27272a] bg-[#18181b] px-3.5 py-2.5 text-sm text-white placeholder:text-zinc-500 outline-none focus:border-[#00c9a7]'
-        : 'rounded-xl border border-[#e4e4e7] bg-white px-3.5 py-2.5 text-sm text-[#09090b] placeholder:text-zinc-400 outline-none focus:border-[#009f93] focus:bg-white';
+    const card = 'bg-ns-surface border-transparent text-ns-ink';
+    const muted = 'text-ns-muted';
+    const inputCls = 'rounded-xl border border-ns-border bg-ns-bg px-3.5 py-2.5 text-sm text-ns-ink placeholder:text-ns-muted outline-none focus:border-ns-ink focus:bg-ns-bg';
 
     const hasFilters = Boolean(searchTerm || statusFilter || tagFilter);
 
     return (
         <div className="mx-auto max-w-[1440px] lg:px-8 px-4 sm:px-6 pt-7 pb-10 space-y-5">
-            {/* ── Header + Tri Mascot ─────────────────────────────── */}
+            {/* ── Header ─────────────────────────────── */}
             <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
                 <div className="flex items-center gap-4">
-                    <div className="hidden sm:block shrink-0 -my-2">
-                        <TriMascot size={74} mood={viewMode === 'kanban' ? 'celebrate' : 'idle'} />
-                    </div>
                     <div>
                         <p className={`text-[15px] ${muted}`}>
                             {t('apps.trackLabel')} · {filtered.length} {t('apps.pagination')}
@@ -199,16 +191,14 @@ const Applications = () => {
                 <div className="flex flex-wrap items-center gap-2">
                     {/* View Switcher Pill */}
                     <div
-                        className={`inline-flex rounded-xl border p-1 ${
-                            isDark ? 'bg-[#141416] border-[#27272a]' : 'bg-white border-[#e4e4e7]'
-                        }`}
+                        className={`inline-flex rounded-xl border p-1 bg-ns-bg border-ns-border`}
                     >
                         <button
                             type="button"
                             onClick={() => setViewMode('list')}
-                            className={`inline-flex items-center gap-1.5 rounded-lg px-3 py-1.5 text-xs font-semibold transition-colors cursor-pointer ${
+                            className={`inline-flex items-center gap-1.5 rounded-lg px-3 py-1.5 text-[13px] font-medium transition-colors cursor-pointer ${
                                 viewMode === 'list'
-                                    ? 'bg-[#009f93] text-white'
+                                    ? 'bg-ns-ink text-ns-bg'
                                     : muted
                             }`}
                         >
@@ -218,9 +208,9 @@ const Applications = () => {
                         <button
                             type="button"
                             onClick={() => setViewMode('kanban')}
-                            className={`inline-flex items-center gap-1.5 rounded-lg px-3 py-1.5 text-xs font-semibold transition-colors cursor-pointer ${
+                            className={`inline-flex items-center gap-1.5 rounded-lg px-3 py-1.5 text-[13px] font-medium transition-colors cursor-pointer ${
                                 viewMode === 'kanban'
-                                    ? 'bg-[#009f93] text-white'
+                                    ? 'bg-ns-ink text-ns-bg'
                                     : muted
                             }`}
                         >
@@ -233,33 +223,25 @@ const Applications = () => {
                         type="button"
                         onClick={handleExportExcel}
                         disabled={exporting !== null || filtered.length === 0}
-                        className="ns-btn-outline inline-flex items-center gap-1.5 px-3.5 py-2 text-xs disabled:opacity-40 cursor-pointer"
+                        className="ns-btn-outline inline-flex items-center gap-1.5 px-3.5 py-2 text-[13px] disabled:opacity-40 cursor-pointer"
                     >
-                        <Download className="w-3.5 h-3.5 text-emerald-600" />
+                        <Download className="w-3.5 h-3.5" />
                         Excel
                     </button>
                     <button
                         type="button"
                         onClick={handleExportPdf}
                         disabled={exporting !== null || filtered.length === 0}
-                        className="ns-btn-outline inline-flex items-center gap-1.5 px-3.5 py-2 text-xs disabled:opacity-40 cursor-pointer"
+                        className="ns-btn-outline inline-flex items-center gap-1.5 px-3.5 py-2 text-[13px] disabled:opacity-40 cursor-pointer"
                     >
-                        <Download className="w-3.5 h-3.5 text-rose-500" />
+                        <Download className="w-3.5 h-3.5" />
                         PDF
-                    </button>
-                    <button
-                        type="button"
-                        onClick={() => navigate('/add')}
-                        className="ns-btn-teal inline-flex items-center gap-1.5 px-4 py-2 text-xs cursor-pointer"
-                    >
-                        <Plus className="w-4 h-4" />
-                        {lang === 'tr' ? 'Ekle' : 'Add'}
                     </button>
                 </div>
             </div>
 
             {/* ── Filter Bar ──────────────────────────────────────── */}
-            <div className={`rounded-[24px] border p-3.5 flex flex-wrap items-center gap-2.5 ${card}`}>
+            <div className={`rounded-2xl border p-3.5 flex flex-wrap items-center gap-2.5 ${card}`}>
                 <div className="relative flex-1 min-w-[200px]">
                     <Search className={`w-4 h-4 absolute left-3.5 top-1/2 -translate-y-1/2 ${muted}`} />
                     <input
@@ -302,9 +284,7 @@ const Applications = () => {
                         if (sortField === 'date') setSortOrder(o => (o === 'desc' ? 'asc' : 'desc'));
                         else { setSortField('date'); setSortOrder('desc'); }
                     }}
-                    className={`inline-flex items-center gap-1.5 rounded-xl border px-3 py-2.5 text-xs font-semibold cursor-pointer ${
-                        isDark ? 'border-[#27272a] bg-[#18181b] text-zinc-200' : 'border-[#e4e4e7] bg-white text-zinc-700'
-                    }`}
+                    className={`inline-flex items-center gap-1.5 rounded-xl border px-3 py-2.5 text-[13px] font-medium cursor-pointer border-ns-border bg-ns-bg text-ns-ink`}
                 >
                     {sortOrder === 'desc' ? <ArrowDown className="w-3.5 h-3.5" /> : <ArrowUp className="w-3.5 h-3.5" />}
                     {lang === 'tr' ? 'Tarih' : 'Date'}
@@ -314,7 +294,7 @@ const Applications = () => {
                     <button
                         type="button"
                         onClick={() => { setSearchTerm(''); setStatusFilter(''); setTagFilter(''); setPage(1); }}
-                        className="inline-flex items-center gap-1 text-xs font-semibold text-[#009f93] hover:underline px-2 cursor-pointer"
+                        className="inline-flex items-center gap-1 text-[13px] font-medium text-ns-ink hover:underline px-2 cursor-pointer"
                     >
                         <X className="w-3.5 h-3.5" />
                         {t('apps.clearFilters')}
@@ -324,9 +304,8 @@ const Applications = () => {
 
             {/* ── Empty State ─────────────────────────────────────── */}
             {filtered.length === 0 ? (
-                <div className={`rounded-[24px] border px-6 py-16 text-center flex flex-col items-center ${card}`}>
-                    <MintMascot size={88} mood={hasFilters ? 'confused' : 'wave'} />
-                    <h3 className="mt-3 font-display font-medium text-xl">
+                <div className={`rounded-2xl border px-6 py-16 text-center flex flex-col items-center ${card}`}>
+                    <h3 className="mt-3 font-medium text-xl">
                         {hasFilters ? t('apps.noResult') : t('apps.noAppsTitle')}
                     </h3>
                     <p className={`mt-1 text-sm max-w-sm ${muted}`}>
@@ -344,7 +323,7 @@ const Applications = () => {
                         <button
                             type="button"
                             onClick={() => navigate('/add')}
-                            className="mt-5 ns-btn-teal inline-flex items-center gap-1.5 px-5 py-2.5 text-sm cursor-pointer"
+                            className="mt-5 ns-btn-primary inline-flex items-center gap-1.5 px-5 py-2.5 text-sm cursor-pointer"
                         >
                             <Plus className="w-4 h-4" />
                             {lang === 'tr' ? 'Başvuru Ekle' : 'Add Application'}
@@ -353,14 +332,12 @@ const Applications = () => {
                 </div>
             ) : viewMode === 'list' ? (
                 /* ── LIST VIEW ─────────────────────────────────────── */
-                <div className={`rounded-[24px] border overflow-hidden ${card}`}>
+                <div className={`rounded-2xl border overflow-hidden ${card}`}>
                     <div className="overflow-x-auto">
                         <table className="max-sm:block w-full text-left border-collapse">
                             <thead className="max-sm:hidden">
                                 <tr
-                                    className={`border-b text-[13px] font-medium ${
-                                        isDark ? 'border-[#27272a] text-zinc-400' : 'border-[#e4e4e7] text-zinc-500'
-                                    }`}
+                                    className={`border-b text-[13px] font-medium border-ns-border text-ns-muted`}
                                 >
                                     <th className="py-3.5 pl-6 pr-4">{t('col.company')}</th>
                                     <th className="py-3.5 px-4">{t('col.status')}</th>
@@ -375,12 +352,10 @@ const Applications = () => {
                                     <tr
                                         key={app.id}
                                         onClick={() => setSelectedApp(app)}
-                                        className={`max-sm:grid max-sm:grid-cols-[1fr_auto] max-sm:items-center border-b last:border-b-0 cursor-pointer transition-colors ${
-                                            isDark ? 'border-[#27272a] hover:bg-white/[0.03]' : 'border-[#e4e4e7] hover:bg-white'
-                                        }`}
+                                        className={`max-sm:grid max-sm:grid-cols-[1fr_auto] max-sm:items-center border-b last:border-b-0 cursor-pointer transition-colors border-ns-border hover:bg-ns-bg`}
                                     >
                                         <td className="py-4 pl-6 pr-4">
-                                            <div className="font-semibold text-[14px]">{app.companyName}</div>
+                                            <div className="font-medium text-[14px]">{app.companyName}</div>
                                             <div className={`text-[12.5px] ${muted}`}>
                                                 {app.position}
                                                 {app.workType && app.workType !== 'Belirtilmedi' ? ` · ${app.workType}` : ''}
@@ -391,12 +366,12 @@ const Applications = () => {
                                                 value={app.status}
                                                 disabled={updatingId === app.id}
                                                 onChange={e => handleStatusChange(app, e.target.value as ApplicationStatus)}
-                                                className={`rounded-full border px-2.5 py-1 text-[11.5px] font-semibold outline-none cursor-pointer ${
-                                                    STATUS_BADGE[app.status] ?? 'bg-zinc-500/10 text-zinc-500 border-zinc-500/20'
+                                                className={`rounded-full border px-2.5 py-1 text-[12.5px] font-medium outline-none cursor-pointer ${
+                                                    STATUS_BADGE[app.status] ?? 'bg-zinc-500/10 text-ns-muted border-zinc-500/20'
                                                 }`}
                                             >
                                                 {ALL_STATUSES.map(s => (
-                                                    <option key={s} value={s} className="bg-white text-black dark:bg-zinc-900 dark:text-white">
+                                                    <option key={s} value={s} className="bg-ns-bg text-black ">
                                                         {statusLabel(s, lang)}
                                                     </option>
                                                 ))}
@@ -419,7 +394,7 @@ const Applications = () => {
                                                         target="_blank"
                                                         rel="noopener noreferrer"
                                                         title={t('apps.open')}
-                                                        className={`p-2 rounded-lg transition-colors ${isDark ? 'hover:bg-white/10 text-zinc-400 hover:text-white' : 'hover:bg-zinc-100 text-zinc-500 hover:text-zinc-900'}`}
+                                                        className={`p-2 rounded-lg transition-colors hover:bg-ns-surface-2 text-ns-muted hover:text-ns-ink`}
                                                     >
                                                         <ArrowUpRight className="w-4 h-4" />
                                                     </a>
@@ -428,7 +403,7 @@ const Applications = () => {
                                                     type="button"
                                                     onClick={() => navigate(`/edit/${app.id}`)}
                                                     title={t('action.edit')}
-                                                    className={`p-2 rounded-lg transition-colors cursor-pointer ${isDark ? 'hover:bg-white/10 text-zinc-400 hover:text-[#00ddb3]' : 'hover:bg-teal-50 text-zinc-500 hover:text-[#009f93]'}`}
+                                                    className={`p-2 rounded-lg transition-colors cursor-pointer hover:bg-ns-surface-2 text-ns-muted hover:text-ns-ink`}
                                                 >
                                                     <Pencil className="w-4 h-4" />
                                                 </button>
@@ -436,7 +411,7 @@ const Applications = () => {
                                                     type="button"
                                                     onClick={() => setConfirmDeleteId(app.id)}
                                                     title={t('action.delete')}
-                                                    className={`p-2 rounded-lg transition-colors cursor-pointer ${isDark ? 'hover:bg-rose-500/15 text-zinc-400 hover:text-rose-400' : 'hover:bg-rose-50 text-zinc-500 hover:text-rose-600'}`}
+                                                    className={`p-2 rounded-lg transition-colors cursor-pointer hover:bg-rose-500/10 text-ns-muted hover:text-rose-600`}
                                                 >
                                                     <Trash2 className="w-4 h-4" />
                                                 </button>
@@ -450,7 +425,7 @@ const Applications = () => {
 
                     {/* Pagination */}
                     {totalPages > 1 && (
-                        <div className={`px-6 py-3.5 border-t flex items-center justify-between text-xs ${isDark ? 'border-[#27272a]' : 'border-[#e4e4e7]'}`}>
+                        <div className={`px-6 py-3.5 border-t flex items-center justify-between text-[13px] border-ns-border`}>
                             <span className={muted}>
                                 {safePage} / {totalPages} ({filtered.length} {t('apps.pagination')})
                             </span>
@@ -484,15 +459,13 @@ const Applications = () => {
                             return (
                                 <div
                                     key={status}
-                                    className={`w-[268px] rounded-[24px] border p-3 flex flex-col gap-2.5 ${
-                                        isDark ? 'bg-[#18181b] border-transparent' : 'bg-[#f4f4f5] border-transparent'
-                                    }`}
+                                    className={`w-[268px] rounded-2xl border p-3 flex flex-col gap-2.5 bg-ns-surface border-transparent`}
                                 >
                                     <div className="flex items-center justify-between px-1">
                                         <span className="text-[15px] font-medium truncate">
                                             {statusLabel(status, lang)}
                                         </span>
-                                        <span className={`rounded-full border px-2 py-0.5 text-[11px] font-bold ${STATUS_BADGE[status]}`}>
+                                        <span className={`rounded-full border px-2 py-0.5 text-[12px] font-medium ${STATUS_BADGE[status]}`}>
                                             {colApps.length}
                                         </span>
                                     </div>
@@ -503,15 +476,15 @@ const Applications = () => {
                                                 layout
                                                 key={app.id}
                                                 onClick={() => setSelectedApp(app)}
-                                                className={`rounded-2xl border p-3.5 cursor-pointer transition-transform hover:-translate-y-0.5 border-transparent ${isDark ? 'bg-[#27272a]' : 'bg-white'}`}
+                                                className={`rounded-2xl border p-3.5 cursor-pointer transition-transform hover:-translate-y-0.5 border-transparent bg-ns-bg`}
                                             >
                                                 <div className="flex items-start justify-between gap-2">
                                                     <div className="min-w-0">
-                                                        <p className="text-[13.5px] font-bold truncate">{app.companyName}</p>
+                                                        <p className="text-[13.5px] font-medium truncate">{app.companyName}</p>
                                                         <p className={`text-[12px] truncate ${muted}`}>{app.position}</p>
                                                     </div>
                                                     {app.priority === 'Yüksek' && (
-                                                        <span className="shrink-0 rounded-full bg-rose-500/15 text-rose-500 px-2 py-0.5 text-[10px] font-bold">
+                                                        <span className="shrink-0 rounded-full bg-rose-500/15 text-rose-500 px-2 py-0.5 text-[10px] font-medium">
                                                             !
                                                         </span>
                                                     )}
@@ -522,9 +495,7 @@ const Applications = () => {
                                                         value={app.status}
                                                         disabled={updatingId === app.id}
                                                         onChange={e => handleStatusChange(app, e.target.value as ApplicationStatus)}
-                                                        className={`max-w-[140px] rounded-lg border px-2 py-1 text-[11px] font-semibold outline-none cursor-pointer ${
-                                                            isDark ? 'bg-[#18181b] border-[#27272a] text-zinc-200' : 'bg-white border-[#e4e4e7] text-zinc-700'
-                                                        }`}
+                                                        className={`max-w-[140px] rounded-lg border px-2 py-1 text-[12px] font-medium outline-none cursor-pointer bg-ns-bg border-ns-border text-ns-ink`}
                                                     >
                                                         {ALL_STATUSES.map(s => (
                                                             <option key={s} value={s}>{statusLabel(s, lang)}</option>
@@ -534,7 +505,7 @@ const Applications = () => {
                                                         <button
                                                             type="button"
                                                             onClick={() => navigate(`/edit/${app.id}`)}
-                                                            className={`p-1.5 rounded-lg ${muted} hover:text-[#009f93] cursor-pointer`}
+                                                            className={`p-1.5 rounded-lg ${muted} hover:text-ns-ink cursor-pointer`}
                                                         >
                                                             <Pencil className="w-3.5 h-3.5" />
                                                         </button>
@@ -550,7 +521,7 @@ const Applications = () => {
                                             </motion.div>
                                         ))}
                                         {colApps.length === 0 && (
-                                            <div className={`py-8 text-center text-xs ${muted}`}>{t('apps.kanbanEmpty')}</div>
+                                            <div className={`py-8 text-center text-[13px] ${muted}`}>{t('apps.kanbanEmpty')}</div>
                                         )}
                                     </div>
                                 </div>
@@ -575,20 +546,20 @@ const Applications = () => {
                             animate={{ opacity: 1, scale: 1, y: 0 }}
                             exit={{ opacity: 0, scale: 0.95, y: 12 }}
                             onClick={e => e.stopPropagation()}
-                            className={`w-full max-w-[560px] max-h-[85vh] overflow-y-auto rounded-[26px] border p-6 shadow-2xl ${card}`}
+                            className={`w-full max-w-[560px] max-h-[85vh] overflow-y-auto rounded-2xl border p-6 shadow-2xl ${card}`}
                         >
-                            <div className="flex items-start justify-between gap-4 pb-4 border-b border-black/8 dark:border-white/10">
+                            <div className="flex items-start justify-between gap-4 pb-4 border-b border-black/8 ">
                                 <div>
-                                    <span className={`inline-flex rounded-full border px-2.5 py-0.5 text-[11px] font-semibold mb-2 ${STATUS_BADGE[selectedApp.status]}`}>
+                                    <span className={`inline-flex rounded-full border px-2.5 py-0.5 text-[12px] font-medium mb-2 ${STATUS_BADGE[selectedApp.status]}`}>
                                         {statusLabel(selectedApp.status, lang)}
                                     </span>
-                                    <h2 className="font-display font-medium text-2xl">{selectedApp.companyName}</h2>
+                                    <h2 className="font-medium text-2xl">{selectedApp.companyName}</h2>
                                     <p className={`text-sm ${muted}`}>{selectedApp.position}</p>
                                 </div>
                                 <button
                                     type="button"
                                     onClick={() => setSelectedApp(null)}
-                                    className="p-2 rounded-xl hover:bg-black/5 dark:hover:bg-white/10 cursor-pointer"
+                                    className="p-2 rounded-xl hover:bg-black/5 cursor-pointer"
                                 >
                                     <X className="w-5 h-5" />
                                 </button>
@@ -610,9 +581,9 @@ const Applications = () => {
                                             : '—',
                                     ],
                                 ].map(([k, v]) => (
-                                    <div key={k} className={`rounded-xl p-3 ${isDark ? 'bg-white/[0.03]' : 'bg-white'}`}>
-                                        <div className={`text-[11px] font-semibold uppercase tracking-wider ${muted}`}>{k}</div>
-                                        <div className="font-semibold mt-0.5 truncate">{v}</div>
+                                    <div key={k} className={`rounded-xl p-3 bg-ns-bg`}>
+                                        <div className={`text-[12px] font-medium  ${muted}`}>{k}</div>
+                                        <div className="font-medium mt-0.5 truncate">{v}</div>
                                     </div>
                                 ))}
                             </div>
@@ -621,30 +592,30 @@ const Applications = () => {
                                 <div className="space-y-3 pb-4 text-sm">
                                     {selectedApp.motivation && (
                                         <div>
-                                            <div className={`text-xs font-bold uppercase mb-1 ${muted}`}>{t('apps.motivationLetter')}</div>
+                                            <div className={`text-[13px] font-medium uppercase mb-1 ${muted}`}>{t('apps.motivationLetter')}</div>
                                             <p className="whitespace-pre-wrap leading-relaxed">{selectedApp.motivation}</p>
                                         </div>
                                     )}
                                     {selectedApp.interviewNotes && (
                                         <div>
-                                            <div className={`text-xs font-bold uppercase mb-1 ${muted}`}>{t('apps.interviewNotes')}</div>
+                                            <div className={`text-[13px] font-medium uppercase mb-1 ${muted}`}>{t('apps.interviewNotes')}</div>
                                             <p className="whitespace-pre-wrap leading-relaxed">{selectedApp.interviewNotes}</p>
                                         </div>
                                     )}
                                     {selectedApp.notes && (
                                         <div>
-                                            <div className={`text-xs font-bold uppercase mb-1 ${muted}`}>{t('apps.processNotes')}</div>
+                                            <div className={`text-[13px] font-medium uppercase mb-1 ${muted}`}>{t('apps.processNotes')}</div>
                                             <p className="whitespace-pre-wrap leading-relaxed">{selectedApp.notes}</p>
                                         </div>
                                     )}
                                 </div>
                             )}
 
-                            <div className="pt-4 border-t border-black/8 dark:border-white/10 flex items-center justify-between gap-2">
+                            <div className="pt-4 border-t border-black/8 flex items-center justify-between gap-2">
                                 <button
                                     type="button"
                                     onClick={() => setConfirmDeleteId(selectedApp.id)}
-                                    className="rounded-xl px-4 py-2 text-xs font-semibold text-rose-600 hover:bg-rose-500/10 cursor-pointer"
+                                    className="rounded-xl px-4 py-2 text-[13px] font-medium text-rose-600 hover:bg-rose-500/10 cursor-pointer"
                                 >
                                     {t('action.delete')}
                                 </button>
@@ -654,7 +625,7 @@ const Applications = () => {
                                             href={selectedApp.jobLink}
                                             target="_blank"
                                             rel="noopener noreferrer"
-                                            className="ns-btn-outline px-4 py-2 text-xs inline-flex items-center gap-1"
+                                            className="ns-btn-outline px-4 py-2 text-[13px] inline-flex items-center gap-1"
                                         >
                                             {t('apps.open')}
                                             <ArrowUpRight className="w-3.5 h-3.5" />
@@ -663,7 +634,7 @@ const Applications = () => {
                                     <button
                                         type="button"
                                         onClick={() => navigate(`/edit/${selectedApp.id}`)}
-                                        className="ns-btn-teal px-4 py-2 text-xs cursor-pointer"
+                                        className="ns-btn-primary px-4 py-2 text-[13px] cursor-pointer"
                                     >
                                         {t('action.edit')}
                                     </button>
@@ -689,15 +660,15 @@ const Applications = () => {
                             animate={{ opacity: 1, scale: 1 }}
                             exit={{ opacity: 0, scale: 0.95 }}
                             onClick={e => e.stopPropagation()}
-                            className={`w-full max-w-[400px] rounded-[24px] border p-6 shadow-2xl ${card}`}
+                            className={`w-full max-w-[400px] rounded-2xl border p-6 shadow-2xl ${card}`}
                         >
-                            <h3 className="font-display font-medium text-xl">{t('apps.deleteTitle')}</h3>
+                            <h3 className="font-medium text-xl">{t('apps.deleteTitle')}</h3>
                             <p className={`mt-2 text-sm ${muted}`}>{t('apps.deleteMsg')}</p>
                             <div className="mt-6 flex justify-end gap-2.5">
                                 <button
                                     type="button"
                                     onClick={() => setConfirmDeleteId(null)}
-                                    className="ns-btn-outline px-4 py-2 text-xs cursor-pointer"
+                                    className="ns-btn-outline px-4 py-2 text-[13px] cursor-pointer"
                                 >
                                     {t('action.cancel')}
                                 </button>
@@ -705,7 +676,7 @@ const Applications = () => {
                                     type="button"
                                     disabled={deleting}
                                     onClick={handleConfirmDelete}
-                                    className="rounded-xl bg-rose-600 px-4 py-2 text-xs font-semibold text-white hover:bg-rose-700 disabled:opacity-50 cursor-pointer"
+                                    className="rounded-xl bg-rose-600 px-4 py-2 text-[13px] font-medium text-white hover:bg-rose-700 disabled:opacity-50 cursor-pointer"
                                 >
                                     {deleting ? t('action.deleting') : t('apps.confirmDelete')}
                                 </button>

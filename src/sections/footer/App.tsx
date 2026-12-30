@@ -1,135 +1,135 @@
-import { useEffect, useState } from 'react';
-import { Link } from 'react-router-dom';
-import { Github, Heart, LifeBuoy, Mail } from 'lucide-react';
+import { useState, type FormEvent, type MouseEvent } from 'react';
+import { ChevronDown } from 'lucide-react';
+import { Link, useNavigate } from 'react-router-dom';
 import { BrandMark } from '../../components/common/BrandMark';
-import { useLanguage } from '../../lib/i18n';
-import { GITHUB_URL, SUPPORT_EMAIL } from '../shared/links';
-import { useCopy, useReducedMotion } from '../shared/playback';
+import { useAppStore } from '../../store/useAppStore';
+import { useAppLink, useCopy } from '../shared/hooks';
+import { GITHUB_URL, LINKEDIN_URL, SUPPORT_EMAIL } from '../shared/links';
 import './style.css';
-import './overrides.css';
 
-type Entry = { label: string; href?: string; onClick?: () => void };
+interface FooterLink { label: string; to?: string; onClick?: () => void; menu?: FooterLink[] }
 
-/** Swaps between audiences every three seconds with a small slide. */
-function RotatingWord({ words }: { words: string[] }) {
-    const reduced = useReducedMotion();
-    const [index, setIndex] = useState(0);
-    const [phase, setPhase] = useState<'idle' | 'exiting' | 'entering'>('idle');
+function FooterAction({ link }: { link: FooterLink }) {
+    if (link.onClick) return <button type="button" onClick={link.onClick}>{link.label}</button>;
+    const to = link.to ?? '/';
+    if (to.startsWith('/')) return <Link to={to}>{link.label}</Link>;
+    return to.startsWith('http')
+        ? <a href={to} target="_blank" rel="noopener noreferrer">{link.label}</a>
+        : <a href={to}>{link.label}</a>;
+}
 
-    useEffect(() => {
-        if (reduced) return;
-        let timer = 0;
-        const id = window.setInterval(() => {
-            setPhase('exiting');
-            timer = window.setTimeout(() => {
-                setIndex(i => i + 1);
-                setPhase('entering');
-                timer = window.setTimeout(() => setPhase('idle'), 300);
-            }, 300);
-        }, 3000);
-        return () => {
-            window.clearInterval(id);
-            window.clearTimeout(timer);
-        };
-    }, [reduced]);
+function FooterMenu({ link }: { link: FooterLink }) {
+    const [open, setOpen] = useState(false);
+    // Keeps the panel on screen when the row sits close to the top edge.
+    const place = (e: MouseEvent<HTMLLIElement>) => {
+        const panel = e.currentTarget.querySelector<HTMLElement>('.menu-panel');
+        if (panel) e.currentTarget.style.setProperty('--menu-shift', `${Math.max(0, panel.offsetHeight + 16 - e.currentTarget.getBoundingClientRect().top)}px`);
+    };
+    return (
+        <li className={`has-menu ${open ? 'open' : ''}`} onMouseEnter={place} onKeyDown={e => { if (e.key === 'Escape') setOpen(false); }}>
+            <button type="button" className="menu-trigger" aria-expanded={open} onClick={() => setOpen(!open)}>
+                {link.label}<ChevronDown width={13} height={13} strokeWidth={1.4} />
+            </button>
+            <ul className="menu-panel">{link.menu?.map(item => <li key={item.label}><FooterAction link={item} /></li>)}</ul>
+        </li>
+    );
+}
 
-    return <span className="country-window"><span className={phase}>{words[index % words.length]}</span></span>;
+/** Carries the address to the sign-up form, so the field starts an account. */
+function StartWithEmail() {
+    const c = useCopy();
+    const navigate = useNavigate();
+    const [email, setEmail] = useState('');
+    const [error, setError] = useState('');
+    const submit = (e: FormEvent) => {
+        e.preventDefault();
+        if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email.trim())) {
+            setError(c('Geçerli bir e-posta yaz.', 'Enter a valid email.'));
+            return;
+        }
+        navigate('/register', { state: { email: email.trim() } });
+    };
+    return (
+        <form className={`start-form ${email ? 'filled' : ''}`} noValidate onSubmit={submit}>
+            <label htmlFor="footer-email">{c('E-postanla hesap aç', 'Sign up with your email')}</label>
+            <input id="footer-email" type="email" autoComplete="email" placeholder={c('E-posta adresin', 'Your email')} value={email} aria-invalid={Boolean(error)} onChange={e => { setEmail(e.target.value); setError(''); }} />
+            <button type="submit" aria-label={c('Devam et', 'Continue')}>→</button>
+            {error && <span className="error" role="alert">{error}</span>}
+        </form>
+    );
 }
 
 export default function Footer({ onAbout }: { onAbout: () => void }) {
     const c = useCopy();
-    const { setLang } = useLanguage();
-    const columns: { title: string; items: Entry[] }[] = [
-        { title: c('Ürün', 'Product'), items: [
-            { label: c('Çalışma alanı', 'Workspace'), href: '#workspace' },
-            { label: c('Aşamalar', 'Stages'), href: '#stages' },
-            { label: c('CV sürümleri', 'CV versions'), href: '#cv' },
-            { label: c('ATS puanı', 'ATS score'), href: '#ats' },
-            { label: c('Analiz', 'Analytics'), href: '#metrics' },
-        ] },
-        { title: c('Araçlar', 'Tools'), items: [
-            { label: c('Başvuru listesi', 'Application list'), href: '#tools' },
-            { label: c('Kanban panosu', 'Kanban board'), href: '#tools' },
-            { label: c('Takip hatırlatma', 'Follow-up reminders'), href: '#tools' },
-            { label: c('Excel, PDF, JSON', 'Excel, PDF, JSON'), href: '#workspace' },
-        ] },
-        { title: c('Kimler için', 'Who it is for'), items: [c('Yeni mezunlar', 'New graduates'), c('Kariyer değiştirenler', 'Career switchers'), c('Uzaktan çalışanlar', 'Remote workers'), c('Stajyer adayları', 'Internship seekers')].map(label => ({ label, href: '#scenarios' })) },
-        { title: c('Hesap', 'Account'), items: [
-            { label: c('Hesap oluştur', 'Create an account'), href: '/register' },
-            { label: c('Giriş yap', 'Log in'), href: '/login' },
-            { label: c('Şifre sıfırla', 'Reset password'), href: '/forgot-password' },
-        ] },
-        { title: c('Proje', 'Project'), items: [
-            { label: c('Hakkında', 'About'), onClick: onAbout },
-            { label: c('Kaynak kodu', 'Source code'), href: GITHUB_URL },
-            { label: c('MIT lisansı', 'MIT license'), href: `${GITHUB_URL}/blob/HEAD/LICENSE` },
-            { label: c('Destek', 'Support'), href: `mailto:${SUPPORT_EMAIL}` },
-        ] },
-        { title: c('Dil', 'Language'), items: [
-            { label: 'Türkçe', onClick: () => setLang('tr') },
-            { label: 'English', onClick: () => setLang('en') },
-        ] },
+    const appLink = useAppLink();
+    const signedIn = useAppStore(s => s.isAuthenticated);
+
+    const columns: { title: string; links: FooterLink[] }[] = [
+        {
+            title: c('Ürün', 'Product'),
+            links: [
+                {
+                    label: c('Başvurular', 'Applications'),
+                    menu: [
+                        { label: c('Liste ve Kanban', 'List and Kanban'), to: appLink('/applications') },
+                        { label: c('Yeni başvuru', 'New application'), to: appLink('/add') },
+                        { label: c('Analiz', 'Analytics'), to: appLink('/analytics') },
+                    ],
+                },
+                { label: c('CV ve ATS puanı', 'CV and ATS score'), to: appLink('/cv') },
+                { label: c('Verini dışa aktar', 'Export your data'), to: appLink('/settings') },
+            ],
+        },
+        {
+            title: c('Hesap', 'Account'),
+            links: signedIn
+                ? [{ label: c('Panel', 'Dashboard'), to: '/dashboard' }, { label: c('Ayarlar', 'Settings'), to: '/settings' }]
+                : [
+                    { label: c('Hesap oluştur', 'Create an account'), to: '/register' },
+                    { label: c('Giriş yap', 'Sign in'), to: '/login' },
+                    { label: c('Şifremi unuttum', 'Forgot password'), to: '/forgot-password' },
+                ],
+        },
+        {
+            title: c('Proje', 'Project'),
+            links: [
+                { label: c('Hakkımda', 'About'), onClick: onAbout },
+                {
+                    label: c('Açık kaynak', 'Open source'),
+                    menu: [
+                        { label: c('Kaynak kod', 'Source code'), to: GITHUB_URL },
+                        { label: c('Hata bildir', 'Report a bug'), to: `${GITHUB_URL}/issues` },
+                    ],
+                },
+                { label: c('Destek', 'Support'), to: `mailto:${SUPPORT_EMAIL}` },
+            ],
+        },
     ];
 
-    const entry = ({ label, href, onClick }: Entry) => {
-        if (!href) return <button onClick={onClick}>{label}</button>;
-        if (href.startsWith('/')) return <Link to={href}>{label}</Link>;
-        const external = href.startsWith('http');
-        return <a href={href} target={external ? '_blank' : undefined} rel={external ? 'noreferrer' : undefined}>{label}</a>;
-    };
-
     return (
-        <footer>
+        <footer className="site-footer">
             <div className="footer-inner">
-                <div className="apps">
-                    <div>
-                        <p className="statement">{c('İş aramak düzenli ve sakin olabilir', 'Job hunting can be calm and organized')}</p>
-                        <div className="actions">
-                            <a className="action" href={GITHUB_URL} target="_blank" rel="noreferrer">
-                                <span className="action-base">{c('Açık kaynak', 'Open source')}</span>
-                                <span className="action-reveal" aria-hidden="true"><Github className="action-icon" />{c('Koda bak', 'View the code')}</span>
-                            </a>
-                            <a className="action community" href={`mailto:${SUPPORT_EMAIL}`}>
-                                <span className="action-base">{c('Destek', 'Support')}</span>
-                                <span className="action-reveal" aria-hidden="true"><LifeBuoy className="action-icon" />{c('Bize yaz', 'Write to us')}</span>
-                            </a>
-                        </div>
-                    </div>
-                    <div className="downloads">
-                        <span className="vision">{c('Tarayıcında çalışır, kurulum yok', 'Runs in your browser, nothing to install')}</span>
-                        <div className="badges">
-                            <Link className="badge" to="/login">{c('Giriş yap', 'Log in')}</Link>
-                            <Link className="badge solid" to="/register">{c('Ücretsiz başla', 'Get started for free')}</Link>
-                        </div>
-                    </div>
+                <div className="footer-left">
+                    <a className="symbol" href="#top" aria-label={c('Sayfa başına dön', 'Back to top')}><BrandMark size={44} showWordmark={false} /></a>
+                    {!signedIn && <StartWithEmail />}
                 </div>
-                <div className="footer-main">
-                    <nav className="columns" aria-label={c('Alt menü', 'Footer')}>
-                        {columns.map(col => (
-                            <div key={col.title}>
-                                <h2>{col.title}</h2>
-                                <ul>{col.items.map(item => <li key={item.label}>{entry(item)}</li>)}</ul>
-                            </div>
-                        ))}
-                    </nav>
-                    <div className="bottom">
-                        <div className="brand-social">
-                            <Link className="brand" to="/" aria-label="NextStep"><BrandMark size={28} inverted /></Link>
-                            <div className="social">
-                                <a href={GITHUB_URL} target="_blank" rel="noreferrer" aria-label="GitHub"><Github /></a>
-                                <a href={`mailto:${SUPPORT_EMAIL}`} aria-label={SUPPORT_EMAIL}><Mail /></a>
-                            </div>
+                <div className="footer-right">
+                    {columns.map(column => (
+                        <div className="footer-col" key={column.title}>
+                            <p>{column.title}</p>
+                            <ul>{column.links.map(link => link.menu ? <FooterMenu key={link.label} link={link} /> : <li key={link.label}><FooterAction link={link} /></li>)}</ul>
                         </div>
-                        <div className="legal">
-                            <span>© {new Date().getFullYear()} NextStep</span>
-                            <span className="made">
-                                <Heart size={16} color="#fb2c36" fill="#fb2c36" aria-label={c('Sevgiyle', 'Made with love')} />
-                                {c('ile yapıldı:', 'for')}
-                                <RotatingWord words={[c('yeni mezunlar için', 'new graduates'), c('kariyer değiştirenler için', 'career switchers'), c('uzaktan çalışanlar için', 'remote workers'), c('stajyer adayları için', 'internship seekers')]} />
-                            </span>
-                        </div>
-                    </div>
+                    ))}
                 </div>
+            </div>
+            <div className="footer-bottom">
+                <p className="maker">ReBuildReBreak</p>
+                <p className="copyright">© NextStep 2026</p>
+                <ul className="social">
+                    <li><a href={GITHUB_URL} target="_blank" rel="noopener noreferrer">GitHub</a></li>
+                    <li><a href={LINKEDIN_URL} target="_blank" rel="noopener noreferrer">LinkedIn</a></li>
+                    <li><a href={`mailto:${SUPPORT_EMAIL}`}>{SUPPORT_EMAIL}</a></li>
+                </ul>
             </div>
         </footer>
     );

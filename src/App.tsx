@@ -19,12 +19,11 @@ class ErrorBoundary extends Component<{ children: ReactNode }, BoundaryState> {
       return (
         <div style={{
           minHeight: '100vh', display: 'flex', alignItems: 'center', justifyContent: 'center',
-          padding: '24px', background: '#faf9f6', color: '#1a1a1a',
+          padding: '24px', background: '#ffffff', color: '#1a1a1a',
           fontFamily: '-apple-system, BlinkMacSystemFont, "SF Pro Display", system-ui, sans-serif',
         }}>
           <div style={{ maxWidth: 420, textAlign: 'center' }}>
-            <div style={{ fontSize: 40, marginBottom: 16 }}>⚠️</div>
-            <h1 style={{ fontSize: 22, fontWeight: 800, margin: '0 0 8px', letterSpacing: '-0.02em' }}>
+            <h1 style={{ fontSize: 28, fontWeight: 500, margin: '0 0 8px', letterSpacing: '-0.02em' }}>
               Bir sorun oluştu
             </h1>
             <p style={{ fontSize: 14, color: '#6b6560', margin: '0 0 24px', lineHeight: 1.6 }}>
@@ -32,14 +31,14 @@ class ErrorBoundary extends Component<{ children: ReactNode }, BoundaryState> {
             </p>
             <button onClick={() => window.location.reload()}
               style={{
-                background: '#009f93', color: '#fff', border: 'none',
-                padding: '12px 28px', borderRadius: 12, fontSize: 14, fontWeight: 700, cursor: 'pointer',
+                background: '#0a0a0a', color: '#fff', border: 'none',
+                padding: '12px 28px', borderRadius: 36, fontSize: 14, fontWeight: 500, cursor: 'pointer',
               }}>
               Yeniden Yükle
             </button>
             {this.state.error?.message && (
               <pre style={{
-                marginTop: 24, padding: 12, background: '#f0ede8', borderRadius: 8,
+                marginTop: 24, padding: 12, background: '#f5f5f4', borderRadius: 8,
                 fontSize: 11, textAlign: 'left', overflow: 'auto', maxHeight: 140, color: '#6b6560',
               }}>
                 {this.state.error.message}
@@ -73,8 +72,8 @@ const ProtectedRoute = ({ children }: { children: React.ReactNode }) => {
 };
 
 const PageLoader = () => (
-  <div className="min-h-screen w-full flex items-center justify-center bg-[#fafafa] dark:bg-[#09090b]">
-    <div className="w-8 h-8 border-4 border-[#009f93]/20 border-t-[#009f93] rounded-full animate-spin" />
+  <div className="min-h-screen w-full flex items-center justify-center bg-ns-surface ">
+    <div className="w-8 h-8 border-4 border-ns-ink border-t-ns-ink rounded-full animate-spin" />
   </div>
 );
 
@@ -98,7 +97,7 @@ function App() {
       try {
         new Notification('NextStep — Takip Hatırlatması', {
           body: `${due.length} başvurunun takip tarihi geldi: ${due.map(a => a.companyName).slice(0, 3).join(', ')}`,
-          icon: '/vite.svg',
+          icon: '/favicon.svg',
         });
       } catch {
         // Notification constructor can throw on some platforms — silently ignore
