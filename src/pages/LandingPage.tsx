@@ -1,37 +1,39 @@
 import { useState } from 'react';
 import { AboutModal } from '../components/layout/AboutModal';
-import { HeroSection } from '../components/landing/HeroSection';
-import { PlatformsShowcaseSection } from '../components/landing/PlatformsShowcaseSection';
-import { StatusGallerySection } from '../components/landing/StatusGallerySection';
-import { WorkflowShowcaseDarkSection } from '../components/landing/WorkflowShowcaseDarkSection';
-import { BentoFeaturesSection } from '../components/landing/BentoFeaturesSection';
-import { CvManagementSection } from '../components/landing/CvManagementSection';
-import { MetricsDarkSection } from '../components/landing/MetricsDarkSection';
-import { IntegrationsCloudSection } from '../components/landing/IntegrationsCloudSection';
-import { AtsEngineYellowSection } from '../components/landing/AtsEngineYellowSection';
-import { ScenariosWallSection } from '../components/landing/ScenariosWallSection';
-import { FinalCtaSection } from '../components/landing/FinalCtaSection';
-import { LandingFooter } from '../components/landing/LandingFooter';
 import { useDocumentTitle } from '../hooks/useDocumentTitle';
+import NavigationAndHero from '../sections/navigation-and-motion-design/App';
+import Showcase from '../sections/trusted-by-leading-companies/App';
+import StageLibrary from '../sections/customizable-animation/App';
+import Tools from '../sections/motion-creation-tools/App';
+import Workspace from '../sections/a-modern-motion-workflow/App';
+import CvManagement from '../sections/digital-asset-management/App';
+import Metrics from '../sections/motion-runtime-performance/App';
+import QuickLog from '../sections/design-and-development/App';
+import AtsTools from '../sections/ai-creative-tools/App';
+import Scenarios from '../sections/customer-stories-and/App';
+import FinalCta from '../sections/create-collaborate-and-ship/App';
+import Footer from '../sections/footer/App';
+import '../sections/shared/landing.css';
 
 export default function LandingPage() {
     useDocumentTitle('NextStep — İş Başvuru Takip & ATS Platformu');
     const [aboutOpen, setAboutOpen] = useState(false);
+    const [searchOpen, setSearchOpen] = useState(false);
 
     return (
-        <div className="min-h-screen w-full bg-white text-[#09090b] selection:bg-[#009f93] selection:text-white">
-            <HeroSection onAboutClick={() => setAboutOpen(true)} />
-            <PlatformsShowcaseSection />
-            <StatusGallerySection />
-            <WorkflowShowcaseDarkSection />
-            <BentoFeaturesSection />
-            <CvManagementSection />
-            <MetricsDarkSection />
-            <IntegrationsCloudSection />
-            <AtsEngineYellowSection />
-            <ScenariosWallSection />
-            <FinalCtaSection />
-            <LandingFooter onAboutClick={() => setAboutOpen(true)} />
+        <div className="landing">
+            <div className="navigation-and-motion-design-root"><NavigationAndHero searchOpen={searchOpen} setSearchOpen={setSearchOpen} onAbout={() => setAboutOpen(true)} /></div>
+            <div className="trusted-by-leading-companies-root"><Showcase /></div>
+            <div id="stages" className="customizable-animation-root"><StageLibrary onSearch={() => setSearchOpen(true)} /></div>
+            <div id="tools" className="motion-creation-tools-root"><Tools /></div>
+            <div id="workspace" className="a-modern-motion-workflow-root"><Workspace /></div>
+            <div id="cv" className="digital-asset-management-root"><CvManagement /></div>
+            <div id="metrics" className="motion-runtime-performance-root"><Metrics /></div>
+            <div className="design-and-development-root"><QuickLog /></div>
+            <div id="ats" className="ai-creative-tools-root"><AtsTools /></div>
+            <div id="scenarios" className="customer-stories-and-root"><Scenarios /></div>
+            <div className="create-collaborate-and-ship-root"><FinalCta /></div>
+            <div className="footer-root"><Footer onAbout={() => setAboutOpen(true)} /></div>
             <AboutModal isOpen={aboutOpen} onClose={() => setAboutOpen(false)} />
         </div>
     );

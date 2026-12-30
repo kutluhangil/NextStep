@@ -1,0 +1,10 @@
+@scope (.design-and-development-root) {
+  .floating { display: block; animation: design-and-development-float-bob 3s ease-in-out infinite; }
+  .floating > svg, .app-tile { display: flex; width: 100%; height: auto; }
+  .app-tile { aspect-ratio: 1; align-items: center; justify-content: center; border-radius: 24%; }
+  .app-tile > svg { width: 56%; height: 56%; }
+
+  @media (prefers-reduced-motion: reduce) {
+    .floating { animation: none; }
+  }
+}

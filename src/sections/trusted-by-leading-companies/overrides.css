@@ -1,0 +1,10 @@
+@scope (.trusted-by-leading-companies-root) {
+  .platform { flex-shrink: 0; font-size: 18px; font-weight: 600; letter-spacing: -.5px; color: #a1a1aa; }
+  .customer-card { text-decoration: none; }
+  .card-title { position: absolute; left: 24px; bottom: 24px; font-size: 26px; font-weight: 600; letter-spacing: -.9px; }
+
+  @media (max-width: 767px) {
+    .trusted p { font-size: 18px; padding: 0 16px; }
+    .company-logos { padding: 0 16px; }
+  }
+}

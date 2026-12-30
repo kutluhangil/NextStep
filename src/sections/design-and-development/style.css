@@ -1,0 +1,147 @@
+.design-and-development-root {
+  isolation: isolate;
+}
+
+@scope (.design-and-development-root) {
+  * {
+    box-sizing: border-box;
+  }
+  :scope {
+    margin: 0;
+    background: white;
+    color: oklch(.141 .005 285.823);
+    font-family: Inter,sans-serif;
+  }
+  .integrations {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    overflow: clip;
+    isolation: isolate;
+    width: 100%;
+    max-width: 1440px;
+    margin-inline: auto;
+    padding: 224px 32px 96px;
+  }
+  .integration-content {
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 24px;
+    margin-inline: auto;
+  }
+  .integrations h2 {
+    max-width: 620px;
+    margin: 0;
+    text-align: center;
+    font-family: 'DM Sans',sans-serif;
+    font-size: 64px;
+    font-weight: 500;
+    line-height: 1.15;
+    letter-spacing: -.04em;
+  }
+  .integrations p {
+    max-width: 560px;
+    margin: 0 0 16px;
+    text-align: center;
+    font-family: 'DM Sans',sans-serif;
+    font-size: 20px;
+    font-weight: 400;
+    line-height: 28px;
+    letter-spacing: -.2px;
+    color: oklch(.552 .016 285.938);
+  }
+  .logo-field {
+    position: absolute;
+    bottom: 40px;
+    width: 1257px;
+    height: 496px;
+    pointer-events: none;
+    user-select: none;
+  }
+  .logo-position {
+    position: absolute;
+    width: var(--logo-width);
+  }
+  .logo-position img {
+    display: block;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    animation: design-and-development-float-bob 3s ease-in-out infinite;
+    will-change: transform;
+  }
+  .integration-link {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    white-space: nowrap;
+    height: 48px;
+    padding: 0 24px;
+    border-radius: 12px;
+    background: oklch(.626 .11 185.333);
+    color: oklch(.985 0 0);
+    font-size: 16px;
+    font-weight: 500;
+    line-height: 24px;
+    text-decoration: none;
+    cursor: pointer;
+    outline: none;
+    box-shadow: 0 1px 2px rgb(0 0 0 / .05);
+    transition: color .15s,box-shadow .15s;
+  }
+  .integration-link:hover {
+    background: oklch(.626 .11 185.333 / .9);
+  }
+  .integration-link:focus-visible {
+    box-shadow: 0 0 0 1px oklch(.626 .11 185.333);
+  }
+  @media (max-width:767px) {
+    .integrations {
+      padding-inline: 16px;
+    }
+    .integrations h2 {
+      max-width: 320px;
+      font-size: 32px;
+      line-height: 1.2;
+      letter-spacing: -.03em;
+    }
+    .integrations p {
+      max-width: 320px;
+    }
+    .logo-field {
+      bottom: 104px;
+      width: 629px;
+      height: 248px;
+    }
+    .logo-position {
+      width: var(--mobile-width);
+    }
+  }
+  @media (prefers-reduced-motion:reduce) {
+    .logo-position img {
+      animation: none;
+    }
+  }
+  :scope {
+    -webkit-font-smoothing: antialiased;
+    font-optical-sizing: none;
+  }
+  @media (max-width:767px) {
+    .integrations h2 {
+      line-height: 38.4px;
+    }
+  }
+}
+
+@keyframes design-and-development-float-bob {
+  0%,
+  100% {
+    transform: translateY(0);
+  }
+  50% {
+    transform: translateY(-7px);
+  }
+}

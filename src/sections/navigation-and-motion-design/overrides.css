@@ -1,0 +1,31 @@
+/* NextStep additions on top of the captured section styles. */
+.navigation-and-motion-design-root {
+  position: relative;
+  z-index: 10;
+}
+
+@scope (.navigation-and-motion-design-root) {
+  .brand { width: auto; }
+  .motion { max-height: none; }
+  .mega { width: max-content; }
+  .language-menu button { display: block; width: 100%; padding: 8px; border-radius: 4px; text-align: left; font-weight: 400; }
+  .language-menu button:hover { background: #f4f4f5; }
+  .menu-item .thumb { display: flex; justify-content: center; width: 128px; height: 72px; flex-shrink: 0; overflow: hidden; border-radius: 6px; padding-top: 6px; }
+  .mobile-nav > a { display: block; padding: 12px; }
+  .search-results > button:first-child:not(:hover) { background: #fff; }
+  .search-content { padding-bottom: 0; }
+
+  @media (max-width: 1279px) {
+    .mobile-toggle { display: inline-flex; padding: 0; width: 36px; min-height: 36px; }
+    .mobile-nav .mega { border: 0; box-shadow: none; }
+  }
+  @media (max-width: 767px) {
+    .header-right .signup { min-height: 36px; }
+    .mobile-nav .menu-column { padding: 8px 0; }
+    .feature p { line-height: 20px; }
+  }
+}
+@scope (.navigation-and-motion-design-root) {
+  /* The captured class name collides with Tailwind's outline utility. */
+  .outline:not(:focus-visible) { outline: 0; }
+}

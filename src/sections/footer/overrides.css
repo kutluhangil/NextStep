@@ -1,0 +1,10 @@
+@scope (.footer-root) {
+  .columns button { padding: 0; min-height: 0; border: 0; background: none; color: oklch(.705 .015 286.067); font: 400 16px/24px 'DM Sans', sans-serif; cursor: pointer; }
+  .columns button:hover { color: #ffffffe6; }
+  .badge { display: inline-flex; align-items: center; height: 40px; padding: 0 20px; border: 1px solid #a6a6a6; border-radius: 8px; font-size: 14px; font-weight: 500; }
+  .badge.solid { background: #fafafa; border-color: #fafafa; color: #09090b; }
+
+  @media (max-width: 1023px) {
+    .badges { flex-direction: row; }
+  }
+}

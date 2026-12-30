@@ -1,0 +1,23 @@
+@scope (.customer-stories-and-root) {
+  /* Two identical halves; the trailing padding keeps the loop seamless. */
+  .track { width: max-content; padding-right: 24px; }
+  .carousel:hover .track { animation-play-state: paused; }
+  .portrait { display: flex; justify-content: center; overflow: hidden; padding-top: 5px; }
+  .feature { font: 600 18px/24px 'DM Sans', sans-serif; letter-spacing: -.4px; }
+  .film > .ns-stage { height: 100%; }
+
+  @media (max-width: 1023px) {
+    .story { height: 696px; }
+  }
+  @media (max-width: 767px) {
+    .edge { width: 32px; }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .track { animation: none; }
+    .carousel { overflow-x: auto; }
+  }
+}
+
+@keyframes customer-stories-and-slide {
+  to { transform: translateX(-50%); }
+}

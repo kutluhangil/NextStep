@@ -10,5 +10,4 @@ export {
     type MascotMood,
     type MascotProps,
 } from './MascotCharacters';
-export { CrewHeroCluster } from './CrewHeroCluster';
 export { WalkingMascotStage } from './WalkingMascotStage';

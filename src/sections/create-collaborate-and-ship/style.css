@@ -1,0 +1,126 @@
+.create-collaborate-and-ship-root {
+  isolation: isolate;
+}
+
+@scope (.create-collaborate-and-ship-root) {
+  * {
+    box-sizing: border-box;
+  }
+  :scope {
+    margin: 0;
+    font-family: Inter,sans-serif;
+    color: oklch(.141 .005 285.823);
+    background: oklch(.967 .001 286.375);
+  }
+  .create-section {
+    padding: 160px 0;
+    background: linear-gradient(180deg,#fff 0%,oklch(.967 .001 286.375) 20%);
+  }
+  .section-container {
+    max-width: 1440px;
+    margin: 0 auto;
+    padding: 0 32px;
+  }
+  .create-card {
+    height: 400px;
+    background: #fff;
+    border-radius: 24px;
+    position: relative;
+    overflow: hidden;
+  }
+  .card-copy {
+    position: absolute;
+    inset: 0;
+    padding: 32px;
+    z-index: 1;
+  }
+  h2 {
+    font-family: 'DM Sans',sans-serif;
+    font-size: 48px;
+    line-height: 1.15;
+    font-weight: 500;
+    letter-spacing: -1.92px;
+    margin: 0 0 8px;
+  }
+  p {
+    font-family: 'DM Sans',sans-serif;
+    font-size: 20px;
+    font-weight: 400;
+    line-height: 28px;
+    letter-spacing: -.2px;
+    margin: 0 0 32px;
+  }
+  .get-started {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    height: 48px;
+    padding: 0 24px;
+    border-radius: 12px;
+    background: oklch(.626 .11 185.333);
+    color: oklch(.985 0 0);
+    font-size: 16px;
+    line-height: 24px;
+    font-weight: 500;
+    text-decoration: none;
+    white-space: nowrap;
+    cursor: pointer;
+    box-shadow: 0 1px 2px #0000000d;
+    outline: none;
+    transition: color .15s cubic-bezier(.4,0,.2,1),box-shadow .15s cubic-bezier(.4,0,.2,1);
+  }
+  .get-started:hover {
+    background: oklch(.626 .11 185.333 / .9);
+  }
+  .get-started:focus-visible {
+    box-shadow: 0 0 0 1px oklch(.705 .015 286.067),0 1px 2px #0000000d;
+  }
+  .illustration {
+    position: absolute;
+    bottom: 0;
+    right: 0;
+    height: 400px;
+    display: flex;
+    justify-content: flex-end;
+    align-items: flex-end;
+    overflow: hidden;
+  }
+  .illustration img {
+    display: block;
+    width: 975px;
+    height: auto;
+    flex-shrink: 0;
+  }
+  @media (max-width:767px) {
+    .create-section {
+      padding: 96px 0;
+    }
+    .section-container {
+      padding: 0 16px;
+    }
+    .create-card {
+      height: 480px;
+    }
+    .card-copy {
+      padding: 24px;
+    }
+    h2 {
+      font-size: 36px;
+      line-height: 1.2;
+      letter-spacing: -1.44px;
+    }
+    .illustration {
+      height: 200px;
+    }
+    .illustration img {
+      width: 680px;
+      height: 200px;
+      transform: translateX(40px);
+    }
+  }
+  :scope {
+    -webkit-font-smoothing: antialiased;
+    font-optical-sizing: none;
+  }
+}
