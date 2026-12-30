@@ -17,6 +17,8 @@ import { useAppStore } from '../store/useAppStore';
 import { useDark } from '../hooks/useDark';
 import { useDocumentTitle } from '../hooks/useDocumentTitle';
 import { useLanguage } from '../lib/i18n';
+import { statusLabel } from '../lib/applicationStatus';
+import { KpiCard } from '../components/common/KpiCard';
 import { DuoMascot, WalkingMascotStage } from '../components/mascots';
 
 const PALETTE = ['#009f93', '#2d7ff9', '#f4b400', '#9b6bff', '#ff7a2f', '#ff6bd6', '#10b981'];
@@ -139,13 +141,14 @@ const Analytics = () => {
         { label: lang === 'tr' ? 'Teklif & Olumlu' : 'Offer / Positive', count: offerCount, color: '#10b981' },
     ];
 
-    const card = isDark ? 'bg-[#141416] border-[#27272a] text-white' : 'bg-white border-[#e4e4e7] text-[#09090b]';
+    const percent = (n: number) => (lang === 'tr' ? `%${n}` : `${n}%`);
+    const card = isDark ? 'bg-[#18181b] border-transparent text-white' : 'bg-[#f4f4f5] border-transparent text-[#09090b]';
     const muted = isDark ? 'text-zinc-400' : 'text-zinc-500';
     const gridStroke = isDark ? '#27272a' : '#f4f4f5';
     const axisColor = isDark ? '#a1a1aa' : '#71717a';
 
     return (
-        <div className="mx-auto max-w-[1240px] px-4 sm:px-6 pt-7 pb-10 space-y-6">
+        <div className="mx-auto max-w-[1440px] lg:px-8 px-4 sm:px-6 pt-7 pb-10 space-y-6">
             {/* Header */}
             <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
                 <div className="flex items-center gap-4">
@@ -153,10 +156,10 @@ const Analytics = () => {
                         <DuoMascot size={74} mood={total > 0 ? 'wave' : 'idle'} />
                     </div>
                     <div>
-                        <p className={`text-xs font-semibold uppercase tracking-[0.16em] ${muted}`}>
-                            {lang === 'tr' ? 'İÇGÖRÜLER' : 'INSIGHTS'}
+                        <p className={`text-[15px] ${muted}`}>
+                            {lang === 'tr' ? 'İçgörüler' : 'Insights'}
                         </p>
-                        <h1 className="mt-0.5 font-display font-bold text-[30px] sm:text-[36px] tracking-[-0.03em]">
+                        <h1 className="mt-1 ns-page-title">
                             {lang === 'tr' ? 'Başvuru Analizi' : 'Application Analytics'}
                         </h1>
                         <p className={`text-[14px] ${muted}`}>
@@ -171,7 +174,7 @@ const Analytics = () => {
             {total === 0 ? (
                 <div className={`rounded-[26px] border p-12 text-center flex flex-col items-center ${card}`}>
                     <DuoMascot size={108} mood="wave" />
-                    <h2 className="mt-4 font-display font-bold text-2xl">
+                    <h2 className="mt-4 font-display font-medium text-2xl">
                         {lang === 'tr' ? 'Henüz analiz edilecek veri yok' : 'No data to analyze yet'}
                     </h2>
                     <p className={`mt-2 text-sm max-w-md ${muted}`}>
@@ -193,8 +196,7 @@ const Analytics = () => {
                     {/* Compact walking mascot strip with analytics tips */}
                     <WalkingMascotStage
                         roster={['duo', 'star', 'tri', 'bot']}
-                        height={108}
-                        compact
+                        height={168}
                         contextTips={{
                             tr: [
                                 `Mülakata dönüşüm oranın %${interviewRate}!`,
@@ -220,19 +222,19 @@ const Analytics = () => {
                                 icon: Layers,
                                 label: lang === 'tr' ? 'Toplam Başvuru' : 'Total Applied',
                                 value: String(total),
-                                color: '#009f93',
+                                color: '#00ddb3',
                             },
                             {
                                 icon: Target,
                                 label: lang === 'tr' ? 'Mülakat Dönüşümü' : 'Interview Rate',
-                                value: `${interviewRate}%`,
-                                color: '#2d7ff9',
+                                value: percent(interviewRate),
+                                color: '#6aa8ff',
                             },
                             {
                                 icon: Award,
                                 label: lang === 'tr' ? 'Teklif & Olumlu' : 'Offers & Positive',
                                 value: String(offerCount),
-                                color: '#10b981',
+                                color: '#ff8eed',
                             },
                             {
                                 icon: Clock,
@@ -241,25 +243,9 @@ const Analytics = () => {
                                     realResponseStats.avg !== null
                                         ? `${realResponseStats.avg} ${lang === 'tr' ? 'gün' : 'd'}`
                                         : '—',
-                                color: '#f4b400',
+                                color: '#ffbf00',
                             },
-                        ].map(k => {
-                            const Icon = k.icon;
-                            return (
-                                <div key={k.label} className={`rounded-[22px] border p-5 ${card}`}>
-                                    <div className="flex items-center justify-between mb-3">
-                                        <span className={`text-xs font-semibold ${muted}`}>{k.label}</span>
-                                        <span
-                                            className="w-8 h-8 rounded-xl flex items-center justify-center"
-                                            style={{ backgroundColor: `${k.color}18`, color: k.color }}
-                                        >
-                                            <Icon className="w-4 h-4" />
-                                        </span>
-                                    </div>
-                                    <div className="font-display font-bold text-[34px] leading-none">{k.value}</div>
-                                </div>
-                            );
-                        })}
+                        ].map((k, i) => <KpiCard key={k.label} {...k} delay={i * 0.05} />)}
                     </div>
 
                     {/* Charts Row 1: Monthly Trend + Status Donut */}
@@ -267,7 +253,7 @@ const Analytics = () => {
                         <div className={`lg:col-span-7 rounded-[24px] border p-6 ${card}`}>
                             <div className="flex items-center gap-2 mb-5">
                                 <TrendingUp className="w-4 h-4 text-[#009f93]" />
-                                <h2 className="font-display font-bold text-[17px]">
+                                <h2 className="font-display font-medium text-[21px] tracking-[-0.01em]">
                                     {lang === 'tr' ? 'Son 6 Ay Başvuru Ritmi' : 'Last 6 Months Velocity'}
                                 </h2>
                             </div>
@@ -292,7 +278,7 @@ const Analytics = () => {
                         </div>
 
                         <div className={`lg:col-span-5 rounded-[24px] border p-6 ${card}`}>
-                            <h2 className="font-display font-bold text-[17px] mb-4">
+                            <h2 className="font-display font-medium text-[21px] tracking-[-0.01em] mb-4">
                                 {lang === 'tr' ? 'Durum Dağılımı' : 'Status Breakdown'}
                             </h2>
                             <div className="h-[190px]">
@@ -326,11 +312,11 @@ const Analytics = () => {
                                     <span
                                         key={s.name}
                                         className={`inline-flex items-center gap-1.5 rounded-full px-2.5 py-1 text-[11px] font-semibold ${
-                                            isDark ? 'bg-white/5 text-zinc-200' : 'bg-[#fafafa] border border-[#e4e4e7] text-zinc-700'
+                                            isDark ? 'bg-white/5 text-zinc-200' : 'bg-white border border-[#e4e4e7] text-zinc-700'
                                         }`}
                                     >
                                         <span className="w-2 h-2 rounded-full" style={{ backgroundColor: PALETTE[idx % PALETTE.length] }} />
-                                        {s.name}: {s.value}
+                                        {statusLabel(s.name, lang)}: {s.value}
                                     </span>
                                 ))}
                             </div>
@@ -341,7 +327,7 @@ const Analytics = () => {
                     <div className="grid grid-cols-1 lg:grid-cols-2 gap-5">
                         {/* Conversion Funnel */}
                         <div className={`rounded-[24px] border p-6 ${card}`}>
-                            <h2 className="font-display font-bold text-[17px] mb-5">
+                            <h2 className="font-display font-medium text-[21px] tracking-[-0.01em] mb-5">
                                 {lang === 'tr' ? 'Dönüşüm Hunisi' : 'Conversion Funnel'}
                             </h2>
                             <div className="space-y-4">
@@ -371,7 +357,7 @@ const Analytics = () => {
                         <div className={`rounded-[24px] border p-6 flex flex-col justify-between ${card}`}>
                             <div>
                                 <div className="flex items-center justify-between mb-2">
-                                    <h2 className="font-display font-bold text-[17px]">
+                                    <h2 className="font-display font-medium text-[21px] tracking-[-0.01em]">
                                         {lang === 'tr' ? 'Gerçek Başvuru → Görüşme Süresi' : 'Real Application → Interview Time'}
                                     </h2>
                                     <Clock className="w-4 h-4 text-[#f4b400]" />
@@ -399,7 +385,7 @@ const Analytics = () => {
                                         <div
                                             key={`${s.company}-${idx}`}
                                             className={`flex items-center justify-between rounded-xl px-3.5 py-2.5 text-sm ${
-                                                isDark ? 'bg-white/[0.03]' : 'bg-[#fafafa]'
+                                                isDark ? 'bg-white/[0.03]' : 'bg-white'
                                             }`}
                                         >
                                             <span className="font-semibold truncate">{s.company}</span>
@@ -417,7 +403,7 @@ const Analytics = () => {
                     <div className="grid grid-cols-1 lg:grid-cols-3 gap-5">
                         {/* Platform Performance */}
                         <div className={`rounded-[24px] border p-6 ${card}`}>
-                            <h2 className="font-display font-bold text-[16px] mb-4">
+                            <h2 className="font-display font-medium text-[21px] tracking-[-0.01em] mb-4">
                                 {lang === 'tr' ? 'Platform Performansı' : 'Platform Performance'}
                             </h2>
                             <div className="space-y-3">
@@ -430,7 +416,7 @@ const Analytics = () => {
                                             </div>
                                         </div>
                                         <span className="rounded-full bg-[#009f93]/12 text-[#009f93] px-2.5 py-1 text-xs font-bold">
-                                            %{p.rate}
+                                            {percent(p.rate)}
                                         </span>
                                     </div>
                                 ))}
@@ -439,7 +425,7 @@ const Analytics = () => {
 
                         {/* CV Version Performance */}
                         <div className={`rounded-[24px] border p-6 ${card}`}>
-                            <h2 className="font-display font-bold text-[16px] mb-4">
+                            <h2 className="font-display font-medium text-[21px] tracking-[-0.01em] mb-4">
                                 {lang === 'tr' ? 'CV Versiyon Başarısı' : 'CV Version Success'}
                             </h2>
                             <div className="space-y-3">
@@ -452,7 +438,7 @@ const Analytics = () => {
                                             </div>
                                         </div>
                                         <span className="rounded-full bg-[#2d7ff9]/12 text-[#2d7ff9] px-2.5 py-1 text-xs font-bold shrink-0">
-                                            %{c.rate}
+                                            {percent(c.rate)}
                                         </span>
                                     </div>
                                 ))}
@@ -462,7 +448,7 @@ const Analytics = () => {
                         {/* Weekday Heatmap */}
                         <div className={`rounded-[24px] border p-6 ${card}`}>
                             <div className="flex items-center justify-between mb-4">
-                                <h2 className="font-display font-bold text-[16px]">
+                                <h2 className="font-display font-medium text-[21px] tracking-[-0.01em]">
                                     {lang === 'tr' ? 'Haftalık Aktivite' : 'Weekday Activity'}
                                 </h2>
                                 <Flame className="w-4 h-4 text-[#ff7a2f]" />

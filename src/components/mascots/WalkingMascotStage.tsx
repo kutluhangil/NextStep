@@ -6,6 +6,21 @@ import { useAppStore } from '../../store/useAppStore';
 import { useLanguage } from '../../lib/i18n';
 import { useDark } from '../../hooks/useDark';
 
+/** Sky and hills the crew walks on; keeps limbs readable in both themes. */
+function StageScenery({ dark }: { dark: boolean }) {
+    const [sky, sun, back, front] = dark
+        ? ['#1b2f8f', '#ffd23f', '#1f7f8f', '#0f9d8c']
+        : ['#d3ecff', '#ffd23f', '#a4efd9', '#5fe0c4'];
+    return (
+        <svg className="pointer-events-none absolute inset-0 h-full w-full" viewBox="0 0 1376 200" preserveAspectRatio="xMidYMax slice" aria-hidden="true">
+            <rect width="1376" height="200" fill={sky} />
+            <g fill={sun}><circle cx="1090" cy="82" r="104" opacity=".18" /><circle cx="1090" cy="82" r="72" opacity=".3" /><circle cx="1090" cy="82" r="42" /></g>
+            <path d="M0 128c180-70 330-40 520 0s330 26 480-14 260-22 376 14v72H0Z" fill={back} />
+            <path d="M0 168c220-36 420-20 680 0s480 6 696-20v52H0Z" fill={front} />
+        </svg>
+    );
+}
+
 interface WalkerState {
     id: MascotId;
     x: number; // percentage 4..90
@@ -36,7 +51,7 @@ const BASE_SIZES: Record<MascotId, number> = {
 };
 
 function createInitialWalkers(roster: MascotId[], compact: boolean): WalkerState[] {
-    const scale = compact ? 0.82 : 1;
+    const scale = compact ? 0.82 : 1.3;
     const now = performance.now();
     return roster.map((id, i) => {
         const span = 82 / Math.max(roster.length, 1);
@@ -184,36 +199,16 @@ export const WalkingMascotStage: React.FC<WalkingMascotStageProps> = ({
 
     return (
         <div
-            className={`relative w-full overflow-hidden rounded-[22px] border transition-colors ${
-                isDark
-                    ? 'bg-[#141416] border-[#27272a]'
-                    : 'bg-gradient-to-b from-[#fafafa] via-[#ffffff] to-[#f4f4f5] border-[#e4e4e7]'
-            } ${className}`}
+            className={`relative w-full overflow-hidden rounded-[24px] ${className}`}
             style={{ height }}
         >
-            {/* Subtle ground track & decorative dots */}
-            <div
-                className="pointer-events-none absolute inset-x-4 bottom-3 h-px"
-                style={{
-                    background: isDark
-                        ? 'linear-gradient(90deg, transparent, rgba(0,201,167,0.35), transparent)'
-                        : 'linear-gradient(90deg, transparent, rgba(0,159,147,0.28), transparent)',
-                }}
-            />
-            <div className="pointer-events-none absolute inset-0 opacity-40"
-                style={{
-                    backgroundImage: isDark
-                        ? 'radial-gradient(rgba(255,255,255,0.06) 1px, transparent 1px)'
-                        : 'radial-gradient(rgba(9,9,11,0.05) 1px, transparent 1px)',
-                    backgroundSize: '18px 18px',
-                }}
-            />
+            <StageScenery dark={isDark} />
 
             {/* Top controls pill */}
             <div className="absolute top-2.5 right-3 z-20 flex items-center gap-1.5">
                 <span
                     className={`hidden sm:inline-flex items-center gap-1 rounded-full px-2.5 py-1 text-[11px] font-medium ${
-                        isDark ? 'bg-white/5 text-zinc-400' : 'bg-black/[0.04] text-zinc-500'
+                        isDark ? 'bg-black/30 text-white' : 'bg-white/80 text-zinc-700'
                     }`}
                 >
                     <Sparkles className="w-3 h-3 text-[#009f93]" />
@@ -275,7 +270,7 @@ export const WalkingMascotStage: React.FC<WalkingMascotStageProps> = ({
             {walkers.map(w => (
                 <div
                     key={w.id}
-                    className="absolute bottom-2.5 will-change-transform"
+                    className="absolute bottom-2.5 will-change-transform [--ns-limb:#0b3534]"
                     style={{
                         left: `${w.x}%`,
                         transform: 'translateX(-50%)',

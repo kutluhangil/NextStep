@@ -1,5 +1,8 @@
 @import "tailwindcss";
 
+/* The theme is an app setting, not the OS preference. */
+@custom-variant dark (&:where([data-theme="dark"], [data-theme="dark"] *));
+
 @theme {
   --font-display: 'DM Sans', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
   --font-sans: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;
@@ -27,7 +30,9 @@
   --color-foreground: var(--color-ns-ink);
 }
 
-:root {
+:root,
+[data-theme="light"] {
+  --ns-limb: #0b3534;
   --ns-bg: #ffffff;
   --ns-surface: #fafafa;
   --ns-surface-2: #f4f4f5;
@@ -40,6 +45,7 @@
 }
 
 [data-theme="dark"] {
+  --ns-limb: #4fa69b;
   --ns-bg: #09090b;
   --ns-surface: #141416;
   --ns-surface-2: #18181b;
@@ -77,33 +83,20 @@ h1, h2, h3, h4, .font-display {
 }
 
 @layer utilities {
-  .text-balance {
-    text-wrap: balance;
-  }
-
-  .ns-card {
-    background-color: var(--ns-bg);
-    border: 1px solid var(--ns-border);
-    border-radius: 24px;
-    box-shadow: 0 1px 2px rgba(9, 9, 11, 0.04), 0 8px 24px -12px rgba(9, 9, 11, 0.06);
-  }
-
-  [data-theme="dark"] .ns-card {
-    background-color: #141416;
-    border-color: #27272a;
-    box-shadow: 0 1px 2px rgba(0, 0, 0, 0.35), 0 12px 28px -14px rgba(0, 0, 0, 0.5);
-  }
-
-  .ns-surface {
-    background-color: var(--ns-surface);
-    border: 1px solid var(--ns-border);
-    border-radius: 20px;
+  .ns-page-title {
+    font-family: var(--font-display);
+    font-optical-sizing: none;
+    font-size: clamp(34px, 4.4vw, 56px);
+    font-weight: 500;
+    line-height: 1.1;
+    letter-spacing: -0.04em;
+    margin-bottom: 8px;
   }
 
   .ns-btn-teal {
     background-color: #009f93;
     color: #ffffff;
-    font-weight: 600;
+    font-weight: 500;
     border-radius: 12px;
     transition: transform 0.18s cubic-bezier(0.22, 1, 0.36, 1), background-color 0.18s ease, box-shadow 0.2s ease;
   }
@@ -122,7 +115,7 @@ h1, h2, h3, h4, .font-display {
     background-color: var(--ns-bg);
     color: var(--ns-ink);
     border: 1px solid var(--ns-border);
-    font-weight: 600;
+    font-weight: 500;
     border-radius: 12px;
     transition: transform 0.18s cubic-bezier(0.22, 1, 0.36, 1), background-color 0.18s ease, border-color 0.18s ease;
   }
@@ -170,60 +163,5 @@ h1, h2, h3, h4, .font-display {
 @media (hover: none) {
   body {
     -webkit-tap-highlight-color: transparent;
-  }
-}
-
-/* ── Marquee & Mascot Keyframes ───────────────────────────────── */
-@keyframes nsMarqueeLeft {
-  from { transform: translateX(0); }
-  to { transform: translateX(-50%); }
-}
-
-@keyframes nsMarqueeRight {
-  from { transform: translateX(-50%); }
-  to { transform: translateX(0); }
-}
-
-@keyframes nsFloatSlow {
-  0%, 100% { transform: translateY(0px) rotate(0deg); }
-  50% { transform: translateY(-9px) rotate(1.5deg); }
-}
-
-@keyframes nsHoopSpin {
-  0% { transform: rotateX(68deg) rotateZ(0deg); }
-  100% { transform: rotateX(68deg) rotateZ(360deg); }
-}
-
-@keyframes nsScanBeam {
-  0%, 100% { transform: translateY(0px); opacity: 0.9; }
-  50% { transform: translateY(58px); opacity: 0.35; }
-}
-
-.ns-marquee-left {
-  display: flex;
-  width: max-content;
-  animation: nsMarqueeLeft 36s linear infinite;
-}
-
-.ns-marquee-right {
-  display: flex;
-  width: max-content;
-  animation: nsMarqueeRight 40s linear infinite;
-}
-
-.ns-marquee-left:hover,
-.ns-marquee-right:hover {
-  animation-play-state: paused;
-}
-
-.ns-float-slow {
-  animation: nsFloatSlow 4.8s ease-in-out infinite;
-}
-
-@media (prefers-reduced-motion: reduce) {
-  .ns-marquee-left,
-  .ns-marquee-right,
-  .ns-float-slow {
-    animation: none !important;
   }
 }

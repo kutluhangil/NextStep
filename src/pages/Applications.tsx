@@ -24,6 +24,7 @@ import type { Application, ApplicationStatus } from '../store/useAppStore';
 import { useDark } from '../hooks/useDark';
 import { useDocumentTitle } from '../hooks/useDocumentTitle';
 import { useLanguage } from '../lib/i18n';
+import { STATUS_BADGE, statusLabel } from '../lib/applicationStatus';
 import { TriMascot, MintMascot } from '../components/mascots';
 
 const ALL_STATUSES: ApplicationStatus[] = [
@@ -38,19 +39,6 @@ const ALL_STATUSES: ApplicationStatus[] = [
     'İptal',
     'Yanıt Yok',
 ];
-
-const STATUS_BADGE: Record<string, string> = {
-    'Süreçte': 'bg-sky-500/12 text-sky-700 dark:text-sky-300 border-sky-500/25',
-    'Görüşme Bekleniyor': 'bg-amber-500/12 text-amber-700 dark:text-amber-300 border-amber-500/25',
-    'Teknik Mülakat': 'bg-violet-500/12 text-violet-700 dark:text-violet-300 border-violet-500/25',
-    'İK Mülakatı': 'bg-fuchsia-500/12 text-fuchsia-700 dark:text-fuchsia-300 border-fuchsia-500/25',
-    'Vaka / Ödev': 'bg-orange-500/12 text-orange-700 dark:text-orange-300 border-orange-500/25',
-    'Teklif Alındı': 'bg-emerald-500/15 text-emerald-700 dark:text-emerald-300 border-emerald-500/30',
-    'Olumlu': 'bg-emerald-500/15 text-emerald-700 dark:text-emerald-300 border-emerald-500/30',
-    'Reddedildi': 'bg-rose-500/12 text-rose-700 dark:text-rose-300 border-rose-500/25',
-    'İptal': 'bg-zinc-500/12 text-zinc-600 dark:text-zinc-400 border-zinc-500/25',
-    'Yanıt Yok': 'bg-zinc-500/10 text-zinc-500 dark:text-zinc-400 border-zinc-500/20',
-};
 
 const Applications = () => {
     const { t, lang } = useLanguage();
@@ -182,16 +170,16 @@ const Applications = () => {
         }
     };
 
-    const card = isDark ? 'bg-[#141416] border-[#27272a] text-white' : 'bg-white border-[#e4e4e7] text-[#09090b]';
+    const card = isDark ? 'bg-[#18181b] border-transparent text-white' : 'bg-[#f4f4f5] border-transparent text-[#09090b]';
     const muted = isDark ? 'text-zinc-400' : 'text-zinc-500';
     const inputCls = isDark
         ? 'rounded-xl border border-[#27272a] bg-[#18181b] px-3.5 py-2.5 text-sm text-white placeholder:text-zinc-500 outline-none focus:border-[#00c9a7]'
-        : 'rounded-xl border border-[#e4e4e7] bg-[#fafafa] px-3.5 py-2.5 text-sm text-[#09090b] placeholder:text-zinc-400 outline-none focus:border-[#009f93] focus:bg-white';
+        : 'rounded-xl border border-[#e4e4e7] bg-white px-3.5 py-2.5 text-sm text-[#09090b] placeholder:text-zinc-400 outline-none focus:border-[#009f93] focus:bg-white';
 
     const hasFilters = Boolean(searchTerm || statusFilter || tagFilter);
 
     return (
-        <div className="mx-auto max-w-[1240px] px-4 sm:px-6 pt-7 pb-10 space-y-5">
+        <div className="mx-auto max-w-[1440px] lg:px-8 px-4 sm:px-6 pt-7 pb-10 space-y-5">
             {/* ── Header + Tri Mascot ─────────────────────────────── */}
             <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
                 <div className="flex items-center gap-4">
@@ -199,10 +187,10 @@ const Applications = () => {
                         <TriMascot size={74} mood={viewMode === 'kanban' ? 'celebrate' : 'idle'} />
                     </div>
                     <div>
-                        <p className={`text-xs font-semibold uppercase tracking-[0.16em] ${muted}`}>
+                        <p className={`text-[15px] ${muted}`}>
                             {t('apps.trackLabel')} · {filtered.length} {t('apps.pagination')}
                         </p>
-                        <h1 className="mt-0.5 font-display font-bold text-[30px] sm:text-[36px] tracking-[-0.03em] leading-tight">
+                        <h1 className="mt-1 ns-page-title">
                             {t('apps.allApps')}
                         </h1>
                     </div>
@@ -271,7 +259,7 @@ const Applications = () => {
             </div>
 
             {/* ── Filter Bar ──────────────────────────────────────── */}
-            <div className={`rounded-[20px] border p-3.5 flex flex-wrap items-center gap-2.5 ${card}`}>
+            <div className={`rounded-[24px] border p-3.5 flex flex-wrap items-center gap-2.5 ${card}`}>
                 <div className="relative flex-1 min-w-[200px]">
                     <Search className={`w-4 h-4 absolute left-3.5 top-1/2 -translate-y-1/2 ${muted}`} />
                     <input
@@ -292,7 +280,7 @@ const Applications = () => {
                     >
                         <option value="">{t('apps.allStatuses')}</option>
                         {ALL_STATUSES.map(s => (
-                            <option key={s} value={s}>{s}</option>
+                            <option key={s} value={s}>{statusLabel(s, lang)}</option>
                         ))}
                     </select>
                 </div>
@@ -315,7 +303,7 @@ const Applications = () => {
                         else { setSortField('date'); setSortOrder('desc'); }
                     }}
                     className={`inline-flex items-center gap-1.5 rounded-xl border px-3 py-2.5 text-xs font-semibold cursor-pointer ${
-                        isDark ? 'border-[#27272a] bg-[#18181b] text-zinc-200' : 'border-[#e4e4e7] bg-[#fafafa] text-zinc-700'
+                        isDark ? 'border-[#27272a] bg-[#18181b] text-zinc-200' : 'border-[#e4e4e7] bg-white text-zinc-700'
                     }`}
                 >
                     {sortOrder === 'desc' ? <ArrowDown className="w-3.5 h-3.5" /> : <ArrowUp className="w-3.5 h-3.5" />}
@@ -338,7 +326,7 @@ const Applications = () => {
             {filtered.length === 0 ? (
                 <div className={`rounded-[24px] border px-6 py-16 text-center flex flex-col items-center ${card}`}>
                     <MintMascot size={88} mood={hasFilters ? 'confused' : 'wave'} />
-                    <h3 className="mt-3 font-display font-bold text-xl">
+                    <h3 className="mt-3 font-display font-medium text-xl">
                         {hasFilters ? t('apps.noResult') : t('apps.noAppsTitle')}
                     </h3>
                     <p className={`mt-1 text-sm max-w-sm ${muted}`}>
@@ -367,11 +355,11 @@ const Applications = () => {
                 /* ── LIST VIEW ─────────────────────────────────────── */
                 <div className={`rounded-[24px] border overflow-hidden ${card}`}>
                     <div className="overflow-x-auto">
-                        <table className="w-full text-left border-collapse">
-                            <thead>
+                        <table className="max-sm:block w-full text-left border-collapse">
+                            <thead className="max-sm:hidden">
                                 <tr
-                                    className={`border-b text-[11px] font-bold uppercase tracking-wider ${
-                                        isDark ? 'border-[#27272a] bg-white/[0.02] text-zinc-400' : 'border-[#f4f4f5] bg-[#fafafa] text-zinc-500'
+                                    className={`border-b text-[13px] font-medium ${
+                                        isDark ? 'border-[#27272a] text-zinc-400' : 'border-[#e4e4e7] text-zinc-500'
                                     }`}
                                 >
                                     <th className="py-3.5 pl-6 pr-4">{t('col.company')}</th>
@@ -382,13 +370,13 @@ const Applications = () => {
                                     <th className="py-3.5 pl-4 pr-6 text-right">{lang === 'tr' ? 'İşlemler' : 'Actions'}</th>
                                 </tr>
                             </thead>
-                            <tbody>
+                            <tbody className="max-sm:block">
                                 {paginated.map(app => (
                                     <tr
                                         key={app.id}
                                         onClick={() => setSelectedApp(app)}
-                                        className={`border-b last:border-b-0 cursor-pointer transition-colors ${
-                                            isDark ? 'border-[#27272a] hover:bg-white/[0.03]' : 'border-[#f4f4f5] hover:bg-[#fafafa]'
+                                        className={`max-sm:grid max-sm:grid-cols-[1fr_auto] max-sm:items-center border-b last:border-b-0 cursor-pointer transition-colors ${
+                                            isDark ? 'border-[#27272a] hover:bg-white/[0.03]' : 'border-[#e4e4e7] hover:bg-white'
                                         }`}
                                     >
                                         <td className="py-4 pl-6 pr-4">
@@ -398,7 +386,7 @@ const Applications = () => {
                                                 {app.workType && app.workType !== 'Belirtilmedi' ? ` · ${app.workType}` : ''}
                                             </div>
                                         </td>
-                                        <td className="py-4 px-4" onClick={e => e.stopPropagation()}>
+                                        <td className="py-4 px-4 max-sm:order-3 max-sm:pt-0 max-sm:pl-6" onClick={e => e.stopPropagation()}>
                                             <select
                                                 value={app.status}
                                                 disabled={updatingId === app.id}
@@ -409,12 +397,12 @@ const Applications = () => {
                                             >
                                                 {ALL_STATUSES.map(s => (
                                                     <option key={s} value={s} className="bg-white text-black dark:bg-zinc-900 dark:text-white">
-                                                        {s}
+                                                        {statusLabel(s, lang)}
                                                     </option>
                                                 ))}
                                             </select>
                                         </td>
-                                        <td className={`py-4 px-4 text-[13px] ${muted}`}>
+                                        <td className={`py-4 px-4 text-[13px] max-sm:order-4 max-sm:pt-0 max-sm:pr-6 max-sm:text-right ${muted}`}>
                                             {new Date(app.date).toLocaleDateString(dateLocale)}
                                         </td>
                                         <td className={`py-4 px-4 text-[13px] hidden md:table-cell ${muted}`}>
@@ -423,7 +411,7 @@ const Applications = () => {
                                         <td className={`py-4 px-4 text-[13px] hidden lg:table-cell ${muted}`}>
                                             {app.cvVersion || '—'}
                                         </td>
-                                        <td className="py-4 pl-4 pr-6 text-right" onClick={e => e.stopPropagation()}>
+                                        <td className="max-sm:order-2 py-4 pl-4 pr-6 text-right" onClick={e => e.stopPropagation()}>
                                             <div className="inline-flex items-center gap-1">
                                                 {app.jobLink && (
                                                     <a
@@ -462,7 +450,7 @@ const Applications = () => {
 
                     {/* Pagination */}
                     {totalPages > 1 && (
-                        <div className={`px-6 py-3.5 border-t flex items-center justify-between text-xs ${isDark ? 'border-[#27272a]' : 'border-[#f4f4f5]'}`}>
+                        <div className={`px-6 py-3.5 border-t flex items-center justify-between text-xs ${isDark ? 'border-[#27272a]' : 'border-[#e4e4e7]'}`}>
                             <span className={muted}>
                                 {safePage} / {totalPages} ({filtered.length} {t('apps.pagination')})
                             </span>
@@ -496,13 +484,13 @@ const Applications = () => {
                             return (
                                 <div
                                     key={status}
-                                    className={`w-[268px] rounded-[20px] border p-3 flex flex-col gap-2.5 ${
-                                        isDark ? 'bg-[#111114] border-[#27272a]' : 'bg-[#f4f4f5]/80 border-[#e4e4e7]'
+                                    className={`w-[268px] rounded-[24px] border p-3 flex flex-col gap-2.5 ${
+                                        isDark ? 'bg-[#18181b] border-transparent' : 'bg-[#f4f4f5] border-transparent'
                                     }`}
                                 >
                                     <div className="flex items-center justify-between px-1">
-                                        <span className="text-[11.5px] font-bold uppercase tracking-wider truncate">
-                                            {status}
+                                        <span className="text-[15px] font-medium truncate">
+                                            {statusLabel(status, lang)}
                                         </span>
                                         <span className={`rounded-full border px-2 py-0.5 text-[11px] font-bold ${STATUS_BADGE[status]}`}>
                                             {colApps.length}
@@ -515,7 +503,7 @@ const Applications = () => {
                                                 layout
                                                 key={app.id}
                                                 onClick={() => setSelectedApp(app)}
-                                                className={`rounded-2xl border p-3.5 cursor-pointer transition-all hover:-translate-y-0.5 ${card}`}
+                                                className={`rounded-2xl border p-3.5 cursor-pointer transition-transform hover:-translate-y-0.5 border-transparent ${isDark ? 'bg-[#27272a]' : 'bg-white'}`}
                                             >
                                                 <div className="flex items-start justify-between gap-2">
                                                     <div className="min-w-0">
@@ -535,11 +523,11 @@ const Applications = () => {
                                                         disabled={updatingId === app.id}
                                                         onChange={e => handleStatusChange(app, e.target.value as ApplicationStatus)}
                                                         className={`max-w-[140px] rounded-lg border px-2 py-1 text-[11px] font-semibold outline-none cursor-pointer ${
-                                                            isDark ? 'bg-[#18181b] border-[#27272a] text-zinc-200' : 'bg-[#fafafa] border-[#e4e4e7] text-zinc-700'
+                                                            isDark ? 'bg-[#18181b] border-[#27272a] text-zinc-200' : 'bg-white border-[#e4e4e7] text-zinc-700'
                                                         }`}
                                                     >
                                                         {ALL_STATUSES.map(s => (
-                                                            <option key={s} value={s}>{s}</option>
+                                                            <option key={s} value={s}>{statusLabel(s, lang)}</option>
                                                         ))}
                                                     </select>
                                                     <div className="flex items-center gap-1">
@@ -592,9 +580,9 @@ const Applications = () => {
                             <div className="flex items-start justify-between gap-4 pb-4 border-b border-black/8 dark:border-white/10">
                                 <div>
                                     <span className={`inline-flex rounded-full border px-2.5 py-0.5 text-[11px] font-semibold mb-2 ${STATUS_BADGE[selectedApp.status]}`}>
-                                        {selectedApp.status}
+                                        {statusLabel(selectedApp.status, lang)}
                                     </span>
-                                    <h2 className="font-display font-bold text-2xl">{selectedApp.companyName}</h2>
+                                    <h2 className="font-display font-medium text-2xl">{selectedApp.companyName}</h2>
                                     <p className={`text-sm ${muted}`}>{selectedApp.position}</p>
                                 </div>
                                 <button
@@ -613,8 +601,8 @@ const Applications = () => {
                                     [t('add.workType'), `${selectedApp.workType || '—'} · ${selectedApp.city || '—'}`],
                                     [t('col.cv'), selectedApp.cvVersion || '—'],
                                     [t('apps.hrExpert'), selectedApp.hrName || selectedApp.hrEmail || '—'],
-                                    [t('apps.interviewDate'), selectedApp.interviewDate || '—'],
-                                    [t('apps.followUpDate'), selectedApp.followUpDate || '—'],
+                                    [t('apps.interviewDate'), selectedApp.interviewDate ? new Date(selectedApp.interviewDate).toLocaleDateString(dateLocale) : '—'],
+                                    [t('apps.followUpDate'), selectedApp.followUpDate ? new Date(selectedApp.followUpDate).toLocaleDateString(dateLocale) : '—'],
                                     [
                                         t('apps.salaryRange'),
                                         selectedApp.salaryMin || selectedApp.salaryMax
@@ -622,7 +610,7 @@ const Applications = () => {
                                             : '—',
                                     ],
                                 ].map(([k, v]) => (
-                                    <div key={k} className={`rounded-xl p-3 ${isDark ? 'bg-white/[0.03]' : 'bg-[#fafafa]'}`}>
+                                    <div key={k} className={`rounded-xl p-3 ${isDark ? 'bg-white/[0.03]' : 'bg-white'}`}>
                                         <div className={`text-[11px] font-semibold uppercase tracking-wider ${muted}`}>{k}</div>
                                         <div className="font-semibold mt-0.5 truncate">{v}</div>
                                     </div>
@@ -703,7 +691,7 @@ const Applications = () => {
                             onClick={e => e.stopPropagation()}
                             className={`w-full max-w-[400px] rounded-[24px] border p-6 shadow-2xl ${card}`}
                         >
-                            <h3 className="font-display font-bold text-xl">{t('apps.deleteTitle')}</h3>
+                            <h3 className="font-display font-medium text-xl">{t('apps.deleteTitle')}</h3>
                             <p className={`mt-2 text-sm ${muted}`}>{t('apps.deleteMsg')}</p>
                             <div className="mt-6 flex justify-end gap-2.5">
                                 <button

@@ -91,15 +91,15 @@ export const ApplicationForm: React.FC<ApplicationFormProps> = ({
     const [savedToast, setSavedToast] = useState(false);
 
     const cardCls = isDark
-        ? 'bg-[#141416] border-[#27272a] text-white'
-        : 'bg-white border-[#e4e4e7] text-[#09090b]';
-    const headerBorder = isDark ? 'border-[#27272a]' : 'border-[#f4f4f5]';
+        ? 'bg-[#18181b] border-transparent text-white'
+        : 'bg-[#f4f4f5] border-transparent text-[#09090b]';
+    const headerBorder = isDark ? 'border-[#27272a]' : 'border-[#e4e4e7]';
     const muted = isDark ? 'text-zinc-400' : 'text-zinc-500';
     const inputCls = (hasErr?: boolean) =>
         `w-full rounded-xl border px-3.5 py-2.5 text-base sm:text-[13.5px] font-medium outline-none transition-all ${
             isDark
                 ? 'bg-[#18181b] text-white placeholder:text-zinc-500 focus:bg-[#1e1e23]'
-                : 'bg-[#fafafa] text-[#09090b] placeholder:text-zinc-400 focus:bg-white'
+                : 'bg-white text-[#09090b] placeholder:text-zinc-400 focus:bg-white'
         } ${
             hasErr
                 ? 'border-rose-400 focus:border-rose-400 focus:ring-2 focus:ring-rose-400/20'
@@ -199,20 +199,20 @@ export const ApplicationForm: React.FC<ApplicationFormProps> = ({
         </div>
     );
 
-    const renderSection = (title: string, icon: React.ReactNode, children: React.ReactNode) => (
-        <div className={`rounded-[22px] border overflow-hidden ${cardCls}`}>
+    const renderSection = (title: string, icon: React.ReactNode, color: string, children: React.ReactNode) => (
+        <div className={`rounded-[24px] border overflow-hidden ${cardCls}`}>
             <div className={`px-6 py-4 border-b flex items-center gap-2.5 ${headerBorder}`}>
-                <span className="w-8 h-8 rounded-xl bg-[#009f93]/12 text-[#009f93] flex items-center justify-center">
+                <span className="w-11 h-11 rounded-xl text-[#09090b] flex items-center justify-center" style={{ backgroundColor: color }}>
                     {icon}
                 </span>
-                <h2 className="font-display font-bold text-[15px]">{title}</h2>
+                <h2 className="font-display font-medium text-[20px]">{title}</h2>
             </div>
             <div className="p-6 grid grid-cols-1 sm:grid-cols-2 gap-4">{children}</div>
         </div>
     );
 
     return (
-        <div className="mx-auto max-w-[920px] px-4 sm:px-6 pt-7 pb-12">
+        <div className="mx-auto max-w-[1040px] px-4 sm:px-6 pt-7 pb-12">
             {/* Celebration Toast */}
             <AnimatePresence>
                 {savedToast && (
@@ -240,16 +240,16 @@ export const ApplicationForm: React.FC<ApplicationFormProps> = ({
             {/* Header */}
             <div className="mb-7 flex items-center justify-between gap-4">
                 <div>
-                    <p className={`text-xs font-semibold uppercase tracking-[0.16em] ${muted}`}>
+                    <p className={`text-[15px] ${muted}`}>
                         {mode === 'add'
                             ? lang === 'tr'
-                                ? 'YENİ KAYIT'
-                                : 'NEW ENTRY'
+                                ? 'Yeni kayıt'
+                                : 'New entry'
                             : lang === 'tr'
-                              ? 'DÜZENLEME'
-                              : 'EDITING'}
+                              ? 'Düzenleme'
+                              : 'Editing'}
                     </p>
-                    <h1 className="mt-1 font-display font-bold text-[30px] sm:text-[36px] tracking-[-0.03em]">
+                    <h1 className="mt-1 ns-page-title">
                         {mode === 'add'
                             ? lang === 'tr'
                                 ? 'Yeni Başvuru Ekle'
@@ -279,7 +279,8 @@ export const ApplicationForm: React.FC<ApplicationFormProps> = ({
                 {/* 1. Core Info */}
                 {renderSection(
                     lang === 'tr' ? 'Temel Bilgiler' : 'Core Information',
-                    <Briefcase className="w-4 h-4" />,
+                    <Briefcase className="w-5 h-5" />,
+                    '#00ddb3',
                     <>
                         {renderField(
                             lang === 'tr' ? 'Firma Adı' : 'Company Name',
@@ -358,7 +359,8 @@ export const ApplicationForm: React.FC<ApplicationFormProps> = ({
                 {/* 2. Location & Work Style */}
                 {renderSection(
                     lang === 'tr' ? 'Konum & Çalışma Biçimi' : 'Location & Work Style',
-                    <MapPin className="w-4 h-4" />,
+                    <MapPin className="w-5 h-5" />,
+                    '#6aa8ff',
                     <>
                         {renderField(
                             lang === 'tr' ? 'Şehir' : 'City',
@@ -390,7 +392,8 @@ export const ApplicationForm: React.FC<ApplicationFormProps> = ({
                 {/* 3. Salary & Offer */}
                 {renderSection(
                     lang === 'tr' ? 'Maaş & Teklif' : 'Compensation & Offer',
-                    <Banknote className="w-4 h-4" />,
+                    <Banknote className="w-5 h-5" />,
+                    '#ffbf00',
                     <>
                         {renderField(
                             lang === 'tr' ? 'Minimum Maaş' : 'Min Salary',
@@ -427,7 +430,8 @@ export const ApplicationForm: React.FC<ApplicationFormProps> = ({
                 {/* 4. Platform & CV */}
                 {renderSection(
                     lang === 'tr' ? 'Platform, CV & Etiketler' : 'Platform, CV & Tags',
-                    <Globe className="w-4 h-4" />,
+                    <Globe className="w-5 h-5" />,
+                    '#ff8eed',
                     <>
                         {renderField(
                             lang === 'tr' ? 'Platform' : 'Platform',
@@ -455,7 +459,8 @@ export const ApplicationForm: React.FC<ApplicationFormProps> = ({
                 {/* 5. HR & Dates */}
                 {renderSection(
                     lang === 'tr' ? 'İK & Takip Tarihleri' : 'Recruiter & Dates',
-                    <Calendar className="w-4 h-4" />,
+                    <Calendar className="w-5 h-5" />,
+                    '#ff9a5c',
                     <>
                         {renderField(
                             lang === 'tr' ? 'İK / Yetkili Adı' : 'Recruiter Name',
@@ -487,7 +492,8 @@ export const ApplicationForm: React.FC<ApplicationFormProps> = ({
                 {/* 6. Notes */}
                 {renderSection(
                     lang === 'tr' ? 'Motivasyon & Süreç Notları' : 'Cover Letter & Process Notes',
-                    <FileText className="w-4 h-4" />,
+                    <FileText className="w-5 h-5" />,
+                    '#b79bff',
                     <>
                         {renderField(
                             lang === 'tr' ? 'Motivasyon / Ön Yazı' : 'Cover Letter / Motivation',

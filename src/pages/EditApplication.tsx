@@ -17,7 +17,7 @@ const EditApplication = () => {
         return (
             <div className="mx-auto max-w-[520px] px-5 py-24 text-center flex flex-col items-center">
                 <DuoMascot size={104} mood="confused" />
-                <h1 className="mt-4 font-display font-bold text-2xl">
+                <h1 className="mt-4 font-display font-medium text-2xl">
                     {lang === 'tr' ? 'Başvuru bulunamadı' : 'Application not found'}
                 </h1>
                 <p className="mt-2 text-sm text-zinc-500">

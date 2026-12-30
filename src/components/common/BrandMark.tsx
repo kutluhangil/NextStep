@@ -40,9 +40,8 @@ export const BrandMark: React.FC<BrandMarkProps> = ({
         {showWordmark && (
             <span
                 className={`font-display text-[20px] font-bold tracking-[-0.03em] leading-none ${
-                    inverted ? 'text-white' : 'text-[#09090b] dark:text-white'
+                    inverted ? 'text-white' : 'text-[#09090b]'
                 }`}
-                style={{ color: inverted ? '#ffffff' : undefined }}
             >
                 NextStep
             </span>

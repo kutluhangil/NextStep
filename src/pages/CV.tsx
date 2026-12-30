@@ -86,6 +86,14 @@ const MAX_BREAKDOWN: Record<string, number> = {
     'Profil Linkleri': 5,
 };
 
+const BREAKDOWN_EN: Record<string, string> = {
+    'Anahtar Kelimeler': 'Keywords',
+    'Bölümler': 'Sections',
+    'İçerik Uzunluğu': 'Length',
+    'İletişim Bilgisi': 'Contact details',
+    'Profil Linkleri': 'Profile links',
+};
+
 const ScoreRing = ({ score, isDark }: { score: number; isDark: boolean }) => {
     const r = 52;
     const c = 2 * Math.PI * r;
@@ -178,7 +186,7 @@ const CVPage = () => {
         }
     };
 
-    const card = isDark ? 'bg-[#141416] border-[#27272a] text-white' : 'bg-white border-[#e4e4e7] text-[#09090b]';
+    const card = isDark ? 'bg-[#18181b] border-transparent text-white' : 'bg-[#f4f4f5] border-transparent text-[#09090b]';
     const muted = isDark ? 'text-zinc-400' : 'text-zinc-500';
 
     const botMood = loading
@@ -190,25 +198,25 @@ const CVPage = () => {
           : 'idle';
 
     return (
-        <div className="mx-auto max-w-[1040px] px-4 sm:px-6 pt-7 pb-10 space-y-6">
+        <div className="mx-auto max-w-[1200px] px-4 sm:px-6 pt-7 pb-10 space-y-6">
             {/* Header Banner with Bot Mascot */}
-            <div className="rounded-[28px] bg-[#f4b400] text-[#09090b] p-6 sm:p-8 flex flex-col sm:flex-row items-center justify-between gap-6">
+            <div className="rounded-[32px] bg-[#ffbf00] text-[#09090b] p-7 sm:p-10 flex flex-col sm:flex-row items-center justify-between gap-6">
                 <div>
-                    <span className="inline-flex items-center gap-1.5 rounded-full bg-[#09090b] text-[#00ddb3] px-3 py-1 text-[11px] font-bold uppercase tracking-wider">
+                    <span className="inline-flex items-center gap-1.5 rounded-full bg-[#09090b] text-[#00ddb3] px-3 py-1 text-[13px] font-medium">
                         <ShieldCheck className="w-3.5 h-3.5" />
-                        {lang === 'tr' ? '%100 Tarayıcı İçi · Gizli' : '100% In-Browser · Private'}
+                        {lang === 'tr' ? 'PDF tarayıcında okunur' : 'Your PDF is read in the browser'}
                     </span>
-                    <h1 className="mt-3 font-display font-bold text-[30px] sm:text-[38px] tracking-[-0.035em] leading-tight">
+                    <h1 className="mt-4 ns-page-title">
                         {lang === 'tr' ? 'CV & ATS Puanlayıcı' : 'CV & ATS Audit'}
                     </h1>
-                    <p className="mt-1.5 text-[14.5px] text-[#09090b]/80 max-w-lg">
+                    <p className="mt-3 text-[17px] leading-7 text-[#09090b]/80 max-w-lg">
                         {lang === 'tr'
                             ? 'PDF dosyan tarayıcıda anında ayrıştırılır; 5 eksenli ATS puanını ve eksik noktaları saniyeler içinde gör.'
                             : 'Your PDF is parsed locally in your browser for an instant 5-axis ATS score and actionable fixes.'}
                     </p>
                 </div>
                 <div className="shrink-0">
-                    <BotMascot size={112} mood={botMood} />
+                    <BotMascot size={168} mood={botMood} />
                 </div>
             </div>
 
@@ -245,7 +253,7 @@ const CVPage = () => {
                 <div className="w-12 h-12 rounded-2xl bg-[#009f93]/12 text-[#009f93] flex items-center justify-center mx-auto mb-3">
                     <Upload className="w-5 h-5" />
                 </div>
-                <div className="font-display font-bold text-[17px]">
+                <div className="font-display font-medium text-[21px] tracking-[-0.01em]">
                     {loading
                         ? lang === 'tr'
                             ? 'Bot PDF metnini tarıyor...'
@@ -258,8 +266,8 @@ const CVPage = () => {
                 </div>
                 <p className={`mt-1 text-xs ${muted}`}>
                     {lang === 'tr'
-                        ? 'Dosya sunucuya gönderilmez; özet sonuç hesabına eşitlenir.'
-                        : 'Files stay in your browser; only your score summary syncs to your account.'}
+                        ? 'PDF dosyası yüklenmez. Okunan metin, puan ve öneriler hesabına kaydedilir; istediğin an temizleyebilirsin.'
+                        : 'The PDF itself is never uploaded. The extracted text, score and tips are saved to your account, and you can clear them anytime.'}
                 </p>
             </div>
 
@@ -296,7 +304,7 @@ const CVPage = () => {
                                 </div>
                                 <ScoreRing score={cvAnalysis.atsScore} isDark={isDark} />
                                 <div className="mt-3">
-                                    <div className="font-display font-bold text-lg">
+                                    <div className="font-display font-medium text-lg">
                                         {cvAnalysis.atsScore >= 80
                                             ? lang === 'tr'
                                                 ? 'Güçlü ATS Uyumu!'
@@ -315,7 +323,7 @@ const CVPage = () => {
 
                             {/* Breakdown Bars */}
                             <div className={`lg:col-span-7 rounded-[24px] border p-6 ${card}`}>
-                                <h2 className="font-display font-bold text-[17px] mb-5">
+                                <h2 className="font-display font-medium text-[21px] tracking-[-0.01em] mb-5">
                                     {lang === 'tr' ? '5 Eksenli Puan Kırılımı' : '5-Axis Score Breakdown'}
                                 </h2>
                                 <div className="space-y-4">
@@ -325,7 +333,7 @@ const CVPage = () => {
                                         return (
                                             <div key={k}>
                                                 <div className="flex justify-between text-xs font-semibold mb-1.5">
-                                                    <span>{k}</span>
+                                                    <span>{lang === 'en' ? (BREAKDOWN_EN[k] ?? k) : k}</span>
                                                     <span className={muted}>
                                                         {v} / {max}
                                                     </span>
@@ -345,7 +353,7 @@ const CVPage = () => {
 
                         {/* Improvement Tips */}
                         <div className={`rounded-[24px] border p-6 ${card}`}>
-                            <h2 className="font-display font-bold text-[17px] mb-4">
+                            <h2 className="font-display font-medium text-[21px] tracking-[-0.01em] mb-4">
                                 {lang === 'tr' ? 'İyileştirme Önerileri' : 'Actionable Recommendations'}
                             </h2>
                             {cvAnalysis.atsTips.length === 0 ? (
@@ -379,7 +387,7 @@ const CVPage = () => {
                             <div className={`rounded-[24px] border p-6 ${card}`}>
                                 <div className="flex items-center gap-2 mb-4">
                                     <FileText className="w-4 h-4 text-[#009f93]" />
-                                    <h2 className="font-display font-bold text-[17px]">
+                                    <h2 className="font-display font-medium text-[21px] tracking-[-0.01em]">
                                         {lang === 'tr' ? 'Ayrıştırılan CV Bölümleri' : 'Parsed CV Sections'}
                                     </h2>
                                 </div>
@@ -403,7 +411,7 @@ const CVPage = () => {
                                 </div>
                                 <pre
                                     className={`rounded-2xl border p-4 text-xs sm:text-sm whitespace-pre-wrap font-sans leading-relaxed max-h-[300px] overflow-y-auto ${
-                                        isDark ? 'bg-[#0d0d10] border-[#27272a] text-zinc-200' : 'bg-[#fafafa] border-[#e4e4e7] text-zinc-800'
+                                        isDark ? 'bg-[#0d0d10] border-[#27272a] text-zinc-200' : 'bg-white border-[#e4e4e7] text-zinc-800'
                                     }`}
                                 >
                                     {sections[currentSectionKey]?.trim()}

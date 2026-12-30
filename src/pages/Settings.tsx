@@ -197,9 +197,9 @@ const Settings = () => {
         }
     };
 
-    const card = isDark ? 'bg-[#141416] border-[#27272a] text-white' : 'bg-white border-[#e4e4e7] text-[#09090b]';
+    const card = isDark ? 'bg-[#18181b] border-transparent text-white' : 'bg-[#f4f4f5] border-transparent text-[#09090b]';
     const muted = isDark ? 'text-zinc-400' : 'text-zinc-500';
-    const borderCls = isDark ? 'border-[#27272a]' : 'border-[#f4f4f5]';
+    const borderCls = isDark ? 'border-[#27272a]' : 'border-[#e4e4e7]';
     const notifPerm = typeof Notification !== 'undefined' ? Notification.permission : 'unsupported';
     const initials = user?.name?.split(' ').map(n => n[0]).join('').slice(0, 2).toUpperCase() || 'NS';
 
@@ -235,10 +235,10 @@ const Settings = () => {
             {/* Header */}
             <div className="flex items-center justify-between gap-4">
                 <div>
-                    <p className={`text-xs font-semibold uppercase tracking-[0.16em] ${muted}`}>
+                    <p className={`text-[15px] ${muted}`}>
                         {t('settings.personalization')}
                     </p>
-                    <h1 className="mt-1 font-display font-bold text-[30px] sm:text-[36px] tracking-[-0.03em]">
+                    <h1 className="mt-1 ns-page-title">
                         {t('settings.title')}
                     </h1>
                     <p className={`text-sm ${muted}`}>{t('settings.manage')}</p>
@@ -252,11 +252,11 @@ const Settings = () => {
             <div className={`rounded-[24px] border p-6 ${card}`}>
                 <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
                     <div className="flex items-center gap-4">
-                        <div className="w-14 h-14 rounded-2xl bg-[#009f93] text-white font-display font-bold text-xl flex items-center justify-center shrink-0">
+                        <div className="w-14 h-14 rounded-2xl bg-[#009f93] text-white font-display font-medium text-xl flex items-center justify-center shrink-0">
                             {initials}
                         </div>
                         <div>
-                            <div className="font-display font-bold text-lg">{user?.name || 'NextStep'}</div>
+                            <div className="font-display font-medium text-lg">{user?.name || 'NextStep'}</div>
                             <div className={`text-sm ${muted}`}>{user?.email}</div>
                         </div>
                     </div>
@@ -275,7 +275,7 @@ const Settings = () => {
             <div className={`rounded-[24px] border p-6 space-y-5 ${card}`}>
                 <div className="flex items-center gap-2">
                     <Sparkles className="w-4 h-4 text-[#009f93]" />
-                    <h2 className="font-display font-bold text-[17px]">{t('settings.appearanceTitle')}</h2>
+                    <h2 className="font-display font-medium text-[21px] tracking-[-0.01em]">{t('settings.appearanceTitle')}</h2>
                 </div>
 
                 {/* Theme */}
@@ -298,7 +298,7 @@ const Settings = () => {
                                             ? 'bg-[#009f93] text-white border-[#009f93]'
                                             : isDark
                                               ? 'bg-[#18181b] border-[#27272a] text-zinc-300'
-                                              : 'bg-[#fafafa] border-[#e4e4e7] text-zinc-700'
+                                              : 'bg-white border-[#e4e4e7] text-zinc-700'
                                     }`}
                                 >
                                     <Icon className="w-3.5 h-3.5" />
@@ -334,7 +334,7 @@ const Settings = () => {
                                             ? 'bg-[#009f93] text-white border-[#009f93]'
                                             : isDark
                                               ? 'bg-[#18181b] border-[#27272a] text-zinc-300'
-                                              : 'bg-[#fafafa] border-[#e4e4e7] text-zinc-700'
+                                              : 'bg-white border-[#e4e4e7] text-zinc-700'
                                     }`}
                                 >
                                     {m.label[lang]}
@@ -361,7 +361,7 @@ const Settings = () => {
                                         ? 'bg-[#009f93] text-white border-[#009f93]'
                                         : isDark
                                           ? 'bg-[#18181b] border-[#27272a] text-zinc-300'
-                                          : 'bg-[#fafafa] border-[#e4e4e7] text-zinc-700'
+                                          : 'bg-white border-[#e4e4e7] text-zinc-700'
                                 }`}
                             >
                                 {code === 'tr' ? 'Türkçe' : 'English'}
@@ -375,7 +375,7 @@ const Settings = () => {
             <div className={`rounded-[24px] border p-6 space-y-4 ${card}`}>
                 <div className="flex items-center gap-2">
                     <Bell className="w-4 h-4 text-[#009f93]" />
-                    <h2 className="font-display font-bold text-[17px]">{t('settings.notifTitle')}</h2>
+                    <h2 className="font-display font-medium text-[21px] tracking-[-0.01em]">{t('settings.notifTitle')}</h2>
                 </div>
 
                 <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
@@ -396,7 +396,7 @@ const Settings = () => {
                                         ? 'bg-[#009f93] text-white border-[#009f93]'
                                         : isDark
                                           ? 'bg-[#18181b] border-[#27272a] text-zinc-300'
-                                          : 'bg-[#fafafa] border-[#e4e4e7] text-zinc-700'
+                                          : 'bg-white border-[#e4e4e7] text-zinc-700'
                                 }`}
                             >
                                 {notifications.reminderInactive
@@ -424,7 +424,7 @@ const Settings = () => {
             <div className={`rounded-[24px] border p-6 space-y-4 ${card}`}>
                 <div className="flex items-center gap-2">
                     <Shield className="w-4 h-4 text-[#009f93]" />
-                    <h2 className="font-display font-bold text-[17px]">{t('settings.securityTitle')}</h2>
+                    <h2 className="font-display font-medium text-[21px] tracking-[-0.01em]">{t('settings.securityTitle')}</h2>
                 </div>
                 <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
                     <div>
@@ -458,7 +458,7 @@ const Settings = () => {
                 <div className="flex items-center justify-between">
                     <div className="flex items-center gap-2">
                         <Database className="w-4 h-4 text-[#009f93]" />
-                        <h2 className="font-display font-bold text-[17px]">{t('settings.dataTitle')}</h2>
+                        <h2 className="font-display font-medium text-[21px] tracking-[-0.01em]">{t('settings.dataTitle')}</h2>
                     </div>
                     <span className={`text-xs font-semibold ${muted}`}>
                         {applications.length} {t('settings.storageCount')}
@@ -491,7 +491,7 @@ const Settings = () => {
             <div className={`rounded-[24px] border p-6 space-y-4 ${card}`}>
                 <div className="flex items-center gap-2">
                     <MessageSquare className="w-4 h-4 text-[#009f93]" />
-                    <h2 className="font-display font-bold text-[17px]">{t('settings.fbTitle')}</h2>
+                    <h2 className="font-display font-medium text-[21px] tracking-[-0.01em]">{t('settings.fbTitle')}</h2>
                 </div>
                 <div className="flex flex-wrap gap-2">
                     {[t('settings.fbBug'), t('settings.fbSuggestion'), t('settings.fbOther')].map(opt => (
@@ -504,7 +504,7 @@ const Settings = () => {
                                     ? 'bg-[#009f93] text-white border-[#009f93]'
                                     : isDark
                                       ? 'bg-[#18181b] border-[#27272a] text-zinc-300'
-                                      : 'bg-[#fafafa] border-[#e4e4e7] text-zinc-700'
+                                      : 'bg-white border-[#e4e4e7] text-zinc-700'
                             }`}
                         >
                             {opt}
@@ -519,7 +519,7 @@ const Settings = () => {
                     className={`w-full rounded-xl border p-3.5 text-sm outline-none ${
                         isDark
                             ? 'bg-[#18181b] border-[#27272a] text-white focus:border-[#00c9a7]'
-                            : 'bg-[#fafafa] border-[#e4e4e7] text-[#09090b] focus:border-[#009f93] focus:bg-white'
+                            : 'bg-white border-[#e4e4e7] text-[#09090b] focus:border-[#009f93] focus:bg-white'
                     }`}
                 />
                 <div className="flex items-center justify-between">
@@ -539,7 +539,7 @@ const Settings = () => {
             <div className={`rounded-[24px] border p-6 ${isDark ? 'bg-rose-500/5 border-rose-500/25' : 'bg-rose-50/50 border-rose-200'}`}>
                 <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
                     <div>
-                        <div className="flex items-center gap-2 font-display font-bold text-rose-600 dark:text-rose-400">
+                        <div className="flex items-center gap-2 font-display font-medium text-rose-600 dark:text-rose-400">
                             <Trash2 className="w-4 h-4" />
                             {t('settings.dangerTitle')}
                         </div>

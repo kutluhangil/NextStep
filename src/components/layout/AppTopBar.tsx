@@ -41,10 +41,10 @@ export const AppTopBar: React.FC = () => {
             className={`sticky top-0 z-40 w-full backdrop-blur-md border-b transition-colors ${
                 isDark
                     ? 'bg-[#09090b]/85 border-[#27272a]'
-                    : 'bg-white/88 border-[#e4e4e7]'
+                    : 'bg-white/88 border-transparent'
             }`}
         >
-            <div className="mx-auto max-w-[1240px] px-4 sm:px-6 h-16 flex items-center justify-between gap-3">
+            <div className="mx-auto max-w-[1440px] px-4 sm:px-6 lg:px-8 h-16 flex items-center justify-between gap-3">
                 <Link to="/dashboard" className="shrink-0">
                     <BrandMark size={28} inverted={isDark} />
                 </Link>
@@ -76,7 +76,7 @@ export const AppTopBar: React.FC = () => {
                                     : 'border-[#009f93]/30 bg-[#009f93]/10 text-[#009f93]'
                                 : isDark
                                   ? 'border-[#27272a] bg-[#141416] text-zinc-400 hover:text-white'
-                                  : 'border-[#e4e4e7] bg-[#fafafa] text-zinc-500 hover:text-zinc-900'
+                                  : 'border-[#e4e4e7] bg-white text-zinc-500 hover:text-zinc-900'
                         }`}
                     >
                         <Sparkles className="w-3.5 h-3.5" />
@@ -101,7 +101,7 @@ export const AppTopBar: React.FC = () => {
                         className={`inline-flex items-center gap-1 rounded-[10px] border px-2.5 py-2 text-xs font-semibold transition-colors cursor-pointer ${
                             isDark
                                 ? 'border-[#27272a] bg-[#141416] text-zinc-200 hover:bg-[#1c1c20]'
-                                : 'border-[#e4e4e7] bg-[#fafafa] text-zinc-700 hover:bg-[#f4f4f5]'
+                                : 'border-[#e4e4e7] bg-white text-zinc-700 hover:bg-[#f4f4f5]'
                         }`}
                         title={lang === 'tr' ? 'Switch to English' : "Türkçe'ye geç"}
                     >
@@ -116,7 +116,7 @@ export const AppTopBar: React.FC = () => {
                         className={`p-2 rounded-[10px] border transition-colors cursor-pointer ${
                             isDark
                                 ? 'border-[#27272a] bg-[#141416] text-zinc-200 hover:bg-[#1c1c20]'
-                                : 'border-[#e4e4e7] bg-[#fafafa] text-zinc-700 hover:bg-[#f4f4f5]'
+                                : 'border-[#e4e4e7] bg-white text-zinc-700 hover:bg-[#f4f4f5]'
                         }`}
                     >
                         {isDark ? <Sun className="w-4 h-4 text-amber-400" /> : <Moon className="w-4 h-4" />}
@@ -124,7 +124,7 @@ export const AppTopBar: React.FC = () => {
 
                     <div
                         className={`hidden sm:flex items-center gap-2 rounded-full border pl-1.5 pr-3 py-1 ${
-                            isDark ? 'border-[#27272a] bg-[#141416]' : 'border-[#e4e4e7] bg-[#fafafa]'
+                            isDark ? 'border-[#27272a] bg-[#141416]' : 'border-[#e4e4e7] bg-white'
                         }`}
                     >
                         <span className="w-6 h-6 rounded-full bg-[#009f93] text-white text-xs font-bold flex items-center justify-center">
@@ -143,7 +143,7 @@ export const AppTopBar: React.FC = () => {
                         className={`p-2 rounded-[10px] border transition-colors cursor-pointer ${
                             isDark
                                 ? 'border-[#27272a] bg-[#141416] text-zinc-400 hover:text-rose-400 hover:border-rose-500/40'
-                                : 'border-[#e4e4e7] bg-[#fafafa] text-zinc-500 hover:text-rose-600 hover:border-rose-200'
+                                : 'border-[#e4e4e7] bg-white text-zinc-500 hover:text-rose-600 hover:border-rose-200'
                         }`}
                     >
                         <LogOut className="w-4 h-4" />

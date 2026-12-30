@@ -13,7 +13,7 @@ export default function AppLayout() {
     return (
         <div
             className={`relative min-h-screen w-full transition-colors ${
-                isDark ? 'bg-[#09090b] text-[#fafafa]' : 'bg-[#fafafa] text-[#09090b]'
+                isDark ? 'bg-[#09090b] text-[#fafafa] [color-scheme:dark]' : 'bg-white text-[#09090b]'
             }`}
         >
             <AppTopBar />

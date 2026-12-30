@@ -143,7 +143,7 @@ const translations = {
 
     // ── Applications page
     'apps.allApps':          { tr: 'Tüm Başvurular',           en: 'All Applications' },
-    'apps.trackLabel':       { tr: 'TAKİP',                    en: 'TRACKING' },
+    'apps.trackLabel':       { tr: 'Takip',                    en: 'Tracking' },
     'apps.preparing':        { tr: 'Hazırlanıyor',             en: 'Preparing' },
     'apps.list':             { tr: 'Liste',                    en: 'List' },
     'apps.kanban':           { tr: 'Kanban',                   en: 'Kanban' },

@@ -119,7 +119,7 @@ const ForgotPassword = () => {
                         <div className="w-12 h-12 rounded-2xl bg-[#009f93] text-white flex items-center justify-center mx-auto mb-4">
                             <CheckCircle2 className="w-6 h-6" />
                         </div>
-                        <h3 className="font-display font-bold text-[20px] text-[#09090b]">
+                        <h3 className="font-display font-medium text-[20px] text-[#09090b]">
                             {lang === 'tr' ? 'Bağlantı gönderildi' : 'Reset link sent'}
                         </h3>
                         <p className="mt-2 text-[14px] text-[#52525b] leading-relaxed">

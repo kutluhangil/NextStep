@@ -1,4 +1,4 @@
-import React, { useEffect, useState } from 'react';
+import React, { useId, useEffect, useState } from 'react';
 import { motion } from 'framer-motion';
 
 export type MascotId = 'bot' | 'beats' | 'star' | 'mint' | 'duo' | 'tri';
@@ -24,7 +24,7 @@ export interface MascotProps {
     label?: string;
 }
 
-const LIMB = '#0B3534';
+const LIMB = 'var(--ns-limb)';
 const SHOE_TEAL = '#00E2B5';
 const SHOE_TEAL_DARK = '#00B894';
 
@@ -145,6 +145,8 @@ export const BotMascot: React.FC<MascotProps> = ({
     onClick,
     label = 'Bot',
 }) => {
+    // Gradient ids must differ per instance: a hidden copy would otherwise own them.
+    const uid = useId();
     const blinking = useBlink(paused, 200);
     const { px, py } = usePupilOffset(lookAt, 2.2);
     const flip = direction === 'left' ? -1 : 1;
@@ -163,12 +165,12 @@ export const BotMascot: React.FC<MascotProps> = ({
             whileTap={onClick ? { scale: 0.94 } : undefined}
         >
             <defs>
-                <linearGradient id="botBodyGrad" x1="22" y1="22" x2="96" y2="96" gradientUnits="userSpaceOnUse">
+                <linearGradient id={`${uid}botBodyGrad`} x1="22" y1="22" x2="96" y2="96" gradientUnits="userSpaceOnUse">
                     <stop offset="0%" stopColor="#46A0FF" />
                     <stop offset="55%" stopColor="#2270F5" />
                     <stop offset="100%" stopColor="#1247C6" />
                 </linearGradient>
-                <linearGradient id="botTopGrad" x1="28" y1="22" x2="92" y2="42" gradientUnits="userSpaceOnUse">
+                <linearGradient id={`${uid}botTopGrad`} x1="28" y1="22" x2="92" y2="42" gradientUnits="userSpaceOnUse">
                     <stop offset="0%" stopColor="#77BCFF" />
                     <stop offset="100%" stopColor="#2D7FF9" />
                 </linearGradient>
@@ -269,9 +271,9 @@ export const BotMascot: React.FC<MascotProps> = ({
                     />
 
                     {/* Main Chassis */}
-                    <rect x="24" y="24" width="72" height="72" rx="18" fill="url(#botBodyGrad)" />
+                    <rect x="24" y="24" width="72" height="72" rx="18" fill={`url(#${uid}botBodyGrad)`} />
                     {/* Top Lid Highlight */}
-                    <path d="M24 41C24 31.6 31.6 24 41 24H79C88.4 24 96 31.6 96 41V42H24V41Z" fill="url(#botTopGrad)" opacity="0.65" />
+                    <path d="M24 41C24 31.6 31.6 24 41 24H79C88.4 24 96 31.6 96 41V42H24V41Z" fill={`url(#${uid}botTopGrad)`} opacity="0.65" />
                     <path d="M28 41.5H92" stroke="#99CEFF" strokeWidth="1.4" opacity="0.55" />
 
                     {/* Dark Visor Screen */}
@@ -370,6 +372,8 @@ export const BeatsMascot: React.FC<MascotProps> = ({
     onClick,
     label = 'Beats',
 }) => {
+    // Gradient ids must differ per instance: a hidden copy would otherwise own them.
+    const uid = useId();
     const blinking = useBlink(paused, 600);
     const { px, py } = usePupilOffset(lookAt, 2.4);
     const flip = direction === 'left' ? -1 : 1;
@@ -388,12 +392,12 @@ export const BeatsMascot: React.FC<MascotProps> = ({
             whileTap={onClick ? { scale: 0.94 } : undefined}
         >
             <defs>
-                <linearGradient id="beatsBodyGrad" x1="28" y1="42" x2="96" y2="108" gradientUnits="userSpaceOnUse">
+                <linearGradient id={`${uid}beatsBodyGrad`} x1="28" y1="42" x2="96" y2="108" gradientUnits="userSpaceOnUse">
                     <stop offset="0%" stopColor="#FF97EA" />
                     <stop offset="55%" stopColor="#FF5FD2" />
                     <stop offset="100%" stopColor="#DF3DB8" />
                 </linearGradient>
-                <linearGradient id="beatsBandGrad" x1="36" y1="36" x2="88" y2="50" gradientUnits="userSpaceOnUse">
+                <linearGradient id={`${uid}beatsBandGrad`} x1="36" y1="36" x2="88" y2="50" gradientUnits="userSpaceOnUse">
                     <stop offset="0%" stopColor="#FF7A2F" />
                     <stop offset="50%" stopColor="#FFB800" />
                     <stop offset="100%" stopColor="#FF7A2F" />
@@ -454,11 +458,11 @@ export const BeatsMascot: React.FC<MascotProps> = ({
                     {/* Pink trapezoid body */}
                     <path
                         d="M36 44C37 38 43 35 62 35C81 35 87 38 88 44L99 95C100 101 95 106 88 106H36C29 106 24 101 25 95L36 44Z"
-                        fill="url(#beatsBodyGrad)"
+                        fill={`url(#${uid}beatsBodyGrad)`}
                     />
 
                     {/* Striped Headband */}
-                    <path d="M35 46C43 40 81 40 89 46L87 54C78 49 46 49 37 54L35 46Z" fill="url(#beatsBandGrad)" />
+                    <path d="M35 46C43 40 81 40 89 46L87 54C78 49 46 49 37 54L35 46Z" fill={`url(#${uid}beatsBandGrad)`} />
 
                     {/* Headphone Ear Cups */}
                     <rect x="19" y="54" width="12" height="24" rx="6" fill="#00E2B5" />
@@ -547,6 +551,8 @@ export const StarNekoMascot: React.FC<MascotProps> = ({
     onClick,
     label = 'Star & Neko',
 }) => {
+    // Gradient ids must differ per instance: a hidden copy would otherwise own them.
+    const uid = useId();
     const blinking = useBlink(paused, 950);
     const { px, py } = usePupilOffset(lookAt, 2.5);
     const flip = direction === 'left' ? -1 : 1;
@@ -565,12 +571,12 @@ export const StarNekoMascot: React.FC<MascotProps> = ({
             whileTap={onClick ? { scale: 0.94 } : undefined}
         >
             <defs>
-                <linearGradient id="starBodyGrad" x1="36" y1="14" x2="108" y2="108" gradientUnits="userSpaceOnUse">
+                <linearGradient id={`${uid}starBodyGrad`} x1="36" y1="14" x2="108" y2="108" gradientUnits="userSpaceOnUse">
                     <stop offset="0%" stopColor="#FFE96A" />
                     <stop offset="55%" stopColor="#FFC71F" />
                     <stop offset="100%" stopColor="#F09A00" />
                 </linearGradient>
-                <linearGradient id="nekoGrad" x1="20" y1="45" x2="52" y2="85" gradientUnits="userSpaceOnUse">
+                <linearGradient id={`${uid}nekoGrad`} x1="20" y1="45" x2="52" y2="85" gradientUnits="userSpaceOnUse">
                     <stop offset="0%" stopColor="#2A6562" />
                     <stop offset="100%" stopColor="#0D3433" />
                 </linearGradient>
@@ -650,7 +656,7 @@ export const StarNekoMascot: React.FC<MascotProps> = ({
                     {/* 7-Point Rounded Star Body */}
                     <path
                         d="M72 10 L84 36 L112 26 L100 54 L126 70 L98 83 L103 112 L75 97 L50 114 L52 84 L24 72 L48 54 L36 27 L63 36 Z"
-                        fill="url(#starBodyGrad)"
+                        fill={`url(#${uid}starBodyGrad)`}
                         stroke="#F4A800"
                         strokeWidth="2"
                         strokeLinejoin="round"
@@ -668,8 +674,8 @@ export const StarNekoMascot: React.FC<MascotProps> = ({
                             animate={paused ? undefined : { rotate: [-12, 16, -12] }}
                             transition={{ duration: 2.2, repeat: Infinity, ease: 'easeInOut' }}
                         />
-                        <ellipse cx="38" cy="66" rx="14" ry="12" transform="rotate(-18 38 66)" fill="url(#nekoGrad)" />
-                        <circle cx="30" cy="58" r="10.5" fill="url(#nekoGrad)" />
+                        <ellipse cx="38" cy="66" rx="14" ry="12" transform="rotate(-18 38 66)" fill={`url(#${uid}nekoGrad)`} />
+                        <circle cx="30" cy="58" r="10.5" fill={`url(#${uid}nekoGrad)`} />
                         {/* Cat ears */}
                         <path d="M22 52L21 43L29 48Z" fill="#164A48" />
                         <path d="M32 48L39 42L39 51Z" fill="#164A48" />
@@ -718,6 +724,8 @@ export const MintMascot: React.FC<MascotProps> = ({
     onClick,
     label = 'Mint',
 }) => {
+    // Gradient ids must differ per instance: a hidden copy would otherwise own them.
+    const uid = useId();
     const flip = direction === 'left' ? -1 : 1;
 
     return (
@@ -734,7 +742,7 @@ export const MintMascot: React.FC<MascotProps> = ({
             whileTap={onClick ? { scale: 0.94 } : undefined}
         >
             <defs>
-                <linearGradient id="mintBodyGrad" x1="30" y1="22" x2="98" y2="96" gradientUnits="userSpaceOnUse">
+                <linearGradient id={`${uid}mintBodyGrad`} x1="30" y1="22" x2="98" y2="96" gradientUnits="userSpaceOnUse">
                     <stop offset="0%" stopColor="#6BFFDF" />
                     <stop offset="55%" stopColor="#14E5BE" />
                     <stop offset="100%" stopColor="#00BA9B" />
@@ -800,7 +808,7 @@ export const MintMascot: React.FC<MascotProps> = ({
                     />
 
                     {/* Soft Cushion Square */}
-                    <rect x="24" y="24" width="80" height="72" rx="26" fill="url(#mintBodyGrad)" />
+                    <rect x="24" y="24" width="80" height="72" rx="26" fill={`url(#${uid}mintBodyGrad)`} />
                     <ellipse cx="48" cy="36" rx="16" ry="5" fill="#ffffff" opacity="0.28" />
 
                     {/* Happy Squinting Eyes */}
@@ -829,6 +837,8 @@ export const DuoMascot: React.FC<MascotProps> = ({
     onClick,
     label = 'Duo',
 }) => {
+    // Gradient ids must differ per instance: a hidden copy would otherwise own them.
+    const uid = useId();
     const blinking = useBlink(paused, 1200);
     const { px, py } = usePupilOffset(lookAt, 2.5);
     const flip = direction === 'left' ? -1 : 1;
@@ -847,12 +857,12 @@ export const DuoMascot: React.FC<MascotProps> = ({
             whileTap={onClick ? { scale: 0.94 } : undefined}
         >
             <defs>
-                <radialGradient id="duoTopGrad" cx="42%" cy="34%" r="65%">
+                <radialGradient id={`${uid}duoTopGrad`} cx="42%" cy="34%" r="65%">
                     <stop offset="0%" stopColor="#FFB878" />
                     <stop offset="65%" stopColor="#FF853C" />
                     <stop offset="100%" stopColor="#DF5E14" />
                 </radialGradient>
-                <radialGradient id="duoBotGrad" cx="40%" cy="30%" r="68%">
+                <radialGradient id={`${uid}duoBotGrad`} cx="40%" cy="30%" r="68%">
                     <stop offset="0%" stopColor="#FFA95C" />
                     <stop offset="60%" stopColor="#FF7526" />
                     <stop offset="100%" stopColor="#D94F08" />
@@ -919,7 +929,7 @@ export const DuoMascot: React.FC<MascotProps> = ({
                     />
 
                     {/* Lower Orange Orb */}
-                    <circle cx="58" cy="86" r="28" fill="url(#duoBotGrad)" />
+                    <circle cx="58" cy="86" r="28" fill={`url(#${uid}duoBotGrad)`} />
 
                     {/* Freckles */}
                     <circle cx="38" cy="85" r="1.4" fill="#9E3804" opacity="0.65" />
@@ -954,7 +964,7 @@ export const DuoMascot: React.FC<MascotProps> = ({
                         style={{ transformOrigin: '58px 34px' }}
                         transition={{ duration: 2.3, repeat: Infinity, ease: 'easeInOut' }}
                     >
-                        <circle cx="58" cy="34" r="22" fill="url(#duoTopGrad)" />
+                        <circle cx="58" cy="34" r="22" fill={`url(#${uid}duoTopGrad)`} />
                         <motion.g animate={{ scaleY: blinking ? 0.14 : 1 }} style={{ transformOrigin: '52px 30px' }}>
                             <ellipse cx="52" cy="30" rx="8.5" ry="5.5" fill="#ffffff" />
                             <circle cx={50 + px * 0.8} cy={30 + py * 0.8} r="3.9" fill="#09090b" />
@@ -982,6 +992,8 @@ export const TriMascot: React.FC<MascotProps> = ({
     onClick,
     label = 'Tri',
 }) => {
+    // Gradient ids must differ per instance: a hidden copy would otherwise own them.
+    const uid = useId();
     const blinking = useBlink(paused, 1550);
     const { px, py } = usePupilOffset(lookAt, 2.4);
     const flip = direction === 'left' ? -1 : 1;
@@ -1000,7 +1012,7 @@ export const TriMascot: React.FC<MascotProps> = ({
             whileTap={onClick ? { scale: 0.94 } : undefined}
         >
             <defs>
-                <linearGradient id="triBodyGrad" x1="65" y1="20" x2="65" y2="112" gradientUnits="userSpaceOnUse">
+                <linearGradient id={`${uid}triBodyGrad`} x1="65" y1="20" x2="65" y2="112" gradientUnits="userSpaceOnUse">
                     <stop offset="0%" stopColor="#B88CFF" />
                     <stop offset="55%" stopColor="#8B5CF6" />
                     <stop offset="100%" stopColor="#6938DF" />
@@ -1064,7 +1076,7 @@ export const TriMascot: React.FC<MascotProps> = ({
                     {/* Rounded Purple Triangle Body */}
                     <path
                         d="M57 26C61 19 69 19 73 26L112 96C116 103 111 112 103 112H27C19 112 14 103 18 96L57 26Z"
-                        fill="url(#triBodyGrad)"
+                        fill={`url(#${uid}triBodyGrad)`}
                     />
 
                     {/* Arms holding / spinning hoop */}

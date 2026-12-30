@@ -21,7 +21,7 @@ export default function LandingPage() {
     const [searchOpen, setSearchOpen] = useState(false);
 
     return (
-        <div className="landing">
+        <div data-theme="light" className="landing">
             <div className="navigation-and-motion-design-root"><NavigationAndHero searchOpen={searchOpen} setSearchOpen={setSearchOpen} onAbout={() => setAboutOpen(true)} /></div>
             <div className="trusted-by-leading-companies-root"><Showcase /></div>
             <div id="stages" className="customizable-animation-root"><StageLibrary onSearch={() => setSearchOpen(true)} /></div>
