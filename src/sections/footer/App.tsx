@@ -101,6 +101,7 @@ export default function Footer({ onAbout }: { onAbout: () => void }) {
                         { label: c('Hata bildir', 'Report a bug'), to: `${GITHUB_URL}/issues` },
                     ],
                 },
+                { label: c('Gizlilik', 'Privacy'), to: '/privacy' },
                 { label: c('Destek', 'Support'), to: `mailto:${SUPPORT_EMAIL}` },
             ],
         },

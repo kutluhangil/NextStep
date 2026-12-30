@@ -4,9 +4,17 @@ import { stat } from 'node:fs/promises';
 import { createServer, type IncomingMessage, type ServerResponse } from 'node:http';
 import { extname, join, normalize } from 'node:path';
 import { pipeline } from 'node:stream/promises';
+import { createTokenCheck } from './idToken.ts';
+import { createMailApi, resend } from './mailApi.ts';
 
 const DIST = join(import.meta.dirname, '../dist');
 const PORT = Number(process.env.PORT) || 8080;
+const FIREBASE_PROJECT = 'nextstep-app-dd68a';
+const mailApi = createMailApi({
+  dataDir: process.env.DATA_DIR ?? join(import.meta.dirname, '../.data'),
+  checkToken: createTokenCheck(FIREBASE_PROJECT),
+  send: process.env.RESEND_API_KEY ? resend(process.env.RESEND_API_KEY) : undefined,
+});
 const TYPES: Record<string, string> = {
   '.css': 'text/css; charset=utf-8',
   '.html': 'text/html; charset=utf-8',
@@ -21,6 +29,7 @@ const TYPES: Record<string, string> = {
   '.txt': 'text/plain; charset=utf-8',
   '.webp': 'image/webp',
   '.woff2': 'font/woff2',
+  '.zip': 'application/zip',
 };
 const SECURITY_HEADERS = {
   'Content-Security-Policy': "frame-ancestors 'none'; base-uri 'self'; object-src 'none'",
@@ -68,9 +77,10 @@ async function serveFile(req: IncomingMessage, res: ServerResponse, pathname: st
 
 const server = createServer(async (req, res) => {
   try {
-    const pathname = decodeURIComponent(new URL(req.url ?? '/', 'http://localhost').pathname);
+    const url = new URL(req.url ?? '/', 'http://localhost');
+    const pathname = decodeURIComponent(url.pathname);
     if (pathname === '/health') return sendText(res, 200, 'ok');
-    if (pathname.startsWith('/api/')) return sendText(res, 404, 'Not found');
+    if (pathname.startsWith('/api/')) return await mailApi.handle(req, res, url, SECURITY_HEADERS);
     return await serveFile(req, res, pathname);
   } catch (error) {
     const invalidUrl = error instanceof URIError || (error instanceof TypeError && 'code' in error && error.code === 'ERR_INVALID_URL');
@@ -81,4 +91,12 @@ const server = createServer(async (req, res) => {
 });
 server.requestTimeout = 60_000;
 server.listen(PORT);
+
+let sending = false;
+setInterval(async () => {
+  if (sending) return;
+  sending = true;
+  await mailApi.sendDue().catch((error: Error) => console.error(error.message));
+  sending = false;
+}, 15 * 60_000).unref();
 process.on('SIGTERM', () => server.close(() => process.exit(0)));

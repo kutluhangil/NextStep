@@ -1,9 +1,13 @@
 import React, { Suspense, lazy, useEffect, Component, type ErrorInfo, type ReactNode } from 'react';
-import { BrowserRouter, Routes, Route, Navigate } from 'react-router-dom';
+import { BrowserRouter, Routes, Route, Navigate, useLocation } from 'react-router-dom';
 import AppLayout from './layouts/AppLayout';
 import { useAppStore } from './store/useAppStore';
 import { onAuthChange } from './lib/authService';
 import { localDay } from './lib/dates';
+import { isFollowUpDue } from './lib/followUp';
+import { useLanguage } from './lib/i18n';
+import { heldCapture, holdCapture } from './lib/jobCapture';
+import { getMailStatus, MailError, updateReminders } from './lib/mailService';
 import { safeStorage } from './lib/safeStorage';
 
 // Catches runtime errors that would otherwise produce a blank screen (esp. on iOS Safari)
@@ -65,11 +69,17 @@ const Analytics = lazy(() => import('./pages/Analytics').then(m => ({ default: m
 const Settings = lazy(() => import('./pages/Settings').then(m => ({ default: m.default })));
 const CVPage = lazy(() => import('./pages/CV'));
 const EditApplication = lazy(() => import('./pages/EditApplication').then(m => ({ default: m.default })));
+const Privacy = lazy(() => import('./pages/Privacy'));
 const NotFound = lazy(() => import('./pages/NotFound'));
 
 const ProtectedRoute = ({ children }: { children: React.ReactNode }) => {
   const isAuthenticated = useAppStore(state => state.isAuthenticated);
-  if (!isAuthenticated) return <Navigate to="/" replace />;
+  const { hash } = useLocation();
+  if (!isAuthenticated) {
+    // A posting sent by the extension waits until the user has signed in.
+    holdCapture(hash);
+    return <Navigate to={heldCapture() ? '/login' : '/'} replace />;
+  }
   return children;
 };
 
@@ -86,6 +96,9 @@ function App() {
   const fetchCVAnalysis = useAppStore(state => state.fetchCVAnalysis);
   const notifications = useAppStore(state => state.notifications);
   const applications = useAppStore(state => state.applications);
+  const mail = useAppStore(state => state.mail);
+  const setMail = useAppStore(state => state.setMail);
+  const { lang } = useLanguage();
 
   // Remind about due follow-ups once a day, after applications are loaded
   useEffect(() => {
@@ -94,7 +107,7 @@ function App() {
     if (typeof Notification === 'undefined') return;
     if (Notification.permission !== 'granted') return;
     const today = localDay();
-    const due = applications.filter(a => a.followUpDate && a.followUpDate <= today);
+    const due = applications.filter(a => isFollowUpDue(a, today));
     if (due.length > 0 && safeStorage.get('nextstep-reminded-on') !== today) {
       try {
         new Notification('NextStep — Takip Hatırlatması', {
@@ -114,13 +127,26 @@ function App() {
       if (user) {
         login(user.email ?? '', user.displayName ?? '', user.uid);
         // Pull cloud state for this user so re-logins restore their data.
-        await Promise.all([fetchApplications(), fetchCVAnalysis()]);
+        const [loaded] = await Promise.all([fetchApplications(), fetchCVAnalysis()]);
+        // Without the real list, an update would replace the reminders with old data.
+        if (loaded) setMail(await getMailStatus().catch(() => null));
       } else {
         logout();
       }
     });
     return () => unsub();
-  }, [login, logout, fetchApplications, fetchCVAnalysis]);
+  }, [login, logout, fetchApplications, fetchCVAnalysis, setMail]);
+
+  // Keeps the reminder mails in step with the list
+  useEffect(() => {
+    if (!mail?.reminders) return;
+    const timer = setTimeout(() => {
+      updateReminders(applications, lang).catch(error => {
+        if (error instanceof MailError && error.status === 409) setMail({ ...mail, reminders: false });
+      });
+    }, 3000);
+    return () => clearTimeout(timer);
+  }, [applications, lang, mail, setMail]);
 
   return (
     <ErrorBoundary>
@@ -131,6 +157,7 @@ function App() {
             <Route path="/login" element={<Login />} />
             <Route path="/register" element={<Register />} />
             <Route path="/forgot-password" element={<ForgotPassword />} />
+            <Route path="/privacy" element={<Privacy />} />
 
             <Route element={<ProtectedRoute><AppLayout /></ProtectedRoute>}>
               <Route path="/dashboard" element={<Dashboard />} />

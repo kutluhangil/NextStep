@@ -1,0 +1,10 @@
+{
+  "manifest_version": 3,
+  "name": "NextStep: ilanı kaydet",
+  "description": "Açık iş ilanını NextStep başvuru formuna aktarır. / Sends the open job posting to your NextStep form.",
+  "version": "1.0.0",
+  "permissions": ["activeTab", "scripting"],
+  "background": { "service_worker": "background.js" },
+  "action": { "default_title": "NextStep’e kaydet" },
+  "icons": { "128": "icon-128.png" }
+}

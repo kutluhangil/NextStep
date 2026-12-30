@@ -36,12 +36,17 @@ A job search turns into a spreadsheet with forty rows and no memory: which versi
 | **Rich records** | Role, country, work type (remote, hybrid, office), contract (full-time, part-time, internship, contract, freelance), salary range with currency and period, platform, CV version, motivation, test link, HR name and email, interview date and notes, follow-up date, offer amount, rejection reason, priority, tags and notes. |
 | **Edit and quick view** | A full edit page per application and a side panel for a quick look. |
 | **Filters** | Search by company or role, filter by status, sort by date or company. |
-| **Reminders** | Follow-up dates and a nudge for applications that have gone inactive. |
+| **Reminders** | A follow-up is due a week after applying, or on the day you pick. Browser notifications, plus optional mails: follow-ups, the day before an interview, and a Monday summary. |
+| **No reply?** | After three silent weeks the dashboard offers to mark an application “No response” or wait another week. |
+| **Save from a posting** | A bookmark or a Chrome extension sends the open posting (company, role, link, text) to a filled form. Tried on LinkedIn, Kariyer.net, Eleman.net, Remote OK and Greenhouse page layouts. |
+| **Interview to calendar** | Google Calendar link or an `.ics` file for Apple and Outlook. |
 | **Export and import** | Excel (SheetJS), PDF (jsPDF tables) and JSON backups; restore from JSON. |
 | **CV analysis** | Drop a PDF and get an ATS score out of 100 with tips for what is missing. |
+| **CV against a posting** | Paste a posting and see a match score, and which of its skills and repeated words your CV lacks. |
 | **Analytics** | An application funnel, status breakdown and monthly trends. |
 | **TR / EN, light and dark** | A language provider for both languages and a theme switch. |
-| **Feedback** | A feedback form in settings, sent through EmailJS. |
+| **Privacy** | A plain-language privacy page, and an account deletion that removes the account, applications, CV analysis and reminders. |
+| **Feedback** | A feedback form in settings; without a mail key it opens your mail app. |
 
 <table>
   <tr>
@@ -82,6 +87,8 @@ flowchart LR
   APP --> AUTH[Firebase Auth<br/>email · Google]
   CV[CV PDF] --> PDFJS[pdf.js in the browser] --> ATS[ATS score]
   APP --> EXP[Excel · PDF · JSON]
+  EXT[Bookmark · Chrome extension] --> APP
+  APP -->|open applications, only if turned on| MAIL[server/ · reminder mails] --> RS[Resend]
 ```
 
 | Route | Page |
@@ -92,13 +99,14 @@ flowchart LR
 | `/dashboard` · `/analytics` | Overview and charts |
 | `/applications` · `/add` · `/edit/:id` | The tracker |
 | `/cv` | CV analysis |
-| `/settings` | Language, theme, export / import, feedback |
+| `/settings` | Language, theme, reminders, save from a posting, export / import, feedback, delete account |
+| `/privacy` | What is stored, where, and how to delete it |
 
 <img src="docs/media/divider.svg" width="100%" alt="">
 
 ## Türkçe özet
 
-**NextStep**, iş arayanlar için iki dilli bir başvuru takip uygulaması. Her şirketi, işe alım sorumlusunu, mülakat tarihini, maaş aralığını, CV sürümünü ve takip hatırlatmasını tek kayıtta tutuyor; başvurular liste ya da on durumlu Kanban panosunda görünüyor. Excel, PDF ve JSON dışa aktarma, JSON'dan geri yükleme, analitik grafikler ve CV için 100 üzerinden ATS puanı var. CV tarayıcıda okunup puanlanıyor.
+**NextStep**, iş arayanlar için iki dilli bir başvuru takip uygulaması. Her şirketi, işe alım sorumlusunu, mülakat tarihini, maaş aralığını, CV sürümünü ve takip hatırlatmasını tek kayıtta tutuyor; başvurular liste ya da on durumlu Kanban panosunda görünüyor. Excel, PDF ve JSON dışa aktarma, JSON'dan geri yükleme, analitik grafikler ve CV için 100 üzerinden ATS puanı var. İlanlar yer imi ya da Chrome eklentisiyle tek tıkla forma aktarılıyor, CV ile karşılaştırılıyor; mülakatlar takvime ekleniyor, üç hafta yanıt gelmeyen başvurular için öneri çıkıyor. CV tarayıcıda okunup puanlanıyor.
 
 <img src="docs/media/divider.svg" width="100%" alt="">
 
@@ -112,19 +120,23 @@ npm run lint
 npm test
 ```
 
-`.env` takes the seven `VITE_FIREBASE_*` values and the three `VITE_EMAILJS_*` values for the feedback form.
+`.env` takes the seven `VITE_FIREBASE_*` values.
 
-The live site, [nextstep.kutluhangil.dev](https://nextstep.kutluhangil.dev), runs on a home server behind a Cloudflare Tunnel. `deploy/deploy.sh` lints, tests, builds and publishes it; it needs `deploy/tunnel.env`, which stays out of git.
+The live site, [nextstep.kutluhangil.dev](https://nextstep.kutluhangil.dev), runs on a home server behind a Cloudflare Tunnel. `deploy/deploy.sh` lints, tests, builds and publishes it; it needs `deploy/tunnel.env`, which stays out of git. `deploy/firestore-rules.sh` publishes the Firestore rules.
+
+Reminder and feedback mails stay off until `deploy/.env` (also out of git) holds `RESEND_API_KEY`, a Resend key with sending access to `kutluhangil.dev`. The settings page shows the mail options once the key is there. Mails go out after 09:00 Istanbul time, only to confirmed addresses, at most one a day per person.
 
 ```
-src/pages/            Landing, auth, Dashboard, Applications, Add / Edit, Analytics, CV, Settings
+src/pages/            Landing, auth, Dashboard, Applications, Add / Edit, Analytics, CV, Settings, Privacy
 src/sections/         the seven landing page sections, each with its own scoped CSS
-src/components/       layout (top bar, about), auth shell, application form, common
+src/components/       layout (top bar, about), auth shell, application form, settings, common
 src/demo/             the landing page demo: sample data and a sandboxed store
 deploy/firestore.rules  who can read and write which record
 src/store/            useAppStore: the application model and statuses
-src/lib/              firebase, auth and Firestore services, i18n, safe storage
-server/serve.ts       serves the build (Node 24, no dependencies)
+src/lib/              firebase, auth and Firestore services, i18n, follow-up dates, calendar, CV and posting match
+extension/            the Chrome extension; capture.js is also the bookmark
+server/               serves the build and sends the reminder mails (Node 24, no dependencies)
+tests/                tests for src/lib
 deploy/               Docker Compose setup and deploy script
 public/               screenshots and landing page images (sources in docs/media/CREDITS.md)
 ```

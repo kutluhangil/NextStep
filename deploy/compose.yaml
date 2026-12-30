@@ -10,8 +10,14 @@ services:
     tmpfs: [/tmp]
     environment:
       NODE_ENV: production
+      DATA_DIR: /data
+    # Holds RESEND_API_KEY. Without it the mail features stay off.
+    env_file:
+      - path: .env
+        required: false
     volumes:
       - /srv/data/apps/nextstep/app:/app:ro
+      - /srv/data/apps/nextstep/data:/data
     cap_drop: [ALL]
     security_opt: [no-new-privileges:true]
     mem_limit: 256m

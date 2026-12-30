@@ -1,10 +1,12 @@
 import { useState, useRef } from 'react';
+import { useLocation } from 'react-router-dom';
 import { motion, AnimatePresence } from 'framer-motion';
 import { Upload, Trash2, CheckCircle2, AlertTriangle, ShieldCheck, FileText } from 'lucide-react';
 import * as pdfjsLib from 'pdfjs-dist';
 import { useLanguage } from '../lib/i18n';
 import { useDocumentTitle } from '../hooks/useDocumentTitle';
 import { useAppStore } from '../store/useAppStore';
+import { JobMatchCard } from '../components/cv/JobMatchCard';
 import { computeATSScore, joinTextItems, parseCVSections } from '../lib/cvAnalysis';
 
 pdfjsLib.GlobalWorkerOptions.workerSrc = new URL(
@@ -73,6 +75,7 @@ const CVPage = () => {
     const [dragOver, setDragOver] = useState(false);
     const [errorMsg, setErrorMsg] = useState('');
     const [activeSection, setActiveSection] = useState<string>('');
+    const jobText: string = useLocation().state?.jobText ?? '';
     const fileRef = useRef<HTMLInputElement>(null);
 
     const fileName = cvAnalysis?.fileName ?? '';
@@ -270,6 +273,8 @@ const CVPage = () => {
                                 </div>
                             </div>
                         </div>
+
+                        <JobMatchCard cvText={Object.entries(sections).flat().join('\n')} initialText={jobText} />
 
                         {/* Improvement Tips */}
                         <div className={`rounded-2xl border p-6 ${card}`}>

@@ -7,9 +7,19 @@ import {
     onAuthStateChanged,
     GoogleAuthProvider,
     signInWithPopup,
+    EmailAuthProvider,
+    deleteUser,
+    reauthenticateWithCredential,
+    reauthenticateWithPopup,
+    sendEmailVerification,
     type User,
 } from 'firebase/auth';
 import { auth } from './firebase';
+
+const signedInUser = () => {
+    if (!auth.currentUser) throw new Error('Not signed in');
+    return auth.currentUser;
+};
 
 // ── Register new user ────────────────────────────────────────────
 export const registerUser = async (email: string, password: string, displayName: string) => {
@@ -42,6 +52,34 @@ export const resetPassword = (email: string, lang: 'tr' | 'en') => {
     auth.languageCode = lang;
     return sendPasswordResetEmail(auth, email);
 };
+
+// ── Email confirmation ───────────────────────────────────────────
+/** True when the address is confirmed; otherwise sends the confirmation link. */
+export const confirmEmail = async (lang: 'tr' | 'en') => {
+    const user = signedInUser();
+    await user.reload();
+    if (user.emailVerified) {
+        // The saved token may still say the address is unconfirmed.
+        await user.getIdToken(true);
+        return true;
+    }
+    auth.languageCode = lang;
+    await sendEmailVerification(user);
+    return false;
+};
+
+// ── Account deletion ─────────────────────────────────────────────
+export const hasPassword = () => auth.currentUser?.providerData.some(p => p.providerId === 'password') ?? false;
+
+/** Firebase only deletes an account right after its owner signed in again. */
+export const confirmIdentity = (password?: string) => {
+    const user = signedInUser();
+    return password === undefined
+        ? reauthenticateWithPopup(user, new GoogleAuthProvider())
+        : reauthenticateWithCredential(user, EmailAuthProvider.credential(user.email ?? '', password));
+};
+
+export const deleteAccount = () => deleteUser(signedInUser());
 
 // ── Auth state observer ──────────────────────────────────────────
 export const onAuthChange = (callback: (user: User | null) => void) =>

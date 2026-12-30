@@ -1,11 +1,14 @@
 import { useMemo } from 'react';
 import { useNavigate } from 'react-router-dom';
-import { Plus, FileText, ArrowUpRight, Calendar, BellRing } from 'lucide-react';
+import { Plus, FileText, ArrowUpRight, Calendar, CalendarPlus, BellRing, Check } from 'lucide-react';
 import { localDay } from '../lib/dates';
+import { FOLLOW_UP_DAYS, addDays, followUpOn, isFollowUpDue, looksUnanswered, nextDate } from '../lib/followUp';
+import { googleCalendarUrl } from '../lib/calendar';
 import { useAppStore } from '../store/useAppStore';
 import { useDocumentTitle } from '../hooks/useDocumentTitle';
 import { useLanguage } from '../lib/i18n';
 import { STATUS_BADGE, statusLabel } from '../lib/applicationStatus';
+import { UnansweredCard } from '../components/dashboard/UnansweredCard';
 import { KpiCard } from '../components/common/KpiCard';
 
 const Dashboard = () => {
@@ -15,6 +18,7 @@ const Dashboard = () => {
     const user = useAppStore(state => state.user);
     const applications = useAppStore(state => state.applications);
     const cvAnalysis = useAppStore(state => state.cvAnalysis);
+    const updateApplicationAsync = useAppStore(state => state.updateApplicationAsync);
     const navigate = useNavigate();
 
     const total = applications.length;
@@ -31,22 +35,14 @@ const Dashboard = () => {
         }).length;
     }, [applications]);
 
-    const upcomingItems = useMemo(() => {
-        const today = localDay();
-        return applications
-            .filter(a => (a.interviewDate && a.interviewDate >= today) || (a.followUpDate && a.followUpDate >= today))
-            .sort((a, b) => {
-                const da = a.interviewDate || a.followUpDate || '9999-12-31';
-                const db = b.interviewDate || b.followUpDate || '9999-12-31';
-                return da.localeCompare(db);
-            })
-            .slice(0, 4);
-    }, [applications]);
-
-    const dueFollowUps = useMemo(() => {
-        const today = localDay();
-        return applications.filter(a => a.followUpDate && a.followUpDate <= today);
-    }, [applications]);
+    const today = localDay();
+    const upcomingItems = useMemo(() => applications
+        .map(app => ({ app, day: nextDate(app, today) }))
+        .filter(item => item.day)
+        .sort((a, b) => a.day.localeCompare(b.day))
+        .slice(0, 4), [applications, today]);
+    const dueFollowUps = useMemo(() => applications.filter(a => isFollowUpDue(a, today)), [applications, today]);
+    const unanswered = useMemo(() => applications.filter(a => looksUnanswered(a, today)), [applications, today]);
 
     const firstName = user?.name?.split(' ')[0] || (lang === 'tr' ? 'Kullanıcı' : 'User');
     const dateLocale = t('locale');
@@ -134,20 +130,30 @@ const Dashboard = () => {
                             </div>
                             <div className="space-y-2">
                                 {dueFollowUps.slice(0, 3).map(app => (
-                                    <button
-                                        type="button"
-                                        key={app.id}
-                                        onClick={() => navigate(`/edit/${app.id}`)}
-                                        className={`w-full flex items-center justify-between gap-3 rounded-xl px-3.5 py-2.5 text-left border transition-colors cursor-pointer bg-ns-bg border-amber-200/60 hover:border-amber-400`}
-                                    >
-                                        <div className="min-w-0">
-                                            <div className="text-[13.5px] font-medium truncate">{app.companyName}</div>
-                                            <div className={`text-[12px] truncate ${muted}`}>{app.position}</div>
-                                        </div>
-                                        <span className="text-[12.5px] font-medium shrink-0">
-                                            {shortDate(app.followUpDate)}
-                                        </span>
-                                    </button>
+                                    <div key={app.id} className="flex items-stretch gap-2">
+                                        <button
+                                            type="button"
+                                            onClick={() => navigate(`/edit/${app.id}`)}
+                                            className="min-w-0 flex-1 flex items-center justify-between gap-3 rounded-xl px-3.5 py-2.5 text-left border transition-colors cursor-pointer bg-ns-bg border-amber-200/60 hover:border-amber-400"
+                                        >
+                                            <div className="min-w-0">
+                                                <div className="text-[13.5px] font-medium truncate">{app.companyName}</div>
+                                                <div className={`text-[12px] truncate ${muted}`}>{app.position}</div>
+                                            </div>
+                                            <span className="text-[12.5px] font-medium shrink-0">
+                                                {shortDate(followUpOn(app, today))}
+                                            </span>
+                                        </button>
+                                        <button
+                                            type="button"
+                                            title={lang === 'tr' ? 'Takip ettim, bir hafta sonra hatırlat' : 'Done, remind me in a week'}
+                                            aria-label={lang === 'tr' ? `${app.companyName}: takip ettim, bir hafta sonra hatırlat` : `${app.companyName}: done, remind me in a week`}
+                                            onClick={() => void updateApplicationAsync(app.id, { followUpDate: addDays(today, FOLLOW_UP_DAYS) })}
+                                            className="grid w-11 shrink-0 place-items-center rounded-xl border border-ns-border bg-ns-bg text-ns-ink hover:border-ns-ink transition-colors cursor-pointer"
+                                        >
+                                            <Check className="w-4 h-4" />
+                                        </button>
+                                    </div>
                                 ))}
                             </div>
                         </div>
@@ -160,27 +166,42 @@ const Dashboard = () => {
                                 {lang === 'tr' ? 'Yaklaşan Mülakat & Takipler' : 'Upcoming Interviews & Dates'}
                             </div>
                             <div className={`grid gap-2 ${dueFollowUps.length === 0 ? 'lg:grid-cols-2' : ''}`}>
-                                {upcomingItems.map(app => (
-                                    <button
-                                        type="button"
-                                        key={app.id}
-                                        onClick={() => navigate(`/edit/${app.id}`)}
-                                        className={`w-full flex items-center justify-between gap-3 rounded-xl px-3.5 py-2.5 text-left border transition-colors cursor-pointer bg-ns-bg border-ns-border hover:border-ns-ink`}
-                                    >
-                                        <div className="min-w-0">
-                                            <div className="text-[13.5px] font-medium truncate">{app.companyName}</div>
-                                            <div className={`text-[12px] truncate ${muted}`}>{app.position}</div>
-                                        </div>
-                                        <span className="text-[12.5px] font-medium text-ns-ink shrink-0">
-                                            {shortDate(app.interviewDate || app.followUpDate)}
-                                        </span>
-                                    </button>
+                                {upcomingItems.map(({ app, day }) => (
+                                    <div key={app.id} className="flex items-stretch gap-2">
+                                        <button
+                                            type="button"
+                                            onClick={() => navigate(`/edit/${app.id}`)}
+                                            className="min-w-0 flex-1 flex items-center justify-between gap-3 rounded-xl px-3.5 py-2.5 text-left border transition-colors cursor-pointer bg-ns-bg border-ns-border hover:border-ns-ink"
+                                        >
+                                            <div className="min-w-0">
+                                                <div className="text-[13.5px] font-medium truncate">{app.companyName}</div>
+                                                <div className={`text-[12px] truncate ${muted}`}>{app.position}</div>
+                                            </div>
+                                            <span className="text-[12.5px] font-medium text-ns-ink shrink-0">
+                                                {shortDate(day)} {day === app.interviewDate && app.interviewTime}
+                                            </span>
+                                        </button>
+                                        {day === app.interviewDate && (
+                                            <a
+                                                href={googleCalendarUrl(app, lang)}
+                                                target="_blank"
+                                                rel="noopener noreferrer"
+                                                title={lang === 'tr' ? 'Google Takvim’e ekle' : 'Add to Google Calendar'}
+                                                aria-label={lang === 'tr' ? `${app.companyName} mülakatını Google Takvim’e ekle` : `Add the ${app.companyName} interview to Google Calendar`}
+                                                className="grid w-11 shrink-0 place-items-center rounded-xl border border-ns-border bg-ns-bg text-ns-ink hover:border-ns-ink transition-colors cursor-pointer"
+                                            >
+                                                <CalendarPlus className="w-4 h-4" />
+                                            </a>
+                                        )}
+                                    </div>
                                 ))}
                             </div>
                         </div>
                     )}
                 </div>
             )}
+
+            <UnansweredCard applications={unanswered} />
 
             {/* ── 5. Recent Applications Table ──────────────────────── */}
             <div className={`rounded-2xl border overflow-hidden ${cardSurface}`}>

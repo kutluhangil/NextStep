@@ -33,6 +33,8 @@ export interface Application {
     position: string;
     department: string;
     jobLink: string;
+    /** Text of the posting, kept because listings disappear. */
+    jobText?: string;
     date: string;
     status: ApplicationStatus;
     // Location & Work Style
@@ -55,6 +57,7 @@ export interface Application {
     hrName: string;
     hrEmail: string;
     interviewDate: string;
+    interviewTime?: string;
     interviewNotes: string;
     followUpDate: string;
     // Outcome
@@ -91,6 +94,8 @@ interface AppState {
     theme: Theme;
     notifications: NotificationPrefs;
     cvAnalysis: CVAnalysis | null;
+    /** What the server says about mail for this account. Null until it has answered. */
+    mail: MailStatus | null;
 
     // Actions
     login: (email: string, name?: string, uid?: string) => void;
@@ -102,12 +107,14 @@ interface AppState {
     setTheme: (theme: Theme) => void;
     setNotifications: (prefs: Partial<NotificationPrefs>) => void;
     setCVAnalysis: (cv: CVAnalysis | null) => void;
+    setMail: (mail: MailStatus | null) => void;
 
     // Async Cloud Actions
     addApplicationAsync: (app: Omit<Application, 'id' | 'no' | 'createdAt'>) => Promise<void>;
     updateApplicationAsync: (id: string, app: Partial<Application>) => Promise<void>;
     deleteApplicationAsync: (id: string) => Promise<void>;
-    fetchApplications: () => Promise<void>;
+    /** Resolves to true once the list matches the account. */
+    fetchApplications: () => Promise<boolean>;
     wipeApplications: () => Promise<void>;
     saveCVAnalysisAsync: (cv: CVAnalysis) => Promise<void>;
     deleteCVAnalysisAsync: () => Promise<void>;
@@ -118,6 +125,7 @@ import {
     addApplicationFS, updateApplicationFS, deleteApplicationFS, getApplicationsFS, wipeUserApplicationsFS,
     saveCVAnalysisFS, getCVAnalysisFS, deleteCVAnalysisFS,
 } from '../lib/firestoreService';
+import type { MailStatus } from '../lib/mailService';
 
 export const useAppStore = create<AppState>()(
     persist(
@@ -131,14 +139,16 @@ export const useAppStore = create<AppState>()(
                 reminderInactive: true,
             },
             cvAnalysis: null,
+            mail: null,
 
             login: (email, name = 'Kullanıcı', uid) =>
                 set({ isAuthenticated: true, firebaseUid: uid ?? null, user: { name, email } }),
 
             logout: () =>
-                set({ isAuthenticated: false, firebaseUid: null, user: null, applications: [], cvAnalysis: null }),
+                set({ isAuthenticated: false, firebaseUid: null, user: null, applications: [], cvAnalysis: null, mail: null }),
 
             setCVAnalysis: (cv) => set({ cvAnalysis: cv }),
+            setMail: (mail) => set({ mail }),
 
             addApplication: (appData: Omit<Application, 'id' | 'no' | 'createdAt'>) =>
                 set((state) => {
@@ -193,13 +203,15 @@ export const useAppStore = create<AppState>()(
 
             fetchApplications: async () => {
                 const { firebaseUid } = get();
-                if (!firebaseUid) return;
+                if (!firebaseUid) return false;
                 try {
                     const apps = await getApplicationsFS(firebaseUid);
                     set({ applications: apps });
+                    return true;
                 } catch (e) {
                     if (import.meta.env.DEV) console.error('fetchApplications failed', e);
                     // Keep whatever is already in state — don't blank the UI on transient errors.
+                    return false;
                 }
             },
 

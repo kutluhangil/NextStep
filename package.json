@@ -5,14 +5,13 @@
   "type": "module",
   "scripts": {
     "dev": "vite",
-    "build": "tsc -b && vite build",
+    "build": "tsc -b && vite build && cd extension && zip -qrX ../dist/nextstep-eklenti.zip .",
     "lint": "eslint .",
     "preview": "vite preview",
     "start": "node server/serve.ts",
-    "test": "node --test \"server/*.test.ts\""
+    "test": "node --test \"server/*.test.ts\" \"tests/*.test.ts\""
   },
   "dependencies": {
-    "@emailjs/browser": "^4.4.1",
     "@fontsource-variable/inter-tight": "^6.0.1",
     "@tailwindcss/vite": "^4.2.1",
     "firebase": "^12.9.0",

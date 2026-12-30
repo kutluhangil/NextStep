@@ -21,6 +21,7 @@ import type { Application, ApplicationStatus } from '../store/useAppStore';
 import { useDocumentTitle } from '../hooks/useDocumentTitle';
 import { useLanguage } from '../lib/i18n';
 import { STATUS_BADGE, statusLabel } from '../lib/applicationStatus';
+import { CalendarLinks } from '../components/common/CalendarLinks';
 import { exportExcel, exportPdf } from '../lib/exportApplications';
 
 const ALL_STATUSES: ApplicationStatus[] = [
@@ -537,7 +538,7 @@ const Applications = () => {
                                     [t('add.workType'), `${selectedApp.workType || '—'} · ${selectedApp.city || '—'}`],
                                     [t('col.cv'), selectedApp.cvVersion || '—'],
                                     [t('apps.hrExpert'), selectedApp.hrName || selectedApp.hrEmail || '—'],
-                                    [t('apps.interviewDate'), selectedApp.interviewDate ? new Date(selectedApp.interviewDate).toLocaleDateString(dateLocale) : '—'],
+                                    [t('apps.interviewDate'), selectedApp.interviewDate ? `${new Date(selectedApp.interviewDate).toLocaleDateString(dateLocale)} ${selectedApp.interviewTime ?? ''}` : '—'],
                                     [t('apps.followUpDate'), selectedApp.followUpDate ? new Date(selectedApp.followUpDate).toLocaleDateString(dateLocale) : '—'],
                                     [
                                         t('apps.salaryRange'),
@@ -552,6 +553,17 @@ const Applications = () => {
                                     </div>
                                 ))}
                             </div>
+
+                            {(selectedApp.interviewDate || selectedApp.jobText) && (
+                                <div className="pb-5 flex flex-wrap gap-2">
+                                    {selectedApp.interviewDate && <CalendarLinks app={selectedApp} />}
+                                    {selectedApp.jobText && (
+                                        <button type="button" onClick={() => navigate('/cv', { state: { jobText: selectedApp.jobText } })} className="ns-btn-outline px-3.5 py-2 text-[13px] cursor-pointer">
+                                            {lang === 'tr' ? 'CV’mle karşılaştır' : 'Compare with my CV'}
+                                        </button>
+                                    )}
+                                </div>
+                            )}
 
                             {(selectedApp.motivation || selectedApp.interviewNotes || selectedApp.notes) && (
                                 <div className="space-y-3 pb-4 text-sm">

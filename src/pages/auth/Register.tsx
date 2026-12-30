@@ -6,6 +6,7 @@ import { useAppStore } from '../../store/useAppStore';
 import { registerUser, loginWithGoogle } from '../../lib/authService';
 import { useDocumentTitle } from '../../hooks/useDocumentTitle';
 import { AuthShell } from '../../components/auth/AuthShell';
+import { afterSignIn } from '../../lib/jobCapture';
 import { useLanguage } from '../../lib/i18n';
 
 const LIMITS = {
@@ -40,7 +41,7 @@ const Register = () => {
             const user = await loginWithGoogle();
             const name = user.displayName || user.email?.split('@')[0] || (lang === 'tr' ? 'Kullanıcı' : 'User');
             login(user.email ?? '', name, user.uid);
-            navigate('/dashboard', { replace: true });
+            navigate(afterSignIn(), { replace: true });
         } catch (err: unknown) {
             const e = err as { code?: string };
             if (e.code === 'auth/popup-blocked') {
@@ -112,7 +113,7 @@ const Register = () => {
         try {
             const user = await registerUser(trimmedEmail, password, displayName);
             login(user.email ?? trimmedEmail, displayName, user.uid);
-            navigate('/dashboard', { replace: true });
+            navigate(afterSignIn(), { replace: true });
         } catch (err: unknown) {
             const e = err as { code?: string; message?: string };
             if (e.code === 'auth/email-already-in-use') {
@@ -308,6 +309,11 @@ const Register = () => {
                 {lang === 'tr' ? 'Zaten hesabın var mı?' : 'Already have an account?'}{' '}
                 <Link to="/login" className="font-medium text-ns-ink hover:opacity-60">
                     {lang === 'tr' ? 'Giriş Yap' : 'Sign In'}
+                </Link>
+            </p>
+            <p className="mt-3 text-center text-[13px] text-ns-muted">
+                <Link to="/privacy" className="underline underline-offset-2 hover:text-ns-ink">
+                    {lang === 'tr' ? 'Verilerin nasıl saklanıyor?' : 'How your data is kept'}
                 </Link>
             </p>
         </AuthShell>

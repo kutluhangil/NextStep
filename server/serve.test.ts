@@ -23,6 +23,12 @@ before(async () => {
 });
 after(() => server.kill());
 
+test('the mail API needs a signed-in account', async () => {
+  for (const [method, path] of [['GET', 'mail'], ['POST', 'reminders'], ['DELETE', 'reminders'], ['POST', 'feedback']]) {
+    assert.equal((await fetch(`${BASE}/api/${path}`, { method, headers: { Authorization: 'Bearer a.b.c' } })).status, 401, path);
+  }
+});
+
 test('serves the app for client routes and 404 for missing files', async () => {
   assert.match(await (await fetch(`${BASE}/dashboard`)).text(), /doctype html/i);
   assert.equal((await fetch(`${BASE}/assets/missing.js`)).status, 404);
@@ -36,7 +42,7 @@ test('does not serve files outside dist', async () => {
   assert.equal((await fetch(`${BASE}/%E0%A4%A`)).status, 400);
 });
 
-test('has no API and answers GET only', async () => {
+test('unknown API paths are 404 and pages answer GET only', async () => {
   assert.equal((await fetch(`${BASE}/api/gemini`, { method: 'POST', body: '{}' })).status, 404);
   assert.equal((await fetch(`${BASE}/`, { method: 'POST', body: 'x' })).status, 405);
 });

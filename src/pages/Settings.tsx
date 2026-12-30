@@ -17,13 +17,17 @@ import {
     LogOut,
     CheckCircle2,
 } from 'lucide-react';
-import emailjs from '@emailjs/browser';
 import { useAppStore, type Application, type Theme } from '../store/useAppStore';
 import { useLanguage, type Lang } from '../lib/i18n';
 import { logoutUser, resetPassword } from '../lib/authService';
 import { useDocumentTitle } from '../hooks/useDocumentTitle';
 import { localDay } from '../lib/dates';
 import { safeStorage } from '../lib/safeStorage';
+import { sendFeedback } from '../lib/mailService';
+import { SUPPORT_EMAIL } from '../sections/shared/links';
+import { DeleteAccount } from '../components/settings/DeleteAccount';
+import { MailReminders } from '../components/settings/MailReminders';
+import { SaveFromListing } from '../components/settings/SaveFromListing';
 
 const Settings = () => {
     const { t, lang, setLang } = useLanguage();
@@ -39,6 +43,7 @@ const Settings = () => {
     const wipeApplications = useAppStore(s => s.wipeApplications);
     const addApplicationAsync = useAppStore(s => s.addApplicationAsync);
 
+    const mail = useAppStore(s => s.mail);
     const navigate = useNavigate();
 
     const [toastMsg, setToastMsg] = useState<string | null>(null);
@@ -151,7 +156,7 @@ const Settings = () => {
 
     const openFeedbackMail = () => {
         const subject = encodeURIComponent(`NextStep: ${fbType}`);
-        window.location.href = `mailto:destek@kutluhangil.dev?subject=${subject}&body=${encodeURIComponent(fbMessage)}`;
+        window.location.href = `mailto:${SUPPORT_EMAIL}?subject=${subject}&body=${encodeURIComponent(fbMessage)}`;
         notify(t('settings.fbMailApp'));
     };
 
@@ -159,25 +164,8 @@ const Settings = () => {
         if (!fbMessage.trim() || fbSending) return;
         setFbSending(true);
         try {
-            const serviceId = import.meta.env.VITE_EMAILJS_SERVICE_ID as string;
-            const templateId = import.meta.env.VITE_EMAILJS_TEMPLATE_ID as string;
-            const publicKey = import.meta.env.VITE_EMAILJS_PUBLIC_KEY as string;
-            if (serviceId && templateId && publicKey) {
-                await emailjs.send(
-                    serviceId,
-                    templateId,
-                    {
-                        feedback_type: fbType,
-                        feedback_message: fbMessage,
-                        user_email: user?.email ?? 'anonymous',
-                        to_email: 'destek@kutluhangil.dev',
-                    },
-                    publicKey
-                );
-            } else {
-                openFeedbackMail();
-                return;
-            }
+            if (!mail?.available) return openFeedbackMail();
+            await sendFeedback(fbType, fbMessage);
             setFbSent(true);
             setFbMessage('');
             window.setTimeout(() => setFbSent(false), 3500);
@@ -374,7 +362,10 @@ const Settings = () => {
                         )}
                     </div>
                 </div>
+                <MailReminders notify={notify} />
             </div>
+
+            <SaveFromListing />
 
             {/* 4. Security (Real Firebase Password Reset) */}
             <div className={`rounded-2xl border p-6 space-y-4 ${card}`}>
@@ -473,7 +464,7 @@ const Settings = () => {
                     className={`w-full rounded-xl border p-3.5 text-sm outline-none bg-ns-bg border-ns-border text-ns-ink focus:border-ns-ink focus:bg-ns-bg`}
                 />
                 <div className="flex items-center justify-between">
-                    <span className={`text-[13px] ${muted}`}>destek@kutluhangil.dev</span>
+                    <span className={`text-[13px] ${muted}`}>{SUPPORT_EMAIL}</span>
                     <button
                         type="button"
                         disabled={!fbMessage.trim() || fbSending}
@@ -523,6 +514,7 @@ const Settings = () => {
                         </div>
                     )}
                 </div>
+                <DeleteAccount />
             </div>
         </div>
     );

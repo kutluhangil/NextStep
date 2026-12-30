@@ -34,6 +34,7 @@ const DEFAULT_APPLICATION_FORM: Omit<Application, 'id' | 'no' | 'createdAt'> = {
     position: '',
     department: '',
     jobLink: '',
+    jobText: '',
     date: '',
     status: 'Süreçte',
     priority: 'Orta',
@@ -53,6 +54,7 @@ const DEFAULT_APPLICATION_FORM: Omit<Application, 'id' | 'no' | 'createdAt'> = {
     notes: '',
     interviewNotes: '',
     interviewDate: '',
+    interviewTime: '',
     followUpDate: '',
     hrName: '',
     hrEmail: '',
@@ -116,6 +118,8 @@ export const ApplicationForm: React.FC<ApplicationFormProps> = ({
             position: form.position.trim(),
             department: form.department.trim(),
             jobLink: form.jobLink.trim(),
+            jobText: form.jobText?.trim() ?? '',
+            interviewTime: form.interviewDate ? form.interviewTime ?? '' : '',
             city: form.city.trim(),
             country: form.country.trim(),
             salaryMin: form.salaryMin.trim(),
@@ -455,7 +459,18 @@ export const ApplicationForm: React.FC<ApplicationFormProps> = ({
                         )}
                         {renderField(
                             lang === 'tr' ? 'Mülakat Tarihi' : 'Interview Date',
-                            <input type="date" name="interviewDate" value={form.interviewDate} onChange={handleChange} className={inputCls()} />
+                            <div className="grid grid-cols-[1fr_auto] gap-2">
+                                <input type="date" name="interviewDate" value={form.interviewDate} onChange={handleChange} className={inputCls()} />
+                                <input
+                                    type="time"
+                                    name="interviewTime"
+                                    aria-label={lang === 'tr' ? 'Mülakat saati (isteğe bağlı)' : 'Interview time (optional)'}
+                                    value={form.interviewTime}
+                                    disabled={!form.interviewDate}
+                                    onChange={handleChange}
+                                    className={`${inputCls()} disabled:opacity-50`}
+                                />
+                            </div>
                         )}
                         {renderField(
                             lang === 'tr' ? 'Takip Hatırlatma Tarihi' : 'Follow-up Date',
@@ -489,6 +504,18 @@ export const ApplicationForm: React.FC<ApplicationFormProps> = ({
                                 onChange={handleChange}
                                 rows={3}
                                 placeholder={lang === 'tr' ? 'Sorulan sorular, izlenimler...' : 'Questions asked, feedback, impressions...'}
+                                className={inputCls()}
+                            />,
+                            { full: true }
+                        )}
+                        {renderField(
+                            lang === 'tr' ? 'İlan Metni' : 'Job Posting',
+                            <textarea
+                                name="jobText"
+                                value={form.jobText}
+                                onChange={handleChange}
+                                rows={4}
+                                placeholder={lang === 'tr' ? 'İlan yayından kalkınca elinde kalsın; CV sayfasında karşılaştırabilirsin.' : 'Keep a copy in case the posting goes offline; you can compare it on the CV page.'}
                                 className={inputCls()}
                             />,
                             { full: true }

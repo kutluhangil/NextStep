@@ -98,6 +98,7 @@ export const deleteCVAnalysisFS = async (userId: string): Promise<void> => {
         await deleteDoc(doc(db, CV_COLL, userId));
     } catch (error) {
         if (import.meta.env.DEV) console.error("Firestore CV Delete Error:", error);
+        throw error;
     }
 };
 

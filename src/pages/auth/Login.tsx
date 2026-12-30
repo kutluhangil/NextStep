@@ -7,6 +7,7 @@ import { loginUser, loginWithGoogle } from '../../lib/authService';
 import { useDocumentTitle } from '../../hooks/useDocumentTitle';
 import { safeStorage } from '../../lib/safeStorage';
 import { AuthShell } from '../../components/auth/AuthShell';
+import { afterSignIn } from '../../lib/jobCapture';
 import { useLanguage } from '../../lib/i18n';
 
 const Login = () => {
@@ -39,7 +40,7 @@ const Login = () => {
             const user = await loginWithGoogle();
             const name = user.displayName || user.email?.split('@')[0] || (lang === 'tr' ? 'Kullanıcı' : 'User');
             login(user.email ?? '', name, user.uid);
-            navigate('/dashboard', { replace: true });
+            navigate(afterSignIn(), { replace: true });
         } catch (err: unknown) {
             const e = err as { code?: string };
             if (e.code === 'auth/popup-blocked') {
@@ -79,7 +80,7 @@ const Login = () => {
             }
             const name = user.displayName || trimmedEmail.split('@')[0];
             login(user.email ?? trimmedEmail, name, user.uid);
-            navigate('/dashboard', { replace: true });
+            navigate(afterSignIn(), { replace: true });
         } catch (err: unknown) {
             const e = err as { code?: string };
             if (e.code === 'auth/invalid-credential') {
