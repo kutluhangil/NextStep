@@ -78,12 +78,10 @@ export interface NotificationPrefs {
 // CV analysis state — persisted across navigation so users don't re-upload
 export interface CVAnalysis {
     fileName: string;
-    cvText: string;
     sections: Record<string, string>;
     atsScore: number;
     atsBreakdown: Record<string, number>;
     atsTips: string[];
-    geminiHistory: { q: string; a: string }[];
     uploadedAt: number;
 }
 
@@ -106,7 +104,6 @@ interface AppState {
     setTheme: (theme: Theme) => void;
     setNotifications: (prefs: Partial<NotificationPrefs>) => void;
     setCVAnalysis: (cv: CVAnalysis | null) => void;
-    appendGeminiTurn: (q: string, a: string) => void;
 
     // Async Cloud Actions
     addApplicationAsync: (app: Omit<Application, 'id' | 'no' | 'createdAt'>) => Promise<void>;
@@ -146,18 +143,6 @@ export const useAppStore = create<AppState>()(
                 set({ isAuthenticated: false, firebaseUid: null, user: null, applications: [], cvAnalysis: null }),
 
             setCVAnalysis: (cv) => set({ cvAnalysis: cv }),
-            appendGeminiTurn: (q, a) => {
-                const { cvAnalysis, firebaseUid } = get();
-                if (!cvAnalysis) return;
-                const updated = { ...cvAnalysis, geminiHistory: [...cvAnalysis.geminiHistory, { q, a }] };
-                set({ cvAnalysis: updated });
-                // Fire-and-forget cloud sync — local state already updated for instant UI feedback
-                if (firebaseUid) {
-                    saveCVAnalysisFS(firebaseUid, updated).catch(e => {
-                        if (import.meta.env.DEV) console.error('Gemini history sync failed', e);
-                    });
-                }
-            },
 
             addApplication: (appData: Omit<Application, 'id' | 'no' | 'createdAt'>) =>
                 set((state) => {

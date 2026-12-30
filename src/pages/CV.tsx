@@ -6,7 +6,6 @@ import { useDocumentTitle } from '../hooks/useDocumentTitle';
 import { useAppStore } from '../store/useAppStore';
 import { useDark } from '../hooks/useDark';
 import { Trash2 } from 'lucide-react';
-import { generateWithGemini } from '../lib/gemini';
 
 // Use bundled worker inline
 pdfjsLib.GlobalWorkerOptions.workerSrc = new URL(
@@ -50,15 +49,6 @@ function computeATSScore(text: string): { score: number; breakdown: Record<strin
         breakdown: { 'Anahtar Kelimeler': keywordScore, 'Bölümler': sectionScore, 'İçerik Uzunluğu': lengthScore, 'İletişim Bilgisi': emailScore + phoneScore, 'Profil Linkleri': linkScore },
         tips,
     };
-}
-
-async function askGemini(cvText: string, userQ: string, lang: string): Promise<string> {
-    const systemPrompt = lang === 'tr'
-        ? `Sen bir kariyer koçu ve CV uzmanısın. Kullanıcının CV'sini analiz et ve yardımcı ol. CV:\n\n${cvText.slice(0, 8000)}`
-        : `You are a career coach and CV expert. Analyze the user's CV and help them. CV:\n\n${cvText.slice(0, 8000)}`;
-
-    const text = await generateWithGemini([{ parts: [{ text: `${systemPrompt}\n\n${userQ}` }] }]);
-    return text || (lang === 'tr' ? 'Yanıt alınamadı.' : 'No response received.');
 }
 
 // ── CV Sections Parser ─────────────────────────────────────────────
@@ -109,26 +99,21 @@ const CVPage = () => {
     const cvAnalysis = useAppStore(s => s.cvAnalysis);
     const saveCVAnalysisAsync = useAppStore(s => s.saveCVAnalysisAsync);
     const deleteCVAnalysisAsync = useAppStore(s => s.deleteCVAnalysisAsync);
-    const appendGeminiTurn = useAppStore(s => s.appendGeminiTurn);
     const setCVAnalysis = useAppStore(s => s.setCVAnalysis);
     const firebaseUid = useAppStore(s => s.firebaseUid);
     const isDark = useDark();
 
     const [loading, setLoading] = useState(false);
-    const [geminiMsg, setGeminiMsg] = useState('');
-    const [geminiLoading, setGeminiLoading] = useState(false);
     const [dragOver, setDragOver] = useState(false);
     const [errorMsg, setErrorMsg] = useState('');
     const fileRef = useRef<HTMLInputElement>(null);
 
     // Derived values from persisted store
     const fileName = cvAnalysis?.fileName ?? '';
-    const cvText = cvAnalysis?.cvText ?? '';
     const sections = cvAnalysis?.sections ?? {};
     const atsResult = cvAnalysis
         ? { score: cvAnalysis.atsScore, breakdown: cvAnalysis.atsBreakdown, tips: cvAnalysis.atsTips }
         : null;
-    const geminiHistory = cvAnalysis?.geminiHistory ?? [];
 
     const processPDF = async (file: File) => {
         setLoading(true);
@@ -147,12 +132,10 @@ const CVPage = () => {
             // Persist to store (local) and Firestore (cloud) so it survives navigation AND re-login
             const cv = {
                 fileName: file.name,
-                cvText: fullText,
                 sections: parsedSections,
                 atsScore: ats.score,
                 atsBreakdown: ats.breakdown,
                 atsTips: ats.tips,
-                geminiHistory: [] as { q: string; a: string }[],
                 uploadedAt: Date.now(),
             };
             if (firebaseUid) {
@@ -185,24 +168,8 @@ const CVPage = () => {
         } else {
             setCVAnalysis(null);
         }
-        setGeminiMsg('');
         setErrorMsg('');
         if (fileRef.current) fileRef.current.value = '';
-    };
-
-    const handleGemini = async () => {
-        if (!geminiMsg.trim() || !cvText) return;
-        const question = geminiMsg;
-        setGeminiLoading(true);
-        try {
-            const resp = await askGemini(cvText, question, lang);
-            appendGeminiTurn(question, resp);
-            setGeminiMsg('');
-        } catch {
-            appendGeminiTurn(question, lang === 'tr' ? 'Hata oluştu. Tekrar deneyin.' : 'An error occurred. Please try again.');
-        } finally {
-            setGeminiLoading(false);
-        }
     };
 
     // Theme-aware classes
@@ -358,54 +325,6 @@ const CVPage = () => {
                                 </div>
                             )}
 
-                            {/* Ask Gemini */}
-                            <div className={`rounded-3xl border shadow-[0_2px_24px_#00000008] p-6 sm:p-8 ${cardCls}`}>
-                                <div className="flex items-center gap-3 mb-5">
-                                    <div className="w-9 h-9 rounded-2xl flex items-center justify-center text-xl" style={{ background: 'linear-gradient(135deg, #4285f4, #db4437, #f4b400, #0f9d58)' }}>
-                                        <span className="text-white font-bold text-sm">G</span>
-                                    </div>
-                                    <div>
-                                        <h3 className={`text-base font-bold ${titleCls}`}>{t('cv.askGemini')}</h3>
-                                        <p className={`text-xs ${subCls}`}>{lang === 'tr' ? 'CV hakkında Gemini\'ye soru sorun' : 'Ask Gemini about your CV'}</p>
-                                    </div>
-                                </div>
-                                <div className="flex flex-col sm:flex-row gap-3">
-                                    <input type="text" value={geminiMsg} onChange={e => setGeminiMsg(e.target.value)}
-                                        onKeyDown={e => { if (e.key === 'Enter') handleGemini(); }}
-                                        placeholder={t('cv.geminiPlaceholder')}
-                                        className={`flex-1 rounded-xl border px-4 py-3 text-sm font-medium focus:outline-none focus:ring-2 focus:ring-orange-400/30 focus:border-orange-300 ${isDark ? 'border-white/8 bg-white/5 text-white placeholder:text-white/45' : 'border-black/8 bg-[#fafafa] text-black placeholder:text-black/45'}`} />
-                                    <button onClick={handleGemini} disabled={!geminiMsg.trim() || geminiLoading}
-                                        className="w-full sm:w-auto rounded-xl px-6 py-3 text-sm font-bold text-white transition-all hover:-translate-y-0.5 disabled:opacity-50"
-                                        style={{ background: 'linear-gradient(135deg, #f97316, #14b8a6)' }}>
-                                        {geminiLoading ? '...' : t('gemini.send')}
-                                    </button>
-                                </div>
-                                {/* Persisted chat history */}
-                                {geminiHistory.length > 0 && (
-                                    <div className="mt-5 flex flex-col gap-3">
-                                        {geminiHistory.map((turn, i) => (
-                                            <motion.div key={i} initial={{ opacity: 0, y: 8 }} animate={{ opacity: 1, y: 0 }}
-                                                className="flex flex-col gap-2">
-                                                <div className="self-end max-w-[85%] rounded-2xl px-4 py-2.5 text-sm font-medium text-white"
-                                                    style={{ background: 'linear-gradient(135deg, #f97316, #14b8a6)' }}>
-                                                    {turn.q}
-                                                </div>
-                                                <div className={`rounded-2xl border p-4 text-sm leading-relaxed whitespace-pre-wrap ${isDark ? 'bg-white/5 border-white/8 text-white/80' : 'bg-[#fafafa] border-black/5 text-black/75'}`}>
-                                                    {turn.a}
-                                                </div>
-                                            </motion.div>
-                                        ))}
-                                        {geminiLoading && (
-                                            <div className={`rounded-2xl border p-4 flex items-center gap-1.5 ${isDark ? 'bg-white/5 border-white/8' : 'bg-[#fafafa] border-black/5'}`}>
-                                                {[0, 1, 2].map(i => (
-                                                    <motion.div key={i} animate={{ y: [0, -4, 0] }} transition={{ duration: 0.8, repeat: Infinity, delay: i * 0.15 }}
-                                                        className={`w-1.5 h-1.5 rounded-full ${isDark ? 'bg-white/40' : 'bg-black/30'}`} />
-                                                ))}
-                                            </div>
-                                        )}
-                                    </div>
-                                )}
-                            </div>
                         </motion.div>
                     )}
                 </AnimatePresence>

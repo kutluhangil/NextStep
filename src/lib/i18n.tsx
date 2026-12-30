@@ -257,18 +257,10 @@ const translations = {
 
     // ── CV Page
     'cv.title': { tr: 'CV Analizi', en: 'CV Analysis' },
-    'cv.subtitle': { tr: "CV'nizi yükleyin, ATS skoru alın, Gemini ile analiz ettirin.", en: 'Upload your CV, get an ATS score, analyze with Gemini.' },
+    'cv.subtitle': { tr: "CV'nizi yükleyin, ATS skorunuzu ve eksiklerinizi görün.", en: 'Upload your CV and see your ATS score and what is missing.' },
     'cv.dropzone': { tr: "PDF'inizi buraya sürükleyin veya tıklayın", en: 'Drag & drop your PDF here or click to browse' },
     'cv.atsScore': { tr: 'ATS Skoru', en: 'ATS Score' },
     'cv.analyzing': { tr: 'Analiz ediliyor...', en: 'Analyzing...' },
-    'cv.askGemini': { tr: "Gemini'ye Sor", en: 'Ask Gemini' },
-    'cv.geminiPlaceholder': { tr: "CV'mi analiz et ve iyileştirme öner", en: 'Analyze my CV and suggest improvements' },
-
-    // ── Gemini Widget
-    'gemini.title': { tr: 'Gemini ile Konuş', en: 'Chat with Gemini' },
-    'gemini.placeholder': { tr: 'Kariyer sorunuzu sorun...', en: 'Ask your career question...' },
-    'gemini.send': { tr: 'Gönder', en: 'Send' },
-    'gemini.noKey': { tr: 'Gemini API anahtarı henüz eklenmedi.', en: 'Gemini API key not set yet.' },
 
     // ── Auth
     'auth.login.title': { tr: 'Tekrar hoş geldin', en: 'Welcome back' },

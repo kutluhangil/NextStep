@@ -1,6 +1,5 @@
 import { Outlet, useLocation } from 'react-router-dom';
 import { FloatingDock } from '../components/common/FloatingDock';
-import { GeminiWidget } from '../components/common/GeminiWidget';
 import { AnimatePresence, motion } from 'framer-motion';
 import { useTheme } from '../hooks/useTheme';
 import { useDark } from '../hooks/useDark';
@@ -31,8 +30,6 @@ export default function AppLayout() {
             <div className="fixed bottom-6 sm:bottom-8 left-1/2 z-50 -translate-x-1/2 w-[calc(100%-2rem)] max-w-max">
                 <FloatingDock />
             </div>
-
-            <GeminiWidget />
         </div>
     );
 }

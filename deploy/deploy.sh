@@ -7,16 +7,14 @@ HOST="${SERVER_HOST:-kutluhan@macmini-server}"
 APP="/srv/data/apps/nextstep/app"
 SITE="https://nextstep.kutluhangil.dev"
 
-for file in deploy/.env deploy/tunnel.env; do
-  [ -f "$file" ] || { echo "$file is missing" >&2; exit 1; }
-done
+[ -f deploy/tunnel.env ] || { echo "deploy/tunnel.env is missing" >&2; exit 1; }
 
 npm run lint
 npm test
 npm run build
 
 ssh "$HOST" "mkdir -p $APP"
-rsync -az --delete --exclude '*.test.ts' package.json api server dist "$HOST:$APP/"
+rsync -az --delete --exclude '*.test.ts' package.json server dist "$HOST:$APP/"
 docker --context macmini compose -f deploy/compose.yaml up -d --force-recreate --wait web
 docker --context macmini compose -f deploy/compose.yaml up -d
 

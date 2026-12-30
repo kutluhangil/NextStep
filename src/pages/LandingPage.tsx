@@ -137,7 +137,7 @@ const SCREENS = [
     { img: '/screen-dashboard.png', label: { tr: 'Dashboard', en: 'Dashboard' }, desc: { tr: 'Anlık özet ve istatistikler.', en: 'Live stats and overview.' } },
     { img: '/screen-add.png', label: { tr: 'Başvuru Ekle', en: 'Add Application' }, desc: { tr: 'Hızlı kayıt formu.', en: 'Quick logging form.' } },
     { img: '/screen-applications.png', label: { tr: 'Başvurular', en: 'Applications' }, desc: { tr: 'Filtre, sıralama, dışa aktarma.', en: 'Filter, sort, export.' } },
-    { img: '/screen-cv.png', label: { tr: 'CV', en: 'CV' }, desc: { tr: 'ATS skoru + Gemini önerileri.', en: 'ATS score + Gemini suggestions.' } },
+    { img: '/screen-cv.png', label: { tr: 'CV', en: 'CV' }, desc: { tr: 'ATS skoru ve öneriler.', en: 'ATS score and tips.' } },
     { img: '/screen-analytics.png', label: { tr: 'Analiz', en: 'Analytics' }, desc: { tr: 'Platform ve durum dağılımı.', en: 'Platform & status breakdown.' } },
 ];
 
@@ -308,7 +308,7 @@ const Features = ({ lang, t }: { lang: string; t: (key: 'landing.featuresLabel' 
     const tr = [
         { e: '📊', h: 'Akıllı Analiz', s: 'CV versiyonları, mülakat oranları, platform başarısı.' },
         { e: '⚡', h: 'Sıfır Karmaşa', s: "Excel'e veda. Hızlı kayıt, tüm geçmiş tek yerde." },
-        { e: '🤖', h: 'Gemini AI', s: 'PDF sürükle, ATS puanı + öneriler al.' },
+        { e: '📄', h: 'CV Analizi', s: 'PDF sürükle, ATS puanı + öneriler al.' },
         { e: '🎯', h: 'Motivasyon', s: 'Hangi yazılar işe yarıyor — kanıtlanmış.' },
         { e: '🔒', h: 'Gizlilik', s: 'Veriler yalnızca senin hesabında.' },
         { e: '📥', h: 'Dışa Aktarma', s: 'Excel · PDF · JSON istediğin format.' },
@@ -316,7 +316,7 @@ const Features = ({ lang, t }: { lang: string; t: (key: 'landing.featuresLabel' 
     const en = [
         { e: '📊', h: 'Smart Analytics', s: 'CV versions, interview rates, platform success.' },
         { e: '⚡', h: 'Zero Chaos', s: 'Goodbye spreadsheets. Quick log, history in one place.' },
-        { e: '🤖', h: 'Gemini AI', s: 'Drop a PDF, get ATS score + suggestions.' },
+        { e: '📄', h: 'CV Analysis', s: 'Drop a PDF, get ATS score + suggestions.' },
         { e: '🎯', h: 'Motivation', s: 'Which cover letters work — proven.' },
         { e: '🔒', h: 'Privacy', s: 'Data stays in your account only.' },
         { e: '📥', h: 'Export', s: 'Excel · PDF · JSON, any format.' },
@@ -564,13 +564,13 @@ const LandingPage = () => {
             { step: '01', title: 'Kayıt Ol', desc: 'E-posta ya da Google ile saniyelerde hesap aç.' },
             { step: '02', title: 'Ekle', desc: 'Firma, pozisyon, tarih, platform — hızlı form.' },
             { step: '03', title: 'Takip Et', desc: 'Anlık durum + istatistikler dashboard\'da.' },
-            { step: '04', title: 'Gelişim', desc: 'Veriyle stratejini öğren, CV\'ni AI ile düzelt.' },
+            { step: '04', title: 'Gelişim', desc: 'Veriyle stratejini öğren, CV\'ni ATS puanıyla iyileştir.' },
         ]
         : [
             { step: '01', title: 'Sign Up', desc: 'Free account in seconds — email or Google.' },
             { step: '02', title: 'Log', desc: 'Company, role, date, platform — quick form.' },
             { step: '03', title: 'Track', desc: 'Live status + stats on dashboard.' },
-            { step: '04', title: 'Improve', desc: 'Learn from data, polish CV with AI.' },
+            { step: '04', title: 'Improve', desc: 'Learn from data, polish your CV with the ATS score.' },
         ];
 
     return (

@@ -22,7 +22,7 @@ a board to see where each one stands, and an ATS check for the CV you send.</em>
 
 A job search turns into a spreadsheet with forty rows and no memory: which version of the CV went where, who the recruiter was, when the technical round is, whether anyone ever answered. NextStep keeps all of that per application, shows it as a list or a kanban board, reminds you when something has gone quiet, and checks your CV before you send it.
 
-> **The CV never leaves your browser to be scored.** The PDF is read with `pdf.js` on the page and scored by a plain function: keywords, sections, length and contact details. Gemini is only asked for advice when you open the chat.
+> **The CV never leaves your browser to be scored.** The PDF is read with `pdf.js` on the page and scored by a plain function: keywords, sections, length and contact details.
 
 <img src="docs/media/divider.svg" width="100%" alt="">
 
@@ -39,7 +39,6 @@ A job search turns into a spreadsheet with forty rows and no memory: which versi
 | **Reminders** | Follow-up dates and a nudge for applications that have gone inactive. |
 | **Export and import** | Excel (SheetJS), PDF (jsPDF tables) and JSON backups; restore from JSON. |
 | **CV analysis** | Drop a PDF and get an ATS score out of 100 with tips for what is missing. |
-| **Career chat** | A Gemini widget for CV and interview advice. |
 | **Analytics** | An application funnel, status breakdown and monthly trends. |
 | **TR / EN, light and dark** | A language provider for both languages and a theme switch. |
 | **Feedback** | A feedback form in settings, sent through EmailJS. |
@@ -82,7 +81,6 @@ flowchart LR
   APP <--> FS[(Firestore<br/>applications · CV analyses)]
   APP --> AUTH[Firebase Auth<br/>email · Google]
   CV[CV PDF] --> PDFJS[pdf.js in the browser] --> ATS[ATS score]
-  APP --> GEM[Gemini · career chat]
   APP --> EXP[Excel · PDF · JSON]
 ```
 
@@ -99,7 +97,7 @@ flowchart LR
 
 ## Türkçe özet
 
-**NextStep**, iş arayanlar için iki dilli bir başvuru takip uygulaması. Her şirketi, işe alım sorumlusunu, mülakat tarihini, maaş aralığını, CV sürümünü ve takip hatırlatmasını tek kayıtta tutuyor; başvurular liste ya da on durumlu Kanban panosunda görünüyor. Excel, PDF ve JSON dışa aktarma, JSON'dan geri yükleme, analitik grafikler ve CV için 100 üzerinden ATS puanı var. CV tarayıcıda okunup puanlanıyor; Gemini yalnızca sohbet penceresinde tavsiye için kullanılıyor.
+**NextStep**, iş arayanlar için iki dilli bir başvuru takip uygulaması. Her şirketi, işe alım sorumlusunu, mülakat tarihini, maaş aralığını, CV sürümünü ve takip hatırlatmasını tek kayıtta tutuyor; başvurular liste ya da on durumlu Kanban panosunda görünüyor. Excel, PDF ve JSON dışa aktarma, JSON'dan geri yükleme, analitik grafikler ve CV için 100 üzerinden ATS puanı var. CV tarayıcıda okunup puanlanıyor.
 
 <img src="docs/media/divider.svg" width="100%" alt="">
 
@@ -113,17 +111,16 @@ npm run lint
 npm test
 ```
 
-`.env` takes the seven `VITE_FIREBASE_*` values and the three `VITE_EMAILJS_*` values for the feedback form. `GEMINI_API_KEY` for the career chat is read only by the server (`api/gemini.ts`) and is never bundled; to try the chat locally run `npm run build` and `GEMINI_API_KEY=… npm start` (http://localhost:8080).
+`.env` takes the seven `VITE_FIREBASE_*` values and the three `VITE_EMAILJS_*` values for the feedback form.
 
-The live site, [nextstep.kutluhangil.dev](https://nextstep.kutluhangil.dev), runs on a home server behind a Cloudflare Tunnel. `deploy/deploy.sh` lints, tests, builds and publishes it; it needs `deploy/.env` and `deploy/tunnel.env`, which stay out of git.
+The live site, [nextstep.kutluhangil.dev](https://nextstep.kutluhangil.dev), runs on a home server behind a Cloudflare Tunnel. `deploy/deploy.sh` lints, tests, builds and publishes it; it needs `deploy/tunnel.env`, which stays out of git.
 
 ```
 src/pages/            Landing, auth, Dashboard, Applications, Add / Edit, Analytics, CV, Settings
-src/components/       layout (navbar, about), common (Gemini widget, floating dock, reveal), analytics
+src/components/       layout (navbar, about), common (floating dock, reveal), analytics
 src/store/            useAppStore: the application model and statuses
 src/lib/              firebase, auth and Firestore services, i18n, safe storage
-api/gemini.ts         Gemini proxy with per-visitor and daily limits
-server/serve.ts       serves the build and the proxy (Node 24, no dependencies)
+server/serve.ts       serves the build (Node 24, no dependencies)
 deploy/               Docker Compose setup and deploy script
 public/               screenshots
 ```
@@ -131,5 +128,5 @@ public/               screenshots
 <div align="center">
 <br>
 <a href="https://github.com/kutluhangil"><img src="docs/media/signature.svg" width="100%" alt="Built by kutluhangil"></a>
-<sub>MIT licensed · track jobs, polish CVs, land offers · companies and scores in the banner are invented.</sub>
+<sub>MIT licensed · track jobs, polish CVs, land offers · companies and scores in the banner and screenshots are invented.</sub>
 </div>
