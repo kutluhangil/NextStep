@@ -1,44 +1,79 @@
 @import "tailwindcss";
 
 @theme {
-  --font-sans: 'Inter', -apple-system, BlinkMacSystemFont, 'SF Pro Display', 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;
+  --font-display: 'DM Sans', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+  --font-sans: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;
 
-  --color-apple-bg: #fdfdfd;
-  --color-apple-text: #1d1d1f;
-  --color-apple-gray: #86868b;
-  --color-apple-light: #f5f5f7;
-  --color-apple-border: #e5e5ea;
-  --color-apple-blue: #0071e3;
-  --color-apple-blue-hover: #0077ed;
+  /* LottieFiles + Family.co Design Tokens */
+  --color-ns-bg: #ffffff;
+  --color-ns-surface: #fafafa;
+  --color-ns-surface-2: #f4f4f5;
+  --color-ns-border: #e4e4e7;
+  --color-ns-ink: #09090b;
+  --color-ns-muted: #71717a;
+  --color-ns-subtle: #a1a1aa;
 
-  /* Global Gradients */
-  --gradient-main: linear-gradient(135deg, #3b82f6 0%, #60a5fa 50%, #ec4899 100%);
-  --gradient-hover: linear-gradient(135deg, #0ea5e9 0%, #60a5fa 50%, #f472b6 100%);
-  --gradient-danger: linear-gradient(135deg, #f43f5e 0%, #fb923c 100%);
+  /* Signature Lottie Teal & Accent Palette */
+  --color-ns-teal: #009f93;
+  --color-ns-teal-hover: #008b80;
+  --color-ns-mint: #00ddb3;
+  --color-ns-yellow: #f4b400;
+  --color-ns-pink: #ff6bd6;
+  --color-ns-blue: #2d7ff9;
+  --color-ns-orange: #ff7a2f;
+  --color-ns-purple: #9b6bff;
 
-  --color-background: var(--color-apple-bg);
-  --color-foreground: var(--color-apple-text);
+  --color-background: var(--color-ns-bg);
+  --color-foreground: var(--color-ns-ink);
+}
 
-  --radius-dock: 24px;
+:root {
+  --ns-bg: #ffffff;
+  --ns-surface: #fafafa;
+  --ns-surface-2: #f4f4f5;
+  --ns-border: #e4e4e7;
+  --ns-ink: #09090b;
+  --ns-muted: #71717a;
+  --ns-teal: #009f93;
+  --ns-teal-hover: #008b80;
+  --ns-mint: #00ddb3;
+}
+
+[data-theme="dark"] {
+  --ns-bg: #09090b;
+  --ns-surface: #141416;
+  --ns-surface-2: #18181b;
+  --ns-border: #27272a;
+  --ns-ink: #fafafa;
+  --ns-muted: #a1a1aa;
+  --ns-teal: #00c9a7;
+  --ns-teal-hover: #00ddb3;
+}
+
+html {
+  scroll-behavior: smooth;
+  font-family: var(--font-sans);
+  overflow-x: hidden;
+  max-width: 100vw;
 }
 
 body {
-  @apply bg-background text-foreground bg-[var(--color-apple-bg)] text-[var(--color-apple-text)] antialiased font-sans;
+  background-color: var(--ns-bg);
+  color: var(--ns-ink);
+  font-family: var(--font-sans);
   -webkit-font-smoothing: antialiased;
   -moz-osx-font-smoothing: grayscale;
-  /* Hide scrollbar for an Apple-like smooth feel */
-  scrollbar-width: none;
-  -ms-overflow-style: none;
-  background-color: var(--color-apple-bg);
-  color: var(--color-apple-text);
+  overflow-x: hidden;
+  max-width: 100vw;
 }
 
-body::-webkit-scrollbar {
-  display: none;
+h1, h2, h3, h4, .font-display {
+  font-family: var(--font-display);
 }
 
 ::selection {
-  @apply bg-[var(--color-apple-blue)] text-white;
+  background-color: #009f93;
+  color: #ffffff;
 }
 
 @layer utilities {
@@ -46,248 +81,149 @@ body::-webkit-scrollbar {
     text-wrap: balance;
   }
 
+  .ns-card {
+    background-color: var(--ns-bg);
+    border: 1px solid var(--ns-border);
+    border-radius: 24px;
+    box-shadow: 0 1px 2px rgba(9, 9, 11, 0.04), 0 8px 24px -12px rgba(9, 9, 11, 0.06);
+  }
+
+  [data-theme="dark"] .ns-card {
+    background-color: #141416;
+    border-color: #27272a;
+    box-shadow: 0 1px 2px rgba(0, 0, 0, 0.35), 0 12px 28px -14px rgba(0, 0, 0, 0.5);
+  }
+
+  .ns-surface {
+    background-color: var(--ns-surface);
+    border: 1px solid var(--ns-border);
+    border-radius: 20px;
+  }
+
+  .ns-btn-teal {
+    background-color: #009f93;
+    color: #ffffff;
+    font-weight: 600;
+    border-radius: 12px;
+    transition: transform 0.18s cubic-bezier(0.22, 1, 0.36, 1), background-color 0.18s ease, box-shadow 0.2s ease;
+  }
+
+  .ns-btn-teal:hover {
+    background-color: #008b80;
+    box-shadow: 0 8px 22px -8px rgba(0, 159, 147, 0.55);
+    transform: translateY(-1px);
+  }
+
+  .ns-btn-teal:active {
+    transform: scale(0.98);
+  }
+
+  .ns-btn-outline {
+    background-color: var(--ns-bg);
+    color: var(--ns-ink);
+    border: 1px solid var(--ns-border);
+    font-weight: 600;
+    border-radius: 12px;
+    transition: transform 0.18s cubic-bezier(0.22, 1, 0.36, 1), background-color 0.18s ease, border-color 0.18s ease;
+  }
+
+  .ns-btn-outline:hover {
+    background-color: var(--ns-surface-2);
+    border-color: #d4d4d8;
+    transform: translateY(-1px);
+  }
+
+  [data-theme="dark"] .ns-btn-outline:hover {
+    border-color: #3f3f46;
+  }
+
   .glass-dock {
-    @apply bg-white/70 backdrop-blur-xl border border-white/40 shadow-[0_8px_32px_#0000000f];
+    background: rgba(255, 255, 255, 0.86);
+    backdrop-filter: blur(20px);
+    -webkit-backdrop-filter: blur(20px);
+    border: 1px solid rgba(9, 9, 11, 0.08);
+    box-shadow: 0 12px 36px -8px rgba(9, 9, 11, 0.14), 0 2px 8px rgba(9, 9, 11, 0.05);
   }
 
-  .apple-card {
-    @apply bg-white/80 backdrop-blur-xl rounded-[24px] shadow-[0_4px_24px_#0000000a] border border-[var(--color-apple-border)]/50;
-  }
-
-  .apple-glass-card {
-    @apply bg-white/70 backdrop-blur-2xl rounded-[32px] shadow-[0_12px_48px_#00000014] border border-white/60;
-  }
-
-  /* Core Gradient Button */
-  .btn-gradient {
-    @apply bg-gradient-to-r from-indigo-500 via-blue-500 to-pink-500 text-white font-medium rounded-full transition-all duration-300;
-  }
-
-  .btn-gradient:hover {
-    @apply shadow-[0_8px_24px_#3b82f64d] scale-[1.02];
-  }
-
-  /* Ghost Button */
-  .btn-ghost {
-    @apply bg-transparent border border-black/10 text-black font-medium rounded-full transition-all duration-300;
-  }
-
-  .btn-ghost:hover {
-    @apply bg-black/5 scale-[1.02];
-  }
-
-  /* Focus Ring */
-  .focus-gradient-ring:focus {
-    @apply outline-none ring-2 ring-blue-400 ring-offset-2 border-transparent;
-  }
-
-  /* NextStep Hero Title & Footer Gradient */
-  .animated-gradient-text {
-    background: linear-gradient(-45deg, #ff2d55, #5e5ce6, #0071e3, #34c759, #ff9500, #ff2d55);
-    background-size: 300% 300%;
-    -webkit-background-clip: text;
-    -webkit-text-fill-color: transparent;
-    background-clip: text;
-    color: transparent;
-    animation: gradientText 8s ease-in-out infinite;
-  }
-
-  .cta-gradient-bg {
-    background: linear-gradient(135deg, #ab47bc 0%, #0071e3 50%, #ff2d55 100%);
-    background-size: 200% 200%;
-    animation: gradientBg 12s ease-in-out infinite;
-  }
-
-  /* Animated Border Button for Hero */
-  .animated-border-button {
-    position: relative;
-    background: #000;
-    color: #fff;
-    border-radius: 9999px;
-    z-index: 1;
-    transition: all 0.3s ease;
-  }
-
-  .animated-border-button::before {
-    content: '';
-    position: absolute;
-    inset: -2px;
-    z-index: -1;
-    border-radius: 9999px;
-    background: linear-gradient(90deg, #ff2d55, #5e5ce6, #0071e3, #34c759, #ff9500, #ff2d55);
-    background-size: 300% 300%;
-    animation: gradientText 4s linear infinite;
-    opacity: 0.7;
-    transition: opacity 0.3s ease;
-  }
-
-  .animated-border-button::after {
-    content: '';
-    position: absolute;
-    inset: 0;
-    background: #000;
-    border-radius: 9999px;
-    z-index: -1;
-  }
-
-  .animated-border-button:hover {
-    transform: translateY(-3px) scale(1.02);
-    box-shadow: 0 12px 30px -10px rgba(0, 0, 0, 0.4);
-  }
-
-  .animated-border-button:hover::before {
-    opacity: 1;
-  }
-
-  /* 3D Bar Inner Glow */
-  .inner-glow-bar {
-    box-shadow: inset 0 2px 8px rgba(255, 255, 255, 0.4), 0 4px 12px rgba(0, 0, 0, 0.05);
+  [data-theme="dark"] .glass-dock {
+    background: rgba(20, 20, 22, 0.88);
+    border-color: rgba(255, 255, 255, 0.1);
+    box-shadow: 0 16px 40px -8px rgba(0, 0, 0, 0.65);
   }
 }
 
-/* Custom Scroll animations setup */
-html {
-  scroll-behavior: smooth;
-}
-
-/* ───────────────────────────────────────────────
-   MOBILE-FIRST GLOBALS
-─────────────────────────────────────────────── */
-
-/* Prevent iOS Safari from zooming on input focus.
-   iOS zooms when font-size < 16px. Apply to all form controls. */
+/* Mobile-first safe typography & tap targets */
 @media (max-width: 640px) {
   input,
   select,
   textarea {
     font-size: 16px !important;
   }
-}
 
-/* Minimum tap target ≥ 44×44 (Apple HIG) on small screens */
-@media (max-width: 640px) {
   button,
   [role="button"],
-  a.btn,
-  input[type="checkbox"] + label,
-  input[type="radio"] + label {
+  a.btn {
     min-height: 44px;
   }
 }
 
-/* Prevent layout-shifting horizontal overflow on mobile */
-html,
-body {
-  overflow-x: hidden;
-  max-width: 100vw;
-}
-
-/* Better text rendering on touch devices */
 @media (hover: none) {
   body {
     -webkit-tap-highlight-color: transparent;
   }
 }
 
-/* ───────────────────────────────────────────────
-   DARK MODE  — apply to <html data-theme="dark">
-─────────────────────────────────────────────── */
-[data-theme="dark"] {
-  --color-apple-bg: #0d0d0f;
-  --color-apple-text: #f5f5f7;
-  --color-apple-gray: #98989d;
-  --color-apple-light: #1c1c1e;
-  --color-apple-border: #3a3a3c;
-  --color-apple-blue: #0a84ff;
+/* ── Marquee & Mascot Keyframes ───────────────────────────────── */
+@keyframes nsMarqueeLeft {
+  from { transform: translateX(0); }
+  to { transform: translateX(-50%); }
 }
 
-[data-theme="dark"] body {
-  background-color: var(--color-apple-bg);
-  color: var(--color-apple-text);
+@keyframes nsMarqueeRight {
+  from { transform: translateX(-50%); }
+  to { transform: translateX(0); }
 }
 
-/* Dark glass dock override */
-[data-theme="dark"] .glass-dock {
-  background: rgba(28, 28, 30, 0.85);
-  border-color: rgba(255, 255, 255, 0.08);
-  box-shadow: 0 8px 32px rgba(0, 0, 0, 0.4);
+@keyframes nsFloatSlow {
+  0%, 100% { transform: translateY(0px) rotate(0deg); }
+  50% { transform: translateY(-9px) rotate(1.5deg); }
 }
 
-/* Dark apple-card override */
-[data-theme="dark"] .apple-card {
-  background: rgba(28, 28, 30, 0.8);
-  border-color: rgba(255, 255, 255, 0.06);
+@keyframes nsHoopSpin {
+  0% { transform: rotateX(68deg) rotateZ(0deg); }
+  100% { transform: rotateX(68deg) rotateZ(360deg); }
 }
 
-[data-theme="dark"] .apple-glass-card {
-  background: rgba(22, 22, 24, 0.75);
-  border-color: rgba(255, 255, 255, 0.07);
+@keyframes nsScanBeam {
+  0%, 100% { transform: translateY(0px); opacity: 0.9; }
+  50% { transform: translateY(58px); opacity: 0.35; }
 }
 
-/* Dark btn-ghost */
-[data-theme="dark"] .btn-ghost {
-  border-color: rgba(255, 255, 255, 0.12);
-  color: #f5f5f7;
+.ns-marquee-left {
+  display: flex;
+  width: max-content;
+  animation: nsMarqueeLeft 36s linear infinite;
 }
 
-[data-theme="dark"] .btn-ghost:hover {
-  background: rgba(255, 255, 255, 0.07);
+.ns-marquee-right {
+  display: flex;
+  width: max-content;
+  animation: nsMarqueeRight 40s linear infinite;
 }
 
+.ns-marquee-left:hover,
+.ns-marquee-right:hover {
+  animation-play-state: paused;
+}
 
-@keyframes gradientBg {
-  0% {
-    background-position: 0% 50%;
+.ns-float-slow {
+  animation: nsFloatSlow 4.8s ease-in-out infinite;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .ns-marquee-left,
+  .ns-marquee-right,
+  .ns-float-slow {
+    animation: none !important;
   }
-
-  50% {
-    background-position: 100% 50%;
-  }
-
-  100% {
-    background-position: 0% 50%;
-  }
-}
-
-@keyframes pulseOpacity {
-
-  0%,
-  100% {
-    opacity: 0.7;
-  }
-
-  50% {
-    opacity: 1;
-  }
-}
-
-@keyframes gradientText {
-  0% {
-    background-position: 0% 50%;
-  }
-
-  50% {
-    background-position: 100% 50%;
-  }
-
-  100% {
-    background-position: 0% 50%;
-  }
-}
-
-/* Dashboard mockup entrance — runs once, CSS-driven, immune to React re-renders */
-@keyframes dashEnter {
-  from {
-    opacity: 0;
-    transform: translateY(48px) scale(0.96);
-  }
-
-  to {
-    opacity: 1;
-    transform: translateY(0) scale(1);
-  }
-}
-
-.dash-enter {
-  animation: dashEnter 1s cubic-bezier(0.25, 0.46, 0.45, 0.94) 0.7s both;
 }

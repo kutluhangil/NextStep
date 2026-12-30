@@ -68,6 +68,7 @@ export interface Application {
 }
 
 export type Theme = 'light' | 'dark' | 'system';
+export type MascotMode = 'active' | 'calm' | 'hidden';
 
 export interface NotificationPrefs {
     weeklyReport: boolean;
@@ -91,6 +92,7 @@ interface AppState {
     user: { name: string; email: string } | null;
     applications: Application[];
     theme: Theme;
+    mascotMode: MascotMode;
     notifications: NotificationPrefs;
     cvAnalysis: CVAnalysis | null;
 
@@ -102,6 +104,7 @@ interface AppState {
     deleteApplication: (id: string) => void;
     setApplications: (apps: Application[]) => void;
     setTheme: (theme: Theme) => void;
+    setMascotMode: (mode: MascotMode) => void;
     setNotifications: (prefs: Partial<NotificationPrefs>) => void;
     setCVAnalysis: (cv: CVAnalysis | null) => void;
 
@@ -129,6 +132,7 @@ export const useAppStore = create<AppState>()(
             user: null,
             applications: [],
             theme: 'light' as Theme,
+            mascotMode: 'active' as MascotMode,
             notifications: {
                 weeklyReport: true,
                 reminderInactive: true,
@@ -163,6 +167,7 @@ export const useAppStore = create<AppState>()(
 
             setApplications: (apps: Application[]) => set({ applications: apps }),
             setTheme: (theme: Theme) => set({ theme }),
+            setMascotMode: (mascotMode: MascotMode) => set({ mascotMode }),
             setNotifications: (prefs: Partial<NotificationPrefs>) => set((state) => ({ notifications: { ...state.notifications, ...prefs } })),
 
             // --- Async Firebase Actions ---
@@ -256,6 +261,7 @@ export const useAppStore = create<AppState>()(
             name: 'nextstep-storage',
             partialize: (state) => ({
                 theme: state.theme,
+                mascotMode: state.mascotMode,
                 notifications: state.notifications,
                 applications: state.applications,
                 isAuthenticated: state.isAuthenticated,
