@@ -159,7 +159,7 @@ export const WorkflowShowcaseDarkSection: React.FC = () => {
                                     >
                                         {[
                                             { co: 'Figma', role: 'Senior Frontend', st: lang === 'tr' ? 'Teknik Mülakat' : 'Tech Round', c: 'text-violet-300 bg-violet-500/15 border-violet-500/25', sal: '$145k' },
-                                            { co: 'Vercel', role: 'Design Engineer', st: lang === 'tr' ? 'Teklif Alındı' : 'Offer Received', c: 'text-emerald-300 bg-emerald-500/15 border-emerald-500/25', sal: '$160k' },
+                                            { co: 'Stripe', role: 'Design Engineer', st: lang === 'tr' ? 'Teklif Alındı' : 'Offer Received', c: 'text-emerald-300 bg-emerald-500/15 border-emerald-500/25', sal: '$160k' },
                                             { co: 'Linear', role: 'Product Engineer', st: lang === 'tr' ? 'İK Mülakatı' : 'HR Interview', c: 'text-amber-300 bg-amber-500/15 border-amber-500/25', sal: '€98k' },
                                             { co: 'Raycast', role: 'TypeScript Dev', st: lang === 'tr' ? 'Süreçte' : 'In Progress', c: 'text-sky-300 bg-sky-500/15 border-sky-500/25', sal: '£95k' },
                                         ].map(row => (

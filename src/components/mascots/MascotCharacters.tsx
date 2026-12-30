@@ -182,7 +182,8 @@ export const BotMascot: React.FC<MascotProps> = ({
                 ry="5"
                 fill="#09090b"
                 opacity="0.12"
-                animate={paused ? undefined : mood === 'walk' ? { rx: [28, 22, 28] } : { rx: [28, 25, 28] }}
+                style={{ transformOrigin: '60px 124px' }}
+                animate={paused ? undefined : mood === 'walk' ? { scaleX: [1, 0.78, 1] } : { scaleX: [1, 0.9, 1] }}
                 transition={{ duration: mood === 'walk' ? 0.62 : 2.8, repeat: Infinity }}
             />
 
@@ -406,7 +407,8 @@ export const BeatsMascot: React.FC<MascotProps> = ({
                 ry="5"
                 fill="#09090b"
                 opacity="0.12"
-                animate={paused ? undefined : mood === 'walk' ? { rx: [30, 23, 30] } : { rx: [30, 27, 30] }}
+                style={{ transformOrigin: '62px 140px' }}
+                animate={paused ? undefined : mood === 'walk' ? { scaleX: [1, 0.76, 1] } : { scaleX: [1, 0.9, 1] }}
                 transition={{ duration: mood === 'walk' ? 0.62 : 2.8, repeat: Infinity }}
             />
 
@@ -581,7 +583,8 @@ export const StarNekoMascot: React.FC<MascotProps> = ({
                 ry="5"
                 fill="#09090b"
                 opacity="0.12"
-                animate={paused ? undefined : mood === 'walk' ? { rx: [30, 22, 30] } : { rx: [30, 26, 30] }}
+                style={{ transformOrigin: '72px 167px' }}
+                animate={paused ? undefined : mood === 'walk' ? { scaleX: [1, 0.74, 1] } : { scaleX: [1, 0.88, 1] }}
                 transition={{ duration: mood === 'walk' ? 0.62 : 2.8, repeat: Infinity }}
             />
 
@@ -745,7 +748,8 @@ export const MintMascot: React.FC<MascotProps> = ({
                 ry="5"
                 fill="#09090b"
                 opacity="0.12"
-                animate={paused ? undefined : { rx: [32, 26, 32] }}
+                style={{ transformOrigin: '64px 112px' }}
+                animate={paused ? undefined : { scaleX: [1, 0.82, 1] }}
                 transition={{ duration: mood === 'walk' ? 0.58 : 2.6, repeat: Infinity }}
             />
 
@@ -862,7 +866,8 @@ export const DuoMascot: React.FC<MascotProps> = ({
                 ry="5"
                 fill="#09090b"
                 opacity="0.12"
-                animate={paused ? undefined : mood === 'walk' ? { rx: [26, 20, 26] } : { rx: [26, 23, 26] }}
+                style={{ transformOrigin: '58px 160px' }}
+                animate={paused ? undefined : mood === 'walk' ? { scaleX: [1, 0.77, 1] } : { scaleX: [1, 0.88, 1] }}
                 transition={{ duration: mood === 'walk' ? 0.62 : 2.8, repeat: Infinity }}
             />
 
@@ -1009,7 +1014,8 @@ export const TriMascot: React.FC<MascotProps> = ({
                 ry="5"
                 fill="#09090b"
                 opacity="0.12"
-                animate={paused ? undefined : mood === 'walk' ? { rx: [32, 24, 32] } : { rx: [32, 28, 32] }}
+                style={{ transformOrigin: '65px 144px' }}
+                animate={paused ? undefined : mood === 'walk' ? { scaleX: [1, 0.75, 1] } : { scaleX: [1, 0.88, 1] }}
                 transition={{ duration: mood === 'walk' ? 0.62 : 2.8, repeat: Infinity }}
             />
 
