@@ -1,6 +1,6 @@
 import {
     collection, doc, addDoc, getDocs, getDoc, setDoc, updateDoc, deleteDoc,
-    query, where, orderBy, serverTimestamp, writeBatch, type DocumentData,
+    query, where, orderBy, serverTimestamp, writeBatch, Timestamp, type DocumentData,
 } from 'firebase/firestore';
 import { db } from './firebase';
 import type { Application, CVAnalysis } from '../store/useAppStore';
@@ -26,6 +26,12 @@ export const addApplicationFS = async (
     }
 };
 
+/** Older edits stored createdAt as a plain number next to server timestamps. */
+function toMillis(value: unknown): number {
+    if (typeof value === 'number') return value;
+    return value instanceof Timestamp ? value.toMillis() : Date.now();
+}
+
 // ── Get all for user ─────────────────────────────────────────────
 // Tries the composite-indexed query first; falls back to a single-where query
 // and sorts client-side if the index isn't ready yet.
@@ -33,13 +39,12 @@ export const getApplicationsFS = async (userId: string): Promise<Application[]> 
     if (!userId) return [];
     const mapDocs = (docs: { id: string; data: () => DocumentData }[]): Application[] =>
         docs
-            .map((d) => ({
-                id: d.id,
-                createdAt: (d.data() as { createdAt?: { toMillis?: () => number } }).createdAt?.toMillis?.() ?? Date.now(),
-                ...(d.data() as DocumentData),
-            }))
-            .sort((a, b) => (b.createdAt as number) - (a.createdAt as number))
-            .map((d, i) => ({ ...d, no: i + 1 } as Application));
+            .map((d) => {
+                const data = d.data();
+                return { ...data, id: d.id, createdAt: toMillis(data.createdAt) };
+            })
+            .sort((a, b) => b.createdAt - a.createdAt)
+            .map((d, i, all) => ({ ...d, no: all.length - i } as Application));
 
     try {
         const q = query(
@@ -100,7 +105,9 @@ export const deleteCVAnalysisFS = async (userId: string): Promise<void> => {
 export const updateApplicationFS = async (id: string, data: Partial<Application>) => {
     try {
         const ref = doc(db, COLL, id);
-        await updateDoc(ref, { ...data });
+        // These describe the stored record itself and never change with an edit.
+        const { id: _id, no: _no, createdAt: _createdAt, ...fields } = data;
+        await updateDoc(ref, fields);
     } catch (error) {
         if (import.meta.env.DEV) console.error("Firestore Update Error:", error);
         throw error;
@@ -123,12 +130,12 @@ export const wipeUserApplicationsFS = async (userId: string) => {
         const q = query(collection(db, COLL), where('userId', '==', userId));
         const snap = await getDocs(q);
         
-        const batch = writeBatch(db);
-        snap.docs.forEach((docSnap) => {
-            batch.delete(docSnap.ref);
-        });
-        
-        await batch.commit();
+        // A batch holds at most 500 writes.
+        for (let i = 0; i < snap.docs.length; i += 500) {
+            const batch = writeBatch(db);
+            snap.docs.slice(i, i + 500).forEach((docSnap) => batch.delete(docSnap.ref));
+            await batch.commit();
+        }
     } catch (error) {
         if (import.meta.env.DEV) console.error("Firestore Wipe Error:", error);
         throw error;

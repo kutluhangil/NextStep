@@ -3,6 +3,8 @@ import { BrowserRouter, Routes, Route, Navigate } from 'react-router-dom';
 import AppLayout from './layouts/AppLayout';
 import { useAppStore } from './store/useAppStore';
 import { onAuthChange } from './lib/authService';
+import { localDay } from './lib/dates';
+import { safeStorage } from './lib/safeStorage';
 
 // Catches runtime errors that would otherwise produce a blank screen (esp. on iOS Safari)
 interface BoundaryState { hasError: boolean; error: Error | null }
@@ -85,20 +87,21 @@ function App() {
   const notifications = useAppStore(state => state.notifications);
   const applications = useAppStore(state => state.applications);
 
-  // Check follow-up reminders once after applications are loaded
+  // Remind about due follow-ups once a day, after applications are loaded
   useEffect(() => {
     if (!notifications.reminderInactive) return;
     // iOS Safari < 16.4 doesn't expose Notification at all — guard the global
     if (typeof Notification === 'undefined') return;
     if (Notification.permission !== 'granted') return;
-    const today = new Date().toISOString().split('T')[0];
+    const today = localDay();
     const due = applications.filter(a => a.followUpDate && a.followUpDate <= today);
-    if (due.length > 0) {
+    if (due.length > 0 && safeStorage.get('nextstep-reminded-on') !== today) {
       try {
         new Notification('NextStep — Takip Hatırlatması', {
           body: `${due.length} başvurunun takip tarihi geldi: ${due.map(a => a.companyName).slice(0, 3).join(', ')}`,
           icon: '/favicon.svg',
         });
+        safeStorage.set('nextstep-reminded-on', today);
       } catch {
         // Notification constructor can throw on some platforms — silently ignore
       }

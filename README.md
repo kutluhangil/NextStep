@@ -121,6 +121,7 @@ src/pages/            Landing, auth, Dashboard, Applications, Add / Edit, Analyt
 src/sections/         the seven landing page sections, each with its own scoped CSS
 src/components/       layout (top bar, about), auth shell, application form, common
 src/demo/             the landing page demo: sample data and a sandboxed store
+deploy/firestore.rules  who can read and write which record
 src/store/            useAppStore: the application model and statuses
 src/lib/              firebase, auth and Firestore services, i18n, safe storage
 server/serve.ts       serves the build (Node 24, no dependencies)

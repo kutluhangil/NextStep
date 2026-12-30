@@ -16,14 +16,12 @@ import {
     ArrowUpRight,
     Filter,
 } from 'lucide-react';
-import * as XLSX from 'xlsx';
-import jsPDF from 'jspdf';
-import autoTable from 'jspdf-autotable';
 import { useAppStore } from '../store/useAppStore';
 import type { Application, ApplicationStatus } from '../store/useAppStore';
 import { useDocumentTitle } from '../hooks/useDocumentTitle';
 import { useLanguage } from '../lib/i18n';
 import { STATUS_BADGE, statusLabel } from '../lib/applicationStatus';
+import { exportExcel, exportPdf } from '../lib/exportApplications';
 
 const ALL_STATUSES: ApplicationStatus[] = [
     'Süreçte',
@@ -59,6 +57,7 @@ const Applications = () => {
     const [updatingId, setUpdatingId] = useState<string | null>(null);
     const [page, setPage] = useState(1);
     const [exporting, setExporting] = useState<null | 'excel' | 'pdf'>(null);
+    const [exportFailed, setExportFailed] = useState(false);
 
     const PAGE_SIZE = 10;
     const dateLocale = t('locale');
@@ -115,53 +114,13 @@ const Applications = () => {
         }
     };
 
-    const handleExportExcel = () => {
-        setExporting('excel');
+    const handleExport = async (kind: 'excel' | 'pdf') => {
+        setExporting(kind);
+        setExportFailed(false);
         try {
-            const rows = filtered.map(a => ({
-                Firma: a.companyName,
-                Pozisyon: a.position,
-                Durum: a.status,
-                Tarih: a.date,
-                Çalışma: a.workType,
-                Şehir: a.city,
-                Platform: a.platform,
-                CV: a.cvVersion,
-                Maaş: [a.salaryMin, a.salaryMax].filter(Boolean).join(' - ') + (a.salaryCurrency ? ` ${a.salaryCurrency}` : ''),
-                Takip: a.followUpDate,
-                Etiketler: a.tags,
-            }));
-            const ws = XLSX.utils.json_to_sheet(rows);
-            const wb = XLSX.utils.book_new();
-            XLSX.utils.book_append_sheet(wb, ws, 'NextStep');
-            XLSX.writeFile(wb, `nextstep-basvurular-${new Date().toISOString().split('T')[0]}.xlsx`);
-        } finally {
-            setExporting(null);
-        }
-    };
-
-    const handleExportPdf = () => {
-        setExporting('pdf');
-        try {
-            const doc = new jsPDF({ orientation: 'landscape' });
-            doc.setFontSize(16);
-            doc.text('NextStep — Applications Report', 14, 16);
-            autoTable(doc, {
-                startY: 22,
-                head: [['Company', 'Position', 'Status', 'Date', 'Work', 'Platform', 'CV']],
-                body: filtered.map(a => [
-                    a.companyName,
-                    a.position,
-                    a.status,
-                    a.date,
-                    a.workType || '—',
-                    a.platform || '—',
-                    a.cvVersion || '—',
-                ]),
-                styles: { fontSize: 9 },
-                headStyles: { fillColor: [10, 10, 10] },
-            });
-            doc.save(`nextstep-basvurular-${new Date().toISOString().split('T')[0]}.pdf`);
+            await (kind === 'excel' ? exportExcel : exportPdf)(filtered, lang);
+        } catch {
+            setExportFailed(true);
         } finally {
             setExporting(null);
         }
@@ -221,7 +180,7 @@ const Applications = () => {
 
                     <button
                         type="button"
-                        onClick={handleExportExcel}
+                        onClick={() => void handleExport('excel')}
                         disabled={exporting !== null || filtered.length === 0}
                         className="ns-btn-outline inline-flex items-center gap-1.5 px-3.5 py-2 text-[13px] disabled:opacity-40 cursor-pointer"
                     >
@@ -230,7 +189,7 @@ const Applications = () => {
                     </button>
                     <button
                         type="button"
-                        onClick={handleExportPdf}
+                        onClick={() => void handleExport('pdf')}
                         disabled={exporting !== null || filtered.length === 0}
                         className="ns-btn-outline inline-flex items-center gap-1.5 px-3.5 py-2 text-[13px] disabled:opacity-40 cursor-pointer"
                     >
@@ -239,6 +198,12 @@ const Applications = () => {
                     </button>
                 </div>
             </div>
+
+            {exportFailed && (
+                <p role="alert" className="text-[13px] text-rose-600">
+                    {t('apps.exportFailed')}
+                </p>
+            )}
 
             {/* ── Filter Bar ──────────────────────────────────────── */}
             <div className={`rounded-2xl border p-3.5 flex flex-wrap items-center gap-2.5 ${card}`}>

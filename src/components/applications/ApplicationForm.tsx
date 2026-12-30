@@ -15,6 +15,7 @@ import type { Application, WorkType, ContractType, SalaryPeriod } from '../../st
 import { useLanguage } from '../../lib/i18n';
 import { PLATFORMS } from '../../lib/platforms';
 import { STATUSES } from '../../lib/statuses';
+import { localDay } from '../../lib/dates';
 
 const WORK_TYPES: WorkType[] = ['Uzaktan', 'Hibrit', 'Ofis', 'Belirtilmedi'];
 const CONTRACT_TYPES: ContractType[] = ['Tam Zamanlı', 'Yarı Zamanlı', 'Staj', 'Sözleşmeli', 'Freelance'];
@@ -33,7 +34,7 @@ const DEFAULT_APPLICATION_FORM: Omit<Application, 'id' | 'no' | 'createdAt'> = {
     position: '',
     department: '',
     jobLink: '',
-    date: new Date().toISOString().split('T')[0],
+    date: '',
     status: 'Süreçte',
     priority: 'Orta',
     city: 'İstanbul',
@@ -76,6 +77,7 @@ export const ApplicationForm: React.FC<ApplicationFormProps> = ({
     const optionLabel = (value: string) => (lang === 'en' && OPTION_EN[value]) || value;
     const [form, setForm] = useState<Omit<Application, 'id' | 'no' | 'createdAt'>>({
         ...DEFAULT_APPLICATION_FORM,
+        date: localDay(),
         ...initialValues,
     });
     const [errors, setErrors] = useState<Record<string, string>>({});
@@ -202,7 +204,7 @@ export const ApplicationForm: React.FC<ApplicationFormProps> = ({
                         initial={{ opacity: 0, y: -16, scale: 0.96 }}
                         animate={{ opacity: 1, y: 0, scale: 1 }}
                         exit={{ opacity: 0 }}
-                        className="fixed top-20 left-1/2 -translate-x-1/2 z-50 flex items-center gap-3 rounded-2xl bg-ns-ink text-white border border-ns-ink px-5 py-3 shadow-2xl"
+                        className="fixed top-20 left-1/2 -translate-x-1/2 z-50 flex items-center gap-3 rounded-2xl bg-ns-ink text-ns-bg border border-ns-ink px-5 py-3 shadow-2xl"
                     >
                         <div className="flex items-center gap-2 text-sm font-medium">
                             <CheckCircle2 className="w-4 h-4 text-ns-ink" />

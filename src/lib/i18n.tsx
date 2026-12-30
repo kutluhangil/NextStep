@@ -133,8 +133,6 @@ const translations = {
     'settings.langDesc':          { tr: 'Uygulama arayüz dili',            en: 'Application interface language' },
     'settings.notifTitle':        { tr: 'Bildirimler',                      en: 'Notifications' },
     'settings.notifSub':          { tr: 'Hangi uyarıları almak istediğinizi seçin.', en: 'Choose which alerts you want to receive.' },
-    'settings.weeklyReport':      { tr: 'Haftalık Rapor',                   en: 'Weekly Report' },
-    'settings.weeklyReportDesc':  { tr: 'Her Pazartesi başvuru özetinizi alın', en: 'Get your application summary every Monday' },
     'settings.inactiveAlert':     { tr: 'Hareketsizlik Uyarısı',           en: 'Inactivity Alert' },
     'settings.browserNotif':      { tr: 'Tarayıcı Bildirimleri',           en: 'Browser Notifications' },
     'settings.browserNotifDesc':  { tr: 'Takip tarihi gelen başvurular için masaüstü bildirimi', en: 'Desktop notifications for follow-up due applications' },
@@ -170,6 +168,9 @@ const translations = {
     'settings.notifUnsupported':  { tr: 'Bu tarayıcı bildirimleri desteklemiyor', en: 'Notifications not supported in this browser' },
     'settings.importedCount':     { tr: 'başvuru içe aktarıldı ✓',        en: 'applications imported ✓' },
     'settings.noValidApps':       { tr: 'Geçerli başvuru bulunamadı.',    en: 'No valid applications found.' },
+    'settings.nothingNew':        { tr: 'Yedekteki başvuruların hepsi zaten kayıtlı.', en: 'Every application in the backup is already here.' },
+    'settings.fbMailApp':         { tr: 'Mesajın e-posta uygulamanda açıldı. Göndermek için oradan devam et.', en: 'Your message is open in your mail app. Send it from there.' },
+    'apps.exportFailed':          { tr: 'Dosya oluşturulamadı. Tekrar dene.', en: 'Could not create the file. Please try again.' },
     'settings.jsonError':         { tr: 'JSON dosyası okunamadı.',         en: 'Could not read JSON file.' },
     'settings.exportedCount':     { tr: 'başvuru dışa aktarıldı',         en: 'applications exported' },
 

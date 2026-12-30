@@ -27,7 +27,7 @@ const ForgotPassword = () => {
         setLoading(true);
         setError('');
         try {
-            await resetPassword(trimmed);
+            await resetPassword(trimmed, lang);
             setIsSent(true);
         } catch (err: unknown) {
             const errObj = err as { code?: string };
@@ -124,8 +124,8 @@ const ForgotPassword = () => {
                         <p className="mt-2 text-[14px] text-ns-muted leading-relaxed">
                             <strong className="text-ns-ink">{email}</strong>{' '}
                             {lang === 'tr'
-                                ? 'adresine şifre sıfırlama bağlantısı gönderildi. Gelen kutunu kontrol et.'
-                                : 'has been sent a password reset link. Check your inbox.'}
+                                ? 'adresine şifre sıfırlama bağlantısı gönderildi. Gelen kutunda yoksa gereksiz klasörüne bak.'
+                                : 'has been sent a password reset link. Check your junk folder if it is not in your inbox.'}
                         </p>
                         <Link
                             to="/login"

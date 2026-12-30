@@ -5,76 +5,12 @@ import * as pdfjsLib from 'pdfjs-dist';
 import { useLanguage } from '../lib/i18n';
 import { useDocumentTitle } from '../hooks/useDocumentTitle';
 import { useAppStore } from '../store/useAppStore';
+import { computeATSScore, joinTextItems, parseCVSections } from '../lib/cvAnalysis';
 
 pdfjsLib.GlobalWorkerOptions.workerSrc = new URL(
     'pdfjs-dist/build/pdf.worker.min.mjs',
     import.meta.url
 ).toString();
-
-const ATS_KEYWORDS = [
-    'experience', 'education', 'skills', 'summary', 'project', 'achievement',
-    'responsible', 'developed', 'managed', 'led', 'created', 'built', 'designed',
-    'implemented', 'javascript', 'typescript', 'react', 'python', 'sql',
-    'deneyim', 'eğitim', 'beceri', 'özet', 'proje', 'başarı', 'geliştirdi',
-    'yönetti', 'tasarladı', 'oluşturdu',
-];
-
-const ATS_MUST_SECTIONS = ['experience', 'education', 'skills', 'contact', 'deneyim', 'eğitim', 'beceri', 'iletişim'];
-
-function computeATSScore(text: string): { score: number; breakdown: Record<string, number>; tips: string[] } {
-    const lower = text.toLowerCase();
-    const words = lower.split(/\s+/).filter(Boolean);
-    const tips: string[] = [];
-
-    const keywordScore = Math.min(30, ATS_KEYWORDS.filter(k => lower.includes(k)).length * 2);
-    const sectionScore = Math.min(25, ATS_MUST_SECTIONS.filter(s => lower.includes(s)).length * 5);
-    const lengthScore = words.length > 300 ? 20 : Math.round((words.length / 300) * 20);
-    const emailScore = /\b[\w.-]+@[\w.-]+\.\w{2,}\b/.test(lower) ? 10 : 0;
-    const phoneScore = /(\+?\d[\d\s\-().]{7,}\d)/.test(lower) ? 10 : 0;
-    const linkScore = /(github|linkedin|portfolio|behance)/.test(lower) ? 5 : 0;
-
-    if (!emailScore) tips.push('E-posta adresi eklemeyi unutmayın.');
-    if (!phoneScore) tips.push('Telefon numarası eksik.');
-    if (linkScore === 0) tips.push('GitHub veya LinkedIn profil linki ekleyin.');
-    if (lengthScore < 15) tips.push('CV içeriği çok kısa — daha fazla deneyim ve beceri ekleyin.');
-    if (sectionScore < 15) tips.push('Experience, Education, Skills bölümleri net başlıklarla ayrılmalı.');
-    if (keywordScore < 15) tips.push('Sektörünüze özgü eylem fiilleri ve anahtar kelimeler kullanın.');
-
-    const total = keywordScore + sectionScore + lengthScore + emailScore + phoneScore + linkScore;
-    return {
-        score: Math.min(100, total),
-        breakdown: {
-            'Anahtar Kelimeler': keywordScore,
-            'Bölümler': sectionScore,
-            'İçerik Uzunluğu': lengthScore,
-            'İletişim Bilgisi': emailScore + phoneScore,
-            'Profil Linkleri': linkScore,
-        },
-        tips,
-    };
-}
-
-function parseCVSections(text: string): Record<string, string> {
-    const sectionHeaders = [
-        'EXPERIENCE', 'EDUCATION', 'SKILLS', 'SUMMARY', 'CONTACT', 'PROJECTS', 'CERTIFICATIONS',
-        'DENEYİM', 'EĞİTİM', 'BECERİLER', 'ÖZET', 'İLETİŞİM', 'PROJELER',
-    ];
-    const sections: Record<string, string> = {};
-    let currentSection = 'Genel';
-    const lines = text.split('\n');
-
-    for (const line of lines) {
-        const trimmed = line.trim().toUpperCase();
-        const isHeader = sectionHeaders.some(h => trimmed.includes(h) && trimmed.length < 40);
-        if (isHeader) {
-            currentSection = line.trim();
-            sections[currentSection] = '';
-        } else {
-            sections[currentSection] = (sections[currentSection] || '') + '\n' + line;
-        }
-    }
-    return sections;
-}
 
 const MAX_BREAKDOWN: Record<string, number> = {
     'Anahtar Kelimeler': 30,
@@ -158,7 +94,7 @@ const CVPage = () => {
             for (let p = 1; p <= pdf.numPages; p++) {
                 const page = await pdf.getPage(p);
                 const content = await page.getTextContent();
-                fullText += content.items.map((i: unknown) => (i as { str?: string }).str ?? '').join(' ') + '\n';
+                fullText += `${joinTextItems(content.items)}\n`;
             }
             const parsedSections = parseCVSections(fullText);
             const ats = computeATSScore(fullText);

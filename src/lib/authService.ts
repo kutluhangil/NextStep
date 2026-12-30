@@ -38,7 +38,10 @@ export const loginWithGoogle = async () => {
 export const logoutUser = () => signOut(auth);
 
 // ── Password reset ───────────────────────────────────────────────
-export const resetPassword = (email: string) => sendPasswordResetEmail(auth, email);
+export const resetPassword = (email: string, lang: 'tr' | 'en') => {
+    auth.languageCode = lang;
+    return sendPasswordResetEmail(auth, email);
+};
 
 // ── Auth state observer ──────────────────────────────────────────
 export const onAuthChange = (callback: (user: User | null) => void) =>

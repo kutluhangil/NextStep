@@ -22,6 +22,7 @@ import { useAppStore, type Application, type Theme } from '../store/useAppStore'
 import { useLanguage, type Lang } from '../lib/i18n';
 import { logoutUser, resetPassword } from '../lib/authService';
 import { useDocumentTitle } from '../hooks/useDocumentTitle';
+import { localDay } from '../lib/dates';
 import { safeStorage } from '../lib/safeStorage';
 
 const Settings = () => {
@@ -66,11 +67,11 @@ const Settings = () => {
         if (!user?.email || sendingReset) return;
         setSendingReset(true);
         try {
-            await resetPassword(user.email);
+            await resetPassword(user.email, lang);
             notify(
                 lang === 'tr'
-                    ? `${user.email} adresine şifre yenileme bağlantısı gönderildi.`
-                    : `Password reset email sent to ${user.email}.`
+                    ? `${user.email} adresine bağlantı gönderildi. Gelmezse gereksiz klasörüne bak.`
+                    : `Password reset email sent to ${user.email}. Check your junk folder if it does not arrive.`
             );
         } catch {
             notify(
@@ -107,7 +108,7 @@ const Settings = () => {
         const url = URL.createObjectURL(blob);
         const a = document.createElement('a');
         a.href = url;
-        a.download = `nextstep-backup-${new Date().toISOString().split('T')[0]}.json`;
+        a.download = `nextstep-backup-${localDay()}.json`;
         a.click();
         URL.revokeObjectURL(url);
         notify(`${applications.length} ${t('settings.exportedCount')}`);
@@ -128,21 +129,30 @@ const Settings = () => {
                 notify(t('settings.noValidApps'));
                 return;
             }
+            const keyOf = (a: Partial<Application>) => [a.companyName, a.position, a.date].join('\n');
+            const known = new Set(applications.map(keyOf));
             let count = 0;
             for (const app of apps) {
                 const { id: _id, no: _no, createdAt: _ca, userId: _uid, ...rest } = app as Application & { userId?: string };
-                if (rest.companyName && rest.position) {
+                if (rest.companyName && rest.position && !known.has(keyOf(rest))) {
+                    known.add(keyOf(rest));
                     await addApplicationAsync(rest as Omit<Application, 'id' | 'no' | 'createdAt'>);
                     count += 1;
                 }
             }
-            notify(`${count} ${t('settings.importedCount')}`);
+            notify(count > 0 ? `${count} ${t('settings.importedCount')}` : t('settings.nothingNew'));
         } catch {
             notify(t('settings.jsonError'));
         } finally {
             setImporting(false);
             e.target.value = '';
         }
+    };
+
+    const openFeedbackMail = () => {
+        const subject = encodeURIComponent(`NextStep: ${fbType}`);
+        window.location.href = `mailto:destek@kutluhangil.dev?subject=${subject}&body=${encodeURIComponent(fbMessage)}`;
+        notify(t('settings.fbMailApp'));
     };
 
     const handleFeedback = async () => {
@@ -165,13 +175,14 @@ const Settings = () => {
                     publicKey
                 );
             } else {
-                window.location.href = `mailto:destek@kutluhangil.dev?subject=NextStep Feedback: ${fbType}&body=${encodeURIComponent(fbMessage)}`;
+                openFeedbackMail();
+                return;
             }
             setFbSent(true);
             setFbMessage('');
             window.setTimeout(() => setFbSent(false), 3500);
         } catch {
-            window.location.href = `mailto:destek@kutluhangil.dev?subject=NextStep Feedback: ${fbType}&body=${encodeURIComponent(fbMessage)}`;
+            openFeedbackMail();
         } finally {
             setFbSending(false);
         }
@@ -213,9 +224,9 @@ const Settings = () => {
                         initial={{ opacity: 0, y: -12 }}
                         animate={{ opacity: 1, y: 0 }}
                         exit={{ opacity: 0, y: -12 }}
-                        className="fixed top-20 left-1/2 -translate-x-1/2 z-50 rounded-full bg-ns-ink text-white border border-ns-ink px-5 py-2.5 text-[13px] font-medium shadow-2xl flex items-center gap-2"
+                        className="fixed top-20 left-1/2 -translate-x-1/2 z-50 rounded-full bg-ns-ink text-ns-bg border border-ns-ink px-5 py-2.5 text-[13px] font-medium shadow-2xl flex items-center gap-2"
                     >
-                        <CheckCircle2 className="w-4 h-4 text-ns-ink" />
+                        <CheckCircle2 className="w-4 h-4" />
                         {toastMsg}
                     </motion.div>
                 )}

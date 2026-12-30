@@ -70,9 +70,7 @@ export interface Application {
 export type Theme = 'light' | 'dark' | 'system';
 
 export interface NotificationPrefs {
-    weeklyReport: boolean;
     reminderInactive: boolean;
-    offerAlerts: boolean;
 }
 
 // CV analysis state — persisted across navigation so users don't re-upload
@@ -130,9 +128,7 @@ export const useAppStore = create<AppState>()(
             applications: [],
             theme: 'light' as Theme,
             notifications: {
-                weeklyReport: true,
                 reminderInactive: true,
-                offerAlerts: false,
             },
             cvAnalysis: null,
 
@@ -246,7 +242,10 @@ export const useAppStore = create<AppState>()(
                 if (!firebaseUid) return;
                 try {
                     const cv = await getCVAnalysisFS(firebaseUid);
+                    const local = get().cvAnalysis;
                     if (cv) set({ cvAnalysis: cv });
+                    // An analysis that only exists on this device has not reached the account yet.
+                    else if (local) await saveCVAnalysisFS(firebaseUid, local);
                 } catch (e) {
                     if (import.meta.env.DEV) console.error('fetchCVAnalysis failed', e);
                 }

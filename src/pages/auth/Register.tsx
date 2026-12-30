@@ -43,7 +43,13 @@ const Register = () => {
             navigate('/dashboard', { replace: true });
         } catch (err: unknown) {
             const e = err as { code?: string };
-            if (e.code !== 'auth/popup-closed-by-user') {
+            if (e.code === 'auth/popup-blocked') {
+                setError(
+                    lang === 'tr'
+                        ? 'Tarayıcı Google penceresini engelledi. Bu site için açılır pencerelere izin ver.'
+                        : 'Your browser blocked the Google window. Allow pop-ups for this site.'
+                );
+            } else if (e.code !== 'auth/popup-closed-by-user' && e.code !== 'auth/cancelled-popup-request') {
                 setError(
                     lang === 'tr'
                         ? 'Google ile kayıt yapılamadı. Tekrar deneyin.'

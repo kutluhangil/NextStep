@@ -1,6 +1,7 @@
 import { useMemo } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { Plus, FileText, ArrowUpRight, Calendar, BellRing } from 'lucide-react';
+import { localDay } from '../lib/dates';
 import { useAppStore } from '../store/useAppStore';
 import { useDocumentTitle } from '../hooks/useDocumentTitle';
 import { useLanguage } from '../lib/i18n';
@@ -31,7 +32,7 @@ const Dashboard = () => {
     }, [applications]);
 
     const upcomingItems = useMemo(() => {
-        const today = new Date().toISOString().split('T')[0];
+        const today = localDay();
         return applications
             .filter(a => (a.interviewDate && a.interviewDate >= today) || (a.followUpDate && a.followUpDate >= today))
             .sort((a, b) => {
@@ -43,7 +44,7 @@ const Dashboard = () => {
     }, [applications]);
 
     const dueFollowUps = useMemo(() => {
-        const today = new Date().toISOString().split('T')[0];
+        const today = localDay();
         return applications.filter(a => a.followUpDate && a.followUpDate <= today);
     }, [applications]);
 
