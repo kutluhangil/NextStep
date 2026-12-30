@@ -1,36 +1,41 @@
 import { Outlet, useLocation } from 'react-router-dom';
-import { FloatingDock } from '../components/common/FloatingDock';
 import { AnimatePresence, motion } from 'framer-motion';
+import { FloatingDock } from '../components/common/FloatingDock';
+import { AppTopBar } from '../components/layout/AppTopBar';
 import { useTheme } from '../hooks/useTheme';
 import { useDark } from '../hooks/useDark';
 
-
 export default function AppLayout() {
     const location = useLocation();
-    useTheme(); // Apply data-theme to <html> based on stored preference
+    useTheme();
     const isDark = useDark();
 
     return (
-        <div className={`relative min-h-screen w-full overflow-hidden transition-colors ${isDark ? 'bg-[#0d0d0f] text-white' : 'bg-[#f8f8fa] text-[#1d1d1f]'}`}>
-            <main className="relative z-0 h-full w-full pb-32">
+        <div
+            className={`relative min-h-screen w-full transition-colors ${
+                isDark ? 'bg-[#09090b] text-[#fafafa]' : 'bg-[#fafafa] text-[#09090b]'
+            }`}
+        >
+            <AppTopBar />
+
+            <main className="relative z-0 w-full pb-28">
                 <AnimatePresence mode="wait">
                     <motion.div
                         key={location.pathname}
-                        initial={{ opacity: 0, y: 15, scale: 0.98 }}
-                        animate={{ opacity: 1, y: 0, scale: 1 }}
-                        exit={{ opacity: 0, y: -15, scale: 0.98 }}
-                        transition={{ duration: 0.5, ease: [0.25, 1, 0.5, 1] }}
-                        className="w-full h-full"
+                        initial={{ opacity: 0, y: 10 }}
+                        animate={{ opacity: 1, y: 0 }}
+                        exit={{ opacity: 0, y: -8 }}
+                        transition={{ duration: 0.28, ease: [0.22, 1, 0.36, 1] }}
+                        className="w-full"
                     >
                         <Outlet />
                     </motion.div>
                 </AnimatePresence>
             </main>
 
-            <div className="fixed bottom-6 sm:bottom-8 left-1/2 z-50 -translate-x-1/2 w-[calc(100%-2rem)] max-w-max">
+            <div className="fixed bottom-5 sm:bottom-6 left-1/2 z-50 -translate-x-1/2 max-w-[calc(100%-1.5rem)]">
                 <FloatingDock />
             </div>
         </div>
     );
 }
-

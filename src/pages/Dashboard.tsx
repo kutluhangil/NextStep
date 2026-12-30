@@ -1,239 +1,390 @@
+import { useMemo } from 'react';
 import { useNavigate } from 'react-router-dom';
-import { useAppStore } from '../store/useAppStore';
 import { motion } from 'framer-motion';
+import {
+    Plus,
+    FileText,
+    ArrowUpRight,
+    Calendar,
+    BellRing,
+    Briefcase,
+    Sparkles,
+    CheckCircle2,
+    Clock,
+} from 'lucide-react';
+import { useAppStore } from '../store/useAppStore';
 import { useDark } from '../hooks/useDark';
-import { logoutUser } from '../lib/authService';
 import { useDocumentTitle } from '../hooks/useDocumentTitle';
 import { useLanguage } from '../lib/i18n';
+import { WalkingMascotStage, MintMascot, StarNekoMascot } from '../components/mascots';
 
-
-const statusColor: Record<string, string> = {
-    'Süreçte': 'bg-blue-50 text-blue-700 border-blue-100',
-    'Görüşme Bekleniyor': 'bg-amber-50 text-amber-700 border-amber-100',
-    'Teknik Mülakat': 'bg-violet-50 text-violet-700 border-violet-100',
-    'İK Mülakatı': 'bg-purple-50 text-purple-700 border-purple-100',
-    'Vaka / Ödev': 'bg-orange-50 text-orange-700 border-orange-100',
-    'Teklif Alındı': 'bg-emerald-50 text-emerald-700 border-emerald-100',
-    'Olumlu': 'bg-emerald-50 text-emerald-700 border-emerald-100',
-    'Reddedildi': 'bg-red-50 text-red-700 border-red-100',
-    'İptal': 'bg-gray-50 text-gray-500 border-gray-100',
-    'Yanıt Yok': 'bg-gray-50 text-gray-400 border-gray-100',
+const STATUS_BADGE: Record<string, string> = {
+    'Süreçte': 'bg-sky-500/12 text-sky-600 dark:text-sky-300 border-sky-500/20',
+    'Görüşme Bekleniyor': 'bg-amber-500/12 text-amber-700 dark:text-amber-300 border-amber-500/20',
+    'Teknik Mülakat': 'bg-violet-500/12 text-violet-700 dark:text-violet-300 border-violet-500/20',
+    'İK Mülakatı': 'bg-fuchsia-500/12 text-fuchsia-700 dark:text-fuchsia-300 border-fuchsia-500/20',
+    'Vaka / Ödev': 'bg-orange-500/12 text-orange-700 dark:text-orange-300 border-orange-500/20',
+    'Teklif Alındı': 'bg-emerald-500/15 text-emerald-700 dark:text-emerald-300 border-emerald-500/25',
+    'Olumlu': 'bg-emerald-500/15 text-emerald-700 dark:text-emerald-300 border-emerald-500/25',
+    'Reddedildi': 'bg-rose-500/12 text-rose-700 dark:text-rose-300 border-rose-500/20',
+    'İptal': 'bg-zinc-500/12 text-zinc-600 dark:text-zinc-400 border-zinc-500/20',
+    'Yanıt Yok': 'bg-zinc-500/10 text-zinc-500 dark:text-zinc-400 border-zinc-500/20',
 };
 
 const Dashboard = () => {
-    useDocumentTitle('Dashboard');
+    const { t, lang } = useLanguage();
+    useDocumentTitle(lang === 'tr' ? 'Genel Bakış' : 'Dashboard');
+
     const user = useAppStore(state => state.user);
     const applications = useAppStore(state => state.applications);
-    const logout = useAppStore(state => state.logout);
+    const cvAnalysis = useAppStore(state => state.cvAnalysis);
     const navigate = useNavigate();
     const isDark = useDark();
-    const { t, lang } = useLanguage();
-
-    const card = isDark ? 'bg-[#1c1c1e] border-white/5 text-white' : 'bg-white border-black/5 text-[#1d1d1f]';
-    const rowHover = isDark ? 'hover:bg-white/[0.03]' : 'hover:bg-[#fafafe]';
-    const mutedText = isDark ? 'text-white/70' : 'text-black/60';
-    const subText = isDark ? 'text-white/60' : 'text-black/60';
-    const colHead = isDark ? 'text-white/60' : 'text-black/60';
-
-
-    const handleLogout = async () => {
-        await logoutUser();
-        logout();
-        // replace history so the back button can't return to dashboard after logout
-        navigate('/', { replace: true });
-    };
 
     const total = applications.length;
-    const inProgress = applications.filter(a => a.status === 'Süreçte' || a.status === 'Görüşme Bekleniyor').length;
+    const activeProcess = applications.filter(a =>
+        ['Süreçte', 'Görüşme Bekleniyor', 'Teknik Mülakat', 'İK Mülakatı', 'Vaka / Ödev'].includes(a.status)
+    ).length;
     const offers = applications.filter(a => a.status === 'Teklif Alındı' || a.status === 'Olumlu').length;
-    const currentMonth = new Date().getMonth();
-    const currentYear = new Date().getFullYear();
-    const thisMonthApps = applications.filter(a => {
-        const d = new Date(a.date);
-        return d.getMonth() === currentMonth && d.getFullYear() === currentYear;
-    }).length;
+
+    const thisMonthApps = useMemo(() => {
+        const now = new Date();
+        return applications.filter(a => {
+            const d = new Date(a.date);
+            return d.getMonth() === now.getMonth() && d.getFullYear() === now.getFullYear();
+        }).length;
+    }, [applications]);
+
+    const upcomingItems = useMemo(() => {
+        const today = new Date().toISOString().split('T')[0];
+        return applications
+            .filter(a => (a.interviewDate && a.interviewDate >= today) || (a.followUpDate && a.followUpDate >= today))
+            .sort((a, b) => {
+                const da = a.interviewDate || a.followUpDate || '9999-12-31';
+                const db = b.interviewDate || b.followUpDate || '9999-12-31';
+                return da.localeCompare(db);
+            })
+            .slice(0, 4);
+    }, [applications]);
+
+    const dueFollowUps = useMemo(() => {
+        const today = new Date().toISOString().split('T')[0];
+        return applications.filter(a => a.followUpDate && a.followUpDate <= today);
+    }, [applications]);
 
     const firstName = user?.name?.split(' ')[0] || (lang === 'tr' ? 'Kullanıcı' : 'User');
     const dateLocale = t('locale');
 
     const stats = [
-        { label: t('dashboard.total'), value: total, color: 'from-indigo-500 to-blue-600', bg: 'bg-indigo-50', text: 'text-indigo-600' },
-        { label: t('dashboard.thisMonth'), value: thisMonthApps, color: 'from-sky-400 to-cyan-600', bg: 'bg-sky-50', text: 'text-sky-600' },
-        { label: t('dashboard.inProgress'), value: inProgress, color: 'from-amber-400 to-orange-500', bg: 'bg-amber-50', text: 'text-amber-600' },
-        { label: t('dashboard.positive'), value: offers, color: 'from-emerald-400 to-teal-600', bg: 'bg-emerald-50', text: 'text-emerald-600' },
+        {
+            label: t('dashboard.total'),
+            value: total,
+            accent: '#009f93',
+            icon: Briefcase,
+        },
+        {
+            label: t('dashboard.thisMonth'),
+            value: thisMonthApps,
+            accent: '#2d7ff9',
+            icon: Clock,
+        },
+        {
+            label: lang === 'tr' ? 'Aktif Süreç' : 'Active Pipeline',
+            value: activeProcess,
+            accent: '#f4b400',
+            icon: Sparkles,
+        },
+        {
+            label: t('dashboard.positive'),
+            value: offers,
+            accent: '#10b981',
+            icon: CheckCircle2,
+        },
     ];
 
+    const cardSurface = isDark
+        ? 'bg-[#141416] border-[#27272a] text-white'
+        : 'bg-white border-[#e4e4e7] text-[#09090b]';
+    const muted = isDark ? 'text-zinc-400' : 'text-zinc-500';
+
     return (
-        <div className={`w-full min-h-screen ${isDark ? 'bg-[#0d0d0f]' : 'bg-[#f8f8fa]'}`}>
-            <div className="mx-auto max-w-[1280px] px-6 pt-24 pb-32">
-
-                {/* ── HEADER / GREETING BANNER ─────────────────────── */}
-                <motion.div
-                    initial={{ opacity: 0, y: -16 }}
-                    animate={{ opacity: 1, y: 0 }}
-                    transition={{ duration: 0.55, ease: 'easeOut' }}
-                    className="relative mb-10 w-full rounded-3xl overflow-hidden"
-                    style={{
-                        background: 'linear-gradient(135deg, #f97316 0%, #ec4899 30%, #14b8a6 60%, #6366f1 85%, #14b8a6 100%)',
-                        backgroundSize: '300% 300%',
-                        animation: 'gradientFlow 6s ease infinite',
-                    }}
-                >
-                    {/* Glass overlay */}
-                    <div className="absolute inset-0 bg-white/10 backdrop-blur-[1px] pointer-events-none" />
-                    {/* Decorative circles */}
-                    <div className="absolute -right-12 -top-12 w-52 h-52 bg-white/8 rounded-full pointer-events-none" />
-                    <div className="absolute right-24 -bottom-8 w-32 h-32 bg-white/5 rounded-full pointer-events-none" />
-
-                    <div className="relative z-10 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4 px-8 py-8">
-                        <div>
-                            <p className="text-xs font-bold tracking-[0.22em] text-white/60 uppercase mb-2">
-                                {new Date().toLocaleDateString(dateLocale, { weekday: 'long', day: 'numeric', month: 'long' })}
-                            </p>
-                            <h1 className="text-3xl sm:text-4xl font-extrabold tracking-tight text-white leading-snug">
-                                {t('dashboard.hello')}, <span className="drop-shadow-lg">{firstName}</span> 👋
-                            </h1>
-                            <p className="mt-1.5 text-sm text-white/70 font-medium">
-                                {total === 0
-                                    ? t('dashboard.noApps')
-                                    : `${total} ${t('dashboard.appsTracked')} · ${inProgress} ${t('dashboard.activeProcess')}`
-                                }
-                            </p>
-                        </div>
-                        <button
-                            onClick={handleLogout}
-                            className="self-start sm:self-auto flex-shrink-0 rounded-full bg-white/20 backdrop-blur-md border border-white/30 px-5 py-2.5 text-sm font-bold text-white transition-all hover:bg-white/30 hover:shadow-[0_4px_16px_rgba(255,255,255,0.2)]"
-                        >
-                            {t('dashboard.logout')}
-                        </button>
-                    </div>
-                    <style>{`
-                        @keyframes gradientFlow {
-                            0% { background-position: 0% 50%; }
-                            50% { background-position: 100% 50%; }
-                            100% { background-position: 0% 50%; }
-                        }
-                    `}</style>
-                </motion.div>
-
-                {/* ── STATS GRID ─────────────────────────────────────── */}
-                <div className="grid grid-cols-2 lg:grid-cols-4 gap-4 mb-10">
-                    {stats.map((s, i) => (
-                        <motion.div
-                            key={s.label}
-                            initial={{ opacity: 0, y: 20 }}
-                            animate={{ opacity: 1, y: 0 }}
-                            transition={{ duration: 0.45, delay: i * 0.08, ease: 'easeOut' }}
-                            className={`${card} rounded-3xl p-6 border shadow-[0_2px_16px_#00000008] hover:shadow-[0_8px_32px_#00000014] hover:-translate-y-0.5 transition-all`}
-                        >
-                            <div className={`w-10 h-10 rounded-2xl bg-gradient-to-br ${s.color} flex items-center justify-center mb-4 shadow-sm`}>
-                                <span className="text-white font-bold text-lg">{s.value}</span>
-                            </div>
-                            <p className={`text-3xl font-bold ${s.text} mb-1`}>{s.value}</p>
-                            <p className={`text-sm font-medium ${mutedText}`}>{s.label}</p>
-                        </motion.div>
-                    ))}
+        <div className="mx-auto max-w-[1240px] px-4 sm:px-6 pt-7 pb-10 space-y-6">
+            {/* ── 1. Header + Quick Actions ─────────────────────────── */}
+            <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-4">
+                <div>
+                    <p className={`text-xs font-semibold uppercase tracking-[0.16em] ${muted}`}>
+                        {new Date().toLocaleDateString(dateLocale, {
+                            weekday: 'long',
+                            day: 'numeric',
+                            month: 'long',
+                        })}
+                    </p>
+                    <h1 className="mt-1 font-display font-bold text-[30px] sm:text-[38px] tracking-[-0.035em] leading-tight">
+                        {t('dashboard.hello')}, <span className="text-[#009f93]">{firstName}</span>
+                    </h1>
+                    <p className={`mt-1 text-[14.5px] ${muted}`}>
+                        {total === 0
+                            ? t('dashboard.noApps')
+                            : `${total} ${t('dashboard.appsTracked')} · ${activeProcess} ${t('dashboard.activeProcess')}`}
+                    </p>
                 </div>
 
-                {/* ── DIVIDER ────────────────────────────────────────── */}
-                <div className="h-px w-full bg-gradient-to-r from-transparent via-black/10 to-transparent mb-10" />
+                <div className="flex flex-wrap items-center gap-2.5">
+                    <button
+                        type="button"
+                        onClick={() => navigate('/cv')}
+                        className="ns-btn-outline inline-flex items-center gap-2 px-4 py-2.5 text-[13.5px] cursor-pointer"
+                    >
+                        <FileText className="w-4 h-4 text-[#009f93]" />
+                        <span>
+                            {cvAnalysis
+                                ? `ATS ${cvAnalysis.atsScore}/100`
+                                : lang === 'tr'
+                                  ? 'CV ATS Analizi'
+                                  : 'CV ATS Audit'}
+                        </span>
+                    </button>
+                    <button
+                        type="button"
+                        onClick={() => navigate('/add')}
+                        className="ns-btn-teal inline-flex items-center gap-2 px-4 py-2.5 text-[13.5px] cursor-pointer"
+                    >
+                        <Plus className="w-4 h-4" />
+                        <span>{lang === 'tr' ? 'Başvuru Ekle' : 'Add Application'}</span>
+                    </button>
+                </div>
+            </div>
 
-                {/* ── SON HAREKETLER ─────────────────────────────────── */}
-                <motion.div
-                    initial={{ opacity: 0, y: 24 }}
-                    animate={{ opacity: 1, y: 0 }}
-                    transition={{ duration: 0.5, delay: 0.35, ease: 'easeOut' }}
-                >
-                    <div className="flex items-center justify-between mb-6">
-                        <h2 className={`text-2xl font-bold ${isDark ? 'text-white' : 'text-[#1d1d1f]'}`}>{t('dashboard.recentLabel')}</h2>
-                        <button
-                            onClick={() => navigate('/applications')}
-                            className="text-sm font-semibold text-indigo-500 hover:text-indigo-400 transition-colors"
+            {/* ── 2. Living Walking Mascot Playground (NextStep Crew) ─ */}
+            <WalkingMascotStage height={128} />
+
+            {/* ── 3. KPI Cards (LottieFiles / Family.co Crisp Bento) ── */}
+            <div className="grid grid-cols-2 lg:grid-cols-4 gap-3.5 sm:gap-4">
+                {stats.map((s, idx) => {
+                    const Icon = s.icon;
+                    return (
+                        <motion.div
+                            key={s.label}
+                            initial={{ opacity: 0, y: 12 }}
+                            animate={{ opacity: 1, y: 0 }}
+                            transition={{ delay: idx * 0.05, duration: 0.35 }}
+                            className={`rounded-[22px] border p-5 transition-all hover:-translate-y-0.5 ${cardSurface}`}
                         >
-                            {t('dashboard.viewAll')}
-                        </button>
-                    </div>
+                            <div className="flex items-center justify-between mb-4">
+                                <span className={`text-[12.5px] font-semibold ${muted}`}>{s.label}</span>
+                                <span
+                                    className="w-9 h-9 rounded-xl flex items-center justify-center"
+                                    style={{ backgroundColor: `${s.accent}18`, color: s.accent }}
+                                >
+                                    <Icon className="w-4 h-4" />
+                                </span>
+                            </div>
+                            <div className="font-display font-bold text-[36px] tracking-tight leading-none">
+                                {s.value}
+                            </div>
+                        </motion.div>
+                    );
+                })}
+            </div>
 
-                    {applications.length === 0 ? (
-                        <div className={`flex flex-col items-center justify-center py-20 rounded-3xl border ${isDark ? 'bg-[#1c1c1e] border-white/5' : 'bg-white border-black/5'}`}>
-                            <div className="text-5xl mb-4">📭</div>
-                            <p className={`font-medium ${mutedText}`}>{t('dashboard.noAppsEmpty')}</p>
-                        </div>
-                    ) : (
-                        <div className={`${card} rounded-3xl border shadow-[0_2px_24px_#00000008] overflow-x-auto`}>
-                            <table className="w-full table-fixed border-collapse">
-                                <colgroup>
-                                    <col style={{ width: '22%' }} />
-                                    <col style={{ width: '18%' }} />
-                                    <col style={{ width: '11%' }} />
-                                    <col style={{ width: '10%' }} />
-                                    <col style={{ width: '8%' }} />
-                                    <col style={{ width: '11%' }} />
-                                    <col style={{ width: '8%' }} />
-                                    <col style={{ width: '12%' }} />
-                                </colgroup>
-                                <thead>
-                                    <tr className={`border-b ${isDark ? 'border-white/5 bg-white/[0.02]' : 'border-black/5 bg-[#fafafa]'}`}>
-                                        <th className={`pl-6 pr-4 py-4 text-left text-xs font-bold uppercase tracking-widest ${colHead}`}>{t('col.company')}</th>
-                                        <th className={`px-4 py-4 text-left text-xs font-bold uppercase tracking-widest ${colHead}`}>{t('col.status')}</th>
-                                        <th className={`px-4 py-4 text-left text-xs font-bold uppercase tracking-widest ${colHead}`}>{t('col.date')}</th>
-                                        <th className={`px-4 py-4 text-left text-xs font-bold uppercase tracking-widest ${colHead}`}>{t('col.platform')}</th>
-                                        <th className={`px-4 py-4 text-left text-xs font-bold uppercase tracking-widest ${colHead}`}>{t('col.cv')}</th>
-                                        <th className={`px-4 py-4 text-left text-xs font-bold uppercase tracking-widest ${colHead}`}>{t('col.motivation')}</th>
-                                        <th className={`px-4 py-4 text-left text-xs font-bold uppercase tracking-widest ${colHead}`}>{t('col.test')}</th>
-                                        <th className={`px-4 pr-6 py-4 text-left text-xs font-bold uppercase tracking-widest ${colHead}`}>{t('col.listing')}</th>
-                                    </tr>
-                                </thead>
-                                <tbody>
-                                    {applications.slice(0, 5).map((app, i) => (
-                                        <motion.tr
-                                            key={app.id}
-                                            initial={{ opacity: 0, x: -12 }}
-                                            animate={{ opacity: 1, x: 0 }}
-                                            transition={{ delay: 0.4 + i * 0.07, ease: 'easeOut' }}
-                                            className={`border-b last:border-b-0 ${isDark ? 'border-white/5' : 'border-black/5'} ${rowHover} transition-colors cursor-pointer`}
-                                        >
-                                            <td className="pl-6 pr-4 py-5">
-                                                <div className="flex flex-col min-w-0">
-                                                    <span className={`font-bold truncate ${isDark ? 'text-white' : 'text-[#1d1d1f]'}`}>{app.companyName}</span>
-                                                    <span className={`text-sm truncate ${subText}`}>{app.position}</span>
-                                                </div>
-                                            </td>
-                                            <td className="px-4 py-5">
-                                                <span className={`inline-block text-xs font-semibold px-3 py-1.5 rounded-full border max-w-full truncate ${statusColor[app.status] || 'bg-gray-50 text-gray-600 border-gray-100'}`}>
-                                                    {app.status}
-                                                </span>
-                                            </td>
-                                            <td className={`px-4 py-5 text-sm ${subText}`}>
-                                                {new Date(app.date).toLocaleDateString(dateLocale)}
-                                            </td>
-                                            <td className={`px-4 py-5 text-sm ${subText} truncate`}>{app.platform || '—'}</td>
-                                            <td className={`px-4 py-5 text-sm ${subText} truncate`}>{app.cvVersion || '—'}</td>
-                                            <td className={`px-4 py-5 text-sm ${subText}`}>
-                                                {app.motivation
-                                                    ? <span className="text-emerald-600 font-semibold">✓ {lang === 'tr' ? 'Eklendi' : 'Added'}</span>
-                                                    : <span className={isDark ? 'text-white/40' : 'text-black/40'}>—</span>}
-                                            </td>
-                                            <td className="px-4 py-5 text-sm">
-                                                {app.testLink
-                                                    ? <a href={app.testLink} target="_blank" rel="noopener noreferrer" className="text-indigo-600 hover:underline font-semibold" onClick={e => e.stopPropagation()}>{lang === 'tr' ? 'Var' : 'Yes'}</a>
-                                                    : <span className={isDark ? 'text-white/40' : 'text-black/40'}>—</span>}
-                                            </td>
-                                            <td className="px-4 pr-6 py-5">
-                                                {app.jobLink
-                                                    ? <a href={app.jobLink} target="_blank" rel="noopener noreferrer" onClick={e => e.stopPropagation()} className="whitespace-nowrap rounded-full bg-gradient-to-r from-indigo-500 to-blue-500 px-4 py-2 text-xs font-bold text-white hover:shadow-[0_4px_16px_rgba(99,102,241,0.4)] hover:-translate-y-0.5 transition-all inline-block">{t('apps.open')}</a>
-                                                    : <span className={isDark ? 'text-white/40' : 'text-black/40'}>—</span>}
-                                            </td>
-                                        </motion.tr>
-                                    ))}
-                                </tbody>
-                            </table>
+            {/* ── 4. Actionable Alerts (Due Follow-ups & Upcoming) ──── */}
+            {(dueFollowUps.length > 0 || upcomingItems.length > 0) && (
+                <div className="grid grid-cols-1 lg:grid-cols-2 gap-4">
+                    {dueFollowUps.length > 0 && (
+                        <div
+                            className={`rounded-[22px] border p-5 ${
+                                isDark
+                                    ? 'bg-amber-500/8 border-amber-500/25'
+                                    : 'bg-[#FFFBEB] border-amber-200/80'
+                            }`}
+                        >
+                            <div className="flex items-center gap-2 text-amber-600 dark:text-amber-300 text-xs font-bold uppercase tracking-wider mb-3">
+                                <BellRing className="w-4 h-4" />
+                                {lang === 'tr'
+                                    ? `Takip Zamanı Gelenler (${dueFollowUps.length})`
+                                    : `Follow-ups Due (${dueFollowUps.length})`}
+                            </div>
+                            <div className="space-y-2">
+                                {dueFollowUps.slice(0, 3).map(app => (
+                                    <button
+                                        type="button"
+                                        key={app.id}
+                                        onClick={() => navigate(`/edit/${app.id}`)}
+                                        className={`w-full flex items-center justify-between gap-3 rounded-xl px-3.5 py-2.5 text-left border transition-colors cursor-pointer ${
+                                            isDark
+                                                ? 'bg-[#141416] border-white/8 hover:border-amber-400/40'
+                                                : 'bg-white border-amber-200/60 hover:border-amber-400'
+                                        }`}
+                                    >
+                                        <div className="min-w-0">
+                                            <div className="text-[13.5px] font-bold truncate">{app.companyName}</div>
+                                            <div className={`text-[12px] truncate ${muted}`}>{app.position}</div>
+                                        </div>
+                                        <span className="text-[11.5px] font-semibold text-amber-600 dark:text-amber-300 shrink-0">
+                                            {app.followUpDate}
+                                        </span>
+                                    </button>
+                                ))}
+                            </div>
                         </div>
                     )}
-                </motion.div>
 
-            </div >
-        </div >
+                    {upcomingItems.length > 0 && (
+                        <div className={`rounded-[22px] border p-5 ${cardSurface}`}>
+                            <div className="flex items-center gap-2 text-[#009f93] text-xs font-bold uppercase tracking-wider mb-3">
+                                <Calendar className="w-4 h-4" />
+                                {lang === 'tr' ? 'Yaklaşan Mülakat & Takipler' : 'Upcoming Interviews & Dates'}
+                            </div>
+                            <div className="space-y-2">
+                                {upcomingItems.map(app => (
+                                    <button
+                                        type="button"
+                                        key={app.id}
+                                        onClick={() => navigate(`/edit/${app.id}`)}
+                                        className={`w-full flex items-center justify-between gap-3 rounded-xl px-3.5 py-2.5 text-left border transition-colors cursor-pointer ${
+                                            isDark
+                                                ? 'bg-[#18181b] border-white/8 hover:border-[#00c9a7]/40'
+                                                : 'bg-[#fafafa] border-[#e4e4e7] hover:border-[#009f93]/50'
+                                        }`}
+                                    >
+                                        <div className="min-w-0">
+                                            <div className="text-[13.5px] font-bold truncate">{app.companyName}</div>
+                                            <div className={`text-[12px] truncate ${muted}`}>{app.position}</div>
+                                        </div>
+                                        <span className="text-[11.5px] font-semibold text-[#009f93] shrink-0">
+                                            {app.interviewDate || app.followUpDate}
+                                        </span>
+                                    </button>
+                                ))}
+                            </div>
+                        </div>
+                    )}
+                </div>
+            )}
+
+            {/* ── 5. Recent Applications Table ──────────────────────── */}
+            <div className={`rounded-[24px] border overflow-hidden ${cardSurface}`}>
+                <div
+                    className={`px-6 py-4 flex items-center justify-between border-b ${
+                        isDark ? 'border-[#27272a]' : 'border-[#f4f4f5]'
+                    }`}
+                >
+                    <div>
+                        <h2 className="font-display font-bold text-[18px]">{t('dashboard.recentLabel')}</h2>
+                        <p className={`text-xs mt-0.5 ${muted}`}>
+                            {lang === 'tr'
+                                ? 'Düzenlemek için herhangi bir başvuruya tıkla.'
+                                : 'Click any application row to edit details.'}
+                        </p>
+                    </div>
+                    <button
+                        type="button"
+                        onClick={() => navigate('/applications')}
+                        className="inline-flex items-center gap-1 text-[13px] font-semibold text-[#009f93] hover:text-[#008b80] cursor-pointer"
+                    >
+                        {t('dashboard.viewAll')}
+                    </button>
+                </div>
+
+                {applications.length === 0 ? (
+                    <div className="px-6 py-14 flex flex-col items-center text-center">
+                        <div className="flex items-end gap-2 mb-3">
+                            <MintMascot size={82} mood="wave" />
+                            <StarNekoMascot size={92} mood="idle" />
+                        </div>
+                        <h3 className="font-display font-bold text-[19px]">
+                            {t('dashboard.noAppsEmpty')}
+                        </h3>
+                        <p className={`mt-1 text-[14px] max-w-sm ${muted}`}>
+                            {lang === 'tr'
+                                ? 'İlk başvurunu kaydet; ekibimiz sürecini seninle takip etsin.'
+                                : 'Log your first application and let the crew track your momentum.'}
+                        </p>
+                        <button
+                            type="button"
+                            onClick={() => navigate('/add')}
+                            className="mt-5 ns-btn-teal inline-flex items-center gap-2 px-5 py-2.5 text-[14px] cursor-pointer"
+                        >
+                            <Plus className="w-4 h-4" />
+                            {lang === 'tr' ? 'İlk Başvurunu Ekle' : 'Add Your First Role'}
+                        </button>
+                    </div>
+                ) : (
+                    <div className="overflow-x-auto">
+                        <table className="w-full text-left border-collapse">
+                            <thead>
+                                <tr
+                                    className={`border-b text-[11px] font-bold uppercase tracking-wider ${
+                                        isDark
+                                            ? 'border-[#27272a] bg-white/[0.02] text-zinc-400'
+                                            : 'border-[#f4f4f5] bg-[#fafafa] text-zinc-500'
+                                    }`}
+                                >
+                                    <th className="py-3.5 pl-6 pr-4">{t('col.company')}</th>
+                                    <th className="py-3.5 px-4">{t('col.status')}</th>
+                                    <th className="py-3.5 px-4">{t('col.date')}</th>
+                                    <th className="py-3.5 px-4 hidden md:table-cell">{t('col.platform')}</th>
+                                    <th className="py-3.5 px-4 hidden sm:table-cell">{t('col.cv')}</th>
+                                    <th className="py-3.5 pl-4 pr-6 text-right">{t('col.listing')}</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                {applications.slice(0, 6).map(app => (
+                                    <tr
+                                        key={app.id}
+                                        onClick={() => navigate(`/edit/${app.id}`)}
+                                        className={`border-b last:border-b-0 cursor-pointer transition-colors ${
+                                            isDark
+                                                ? 'border-[#27272a] hover:bg-white/[0.03]'
+                                                : 'border-[#f4f4f5] hover:bg-[#fafafa]'
+                                        }`}
+                                    >
+                                        <td className="py-4 pl-6 pr-4">
+                                            <div className="font-semibold text-[14px]">{app.companyName}</div>
+                                            <div className={`text-[12.5px] ${muted}`}>{app.position}</div>
+                                        </td>
+                                        <td className="py-4 px-4">
+                                            <span
+                                                className={`inline-flex items-center rounded-full border px-2.5 py-1 text-[11.5px] font-semibold ${
+                                                    STATUS_BADGE[app.status] ?? 'bg-zinc-500/10 text-zinc-500 border-zinc-500/20'
+                                                }`}
+                                            >
+                                                {app.status}
+                                            </span>
+                                        </td>
+                                        <td className={`py-4 px-4 text-[13px] ${muted}`}>
+                                            {new Date(app.date).toLocaleDateString(dateLocale)}
+                                        </td>
+                                        <td className={`py-4 px-4 text-[13px] hidden md:table-cell ${muted}`}>
+                                            {app.platform || '—'}
+                                        </td>
+                                        <td className={`py-4 px-4 text-[13px] hidden sm:table-cell ${muted}`}>
+                                            {app.cvVersion || '—'}
+                                        </td>
+                                        <td className="py-4 pl-4 pr-6 text-right">
+                                            {app.jobLink ? (
+                                                <a
+                                                    href={app.jobLink}
+                                                    target="_blank"
+                                                    rel="noopener noreferrer"
+                                                    onClick={e => e.stopPropagation()}
+                                                    className="inline-flex items-center gap-1 text-[12.5px] font-semibold text-[#009f93] hover:underline"
+                                                >
+                                                    {lang === 'tr' ? 'Aç' : 'Open'}
+                                                    <ArrowUpRight className="w-3.5 h-3.5" />
+                                                </a>
+                                            ) : (
+                                                <span className={`text-xs ${muted}`}>—</span>
+                                            )}
+                                        </td>
+                                    </tr>
+                                ))}
+                            </tbody>
+                        </table>
+                    </div>
+                )}
+            </div>
+        </div>
     );
 };
 

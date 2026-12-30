@@ -1,754 +1,724 @@
-import { useState, useMemo, useRef, useEffect } from 'react';
+import { useState, useMemo } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
 import { useNavigate } from 'react-router-dom';
-import { useAppStore } from '../store/useAppStore';
-import type { Application, ApplicationStatus } from '../store/useAppStore';
-import { Caption } from '../components/common/Typography';
-import { Reveal } from '../components/common/Reveal';
-import { Search, Filter, ArrowDown, ArrowUp, Download, X, Pencil, Trash2, LayoutGrid, List, Tag } from 'lucide-react';
+import {
+    Search,
+    ArrowDown,
+    ArrowUp,
+    Download,
+    X,
+    Pencil,
+    Trash2,
+    LayoutGrid,
+    List,
+    Tag,
+    Plus,
+    ArrowUpRight,
+    Filter,
+} from 'lucide-react';
 import * as XLSX from 'xlsx';
 import jsPDF from 'jspdf';
-import 'jspdf-autotable';
+import autoTable from 'jspdf-autotable';
+import { useAppStore } from '../store/useAppStore';
+import type { Application, ApplicationStatus } from '../store/useAppStore';
 import { useDark } from '../hooks/useDark';
 import { useDocumentTitle } from '../hooks/useDocumentTitle';
 import { useLanguage } from '../lib/i18n';
-
-// ── Status colors ──────────────────────────────────────────────────
-const STATUS_COLOR: Record<string, { bg: string; text: string; border: string }> = {
-    'Süreçte':            { bg: 'bg-blue-50',    text: 'text-blue-700',    border: 'border-blue-100' },
-    'Görüşme Bekleniyor': { bg: 'bg-amber-50',   text: 'text-amber-700',   border: 'border-amber-100' },
-    'Teknik Mülakat':     { bg: 'bg-violet-50',  text: 'text-violet-700',  border: 'border-violet-100' },
-    'İK Mülakatı':        { bg: 'bg-purple-50',  text: 'text-purple-700',  border: 'border-purple-100' },
-    'Vaka / Ödev':        { bg: 'bg-orange-50',  text: 'text-orange-700',  border: 'border-orange-100' },
-    'Teklif Alındı':      { bg: 'bg-emerald-50', text: 'text-emerald-700', border: 'border-emerald-100' },
-    'Olumlu':             { bg: 'bg-emerald-50', text: 'text-emerald-700', border: 'border-emerald-100' },
-    'Reddedildi':         { bg: 'bg-red-50',     text: 'text-red-700',     border: 'border-red-100' },
-    'İptal':              { bg: 'bg-gray-50',    text: 'text-gray-500',    border: 'border-gray-100' },
-    'Yanıt Yok':          { bg: 'bg-gray-50',    text: 'text-gray-400',    border: 'border-gray-100' },
-};
+import { TriMascot, MintMascot } from '../components/mascots';
 
 const ALL_STATUSES: ApplicationStatus[] = [
-    'Süreçte', 'Görüşme Bekleniyor', 'Teknik Mülakat', 'İK Mülakatı',
-    'Vaka / Ödev', 'Teklif Alındı', 'Olumlu', 'Reddedildi', 'İptal', 'Yanıt Yok',
+    'Süreçte',
+    'Görüşme Bekleniyor',
+    'Teknik Mülakat',
+    'İK Mülakatı',
+    'Vaka / Ödev',
+    'Teklif Alındı',
+    'Olumlu',
+    'Reddedildi',
+    'İptal',
+    'Yanıt Yok',
 ];
 
-const StatusBadge = ({ status }: { status: string }) => {
-    const c = STATUS_COLOR[status] ?? { bg: 'bg-gray-50', text: 'text-gray-600', border: 'border-gray-100' };
-    return (
-        <span className={`inline-flex items-center rounded-full px-3 py-1 text-xs font-semibold border ${c.bg} ${c.text} ${c.border}`}>
-            {status}
-        </span>
-    );
+const STATUS_BADGE: Record<string, string> = {
+    'Süreçte': 'bg-sky-500/12 text-sky-700 dark:text-sky-300 border-sky-500/25',
+    'Görüşme Bekleniyor': 'bg-amber-500/12 text-amber-700 dark:text-amber-300 border-amber-500/25',
+    'Teknik Mülakat': 'bg-violet-500/12 text-violet-700 dark:text-violet-300 border-violet-500/25',
+    'İK Mülakatı': 'bg-fuchsia-500/12 text-fuchsia-700 dark:text-fuchsia-300 border-fuchsia-500/25',
+    'Vaka / Ödev': 'bg-orange-500/12 text-orange-700 dark:text-orange-300 border-orange-500/25',
+    'Teklif Alındı': 'bg-emerald-500/15 text-emerald-700 dark:text-emerald-300 border-emerald-500/30',
+    'Olumlu': 'bg-emerald-500/15 text-emerald-700 dark:text-emerald-300 border-emerald-500/30',
+    'Reddedildi': 'bg-rose-500/12 text-rose-700 dark:text-rose-300 border-rose-500/25',
+    'İptal': 'bg-zinc-500/12 text-zinc-600 dark:text-zinc-400 border-zinc-500/25',
+    'Yanıt Yok': 'bg-zinc-500/10 text-zinc-500 dark:text-zinc-400 border-zinc-500/20',
 };
 
-// ── Kanban Board ───────────────────────────────────────────────────
-interface KanbanProps {
-    apps: Application[];
-    onSelect: (app: Application) => void;
-    onEdit: (app: Application) => void;
-    onDelete: (id: string) => void;
-    isDark: boolean;
-}
-
-const KanbanBoard = ({ apps, onSelect, onEdit, onDelete, isDark }: KanbanProps) => {
-    const colBg = isDark ? 'bg-white/[0.03] border-white/5' : 'bg-black/[0.02] border-black/5';
-    const cardBg = isDark ? 'bg-[#1c1c1e] border-white/5 hover:border-white/10' : 'bg-white border-black/5 hover:border-black/10 hover:shadow-md';
-    const subText = isDark ? 'text-white/50' : 'text-black/60';
-    const headText = isDark ? 'text-white/60' : 'text-black/55';
-
-    return (
-        <div className="overflow-x-auto pb-4">
-            <div className="flex gap-4 min-w-max">
-                {ALL_STATUSES.map(status => {
-                    const colApps = apps.filter(a => a.status === status);
-                    const sc = STATUS_COLOR[status];
-                    return (
-                        <div key={status} className={`w-64 rounded-2xl border p-3 flex flex-col gap-2 ${colBg}`}>
-                            {/* Column Header */}
-                            <div className="flex items-center justify-between px-1 pb-1">
-                                <span className={`text-xs font-bold uppercase tracking-wider ${headText}`}>{status}</span>
-                                <span className={`text-xs font-bold px-2 py-0.5 rounded-full ${sc?.bg ?? 'bg-gray-50'} ${sc?.text ?? 'text-gray-600'}`}>
-                                    {colApps.length}
-                                </span>
-                            </div>
-
-                            {/* Cards */}
-                            <div className="flex flex-col gap-2 min-h-[80px]">
-                                <AnimatePresence>
-                                    {colApps.map(app => (
-                                        <motion.div
-                                            key={app.id}
-                                            layout
-                                            initial={{ opacity: 0, scale: 0.95 }}
-                                            animate={{ opacity: 1, scale: 1 }}
-                                            exit={{ opacity: 0, scale: 0.95 }}
-                                            onClick={() => onSelect(app)}
-                                            className={`rounded-xl border p-3 cursor-pointer transition-all ${cardBg}`}
-                                        >
-                                            <p className={`text-sm font-bold truncate ${isDark ? 'text-white' : 'text-[#1d1d1f]'}`}>
-                                                {app.companyName}
-                                            </p>
-                                            <p className={`text-xs truncate mt-0.5 ${subText}`}>{app.position}</p>
-                                            <div className="flex items-center justify-between mt-2">
-                                                <span className={`text-[10px] ${subText}`}>
-                                                    {new Date(app.date).toLocaleDateString('tr-TR')}
-                                                </span>
-                                                <div className="flex gap-1">
-                                                    <button
-                                                        onClick={e => { e.stopPropagation(); onEdit(app); }}
-                                                        className="p-1 rounded-lg hover:bg-indigo-50 hover:text-indigo-600 transition-colors text-black/55"
-                                                        title="Düzenle"
-                                                    >
-                                                        <Pencil size={11} />
-                                                    </button>
-                                                    <button
-                                                        onClick={e => { e.stopPropagation(); onDelete(app.id); }}
-                                                        className="p-1 rounded-lg hover:bg-red-50 hover:text-red-500 transition-colors text-black/55"
-                                                        title="Sil"
-                                                    >
-                                                        <Trash2 size={11} />
-                                                    </button>
-                                                </div>
-                                            </div>
-                                            {app.priority && app.priority !== 'Orta' && (
-                                                <div className={`mt-2 text-[10px] font-bold px-2 py-0.5 rounded-full w-fit ${
-                                                    app.priority === 'Yüksek'
-                                                        ? 'bg-red-50 text-red-500'
-                                                        : 'bg-gray-50 text-gray-400'
-                                                }`}>
-                                                    {app.priority}
-                                                </div>
-                                            )}
-                                        </motion.div>
-                                    ))}
-                                </AnimatePresence>
-                                {colApps.length === 0 && (
-                                    <div className={`text-center py-6 text-xs ${subText}`}>Boş</div>
-                                )}
-                            </div>
-                        </div>
-                    );
-                })}
-            </div>
-        </div>
-    );
-};
-
-// ── Main Component ─────────────────────────────────────────────────
 const Applications = () => {
-    useDocumentTitle('Başvurular');
-    const applications = useAppStore(state => state.applications);
-    const updateApplicationAsync = useAppStore(state => state.updateApplicationAsync);
-    const deleteApplicationAsync = useAppStore(state => state.deleteApplicationAsync);
+    const { t, lang } = useLanguage();
+    useDocumentTitle(t('apps.title'));
+
+    const applications = useAppStore(s => s.applications);
+    const updateApplicationAsync = useAppStore(s => s.updateApplicationAsync);
+    const deleteApplicationAsync = useAppStore(s => s.deleteApplicationAsync);
     const navigate = useNavigate();
+    const isDark = useDark();
 
     const [searchTerm, setSearchTerm] = useState('');
     const [statusFilter, setStatusFilter] = useState('');
     const [tagFilter, setTagFilter] = useState('');
     const [sortField, setSortField] = useState<'date' | 'companyName'>('date');
     const [sortOrder, setSortOrder] = useState<'asc' | 'desc'>('desc');
-    const [selectedApp, setSelectedApp] = useState<Application | null>(null);
     const [viewMode, setViewMode] = useState<'list' | 'kanban'>('list');
+    const [selectedApp, setSelectedApp] = useState<Application | null>(null);
     const [confirmDeleteId, setConfirmDeleteId] = useState<string | null>(null);
     const [deleting, setDeleting] = useState(false);
-    const [updatingStatusId, setUpdatingStatusId] = useState<string | null>(null);
+    const [updatingId, setUpdatingId] = useState<string | null>(null);
     const [page, setPage] = useState(1);
-    const PAGE_SIZE = 10;
     const [exporting, setExporting] = useState<null | 'excel' | 'pdf'>(null);
-    const isDark = useDark();
-    const { t } = useLanguage();
-    const importRef = useRef<HTMLInputElement>(null);
 
-    const inputDark = isDark ? 'border-white/10 bg-white/5 text-white placeholder:text-white/60' : 'border-black/10 bg-[#fbfbfd]';
-    const rowCls = isDark
-        ? 'bg-white/5 border-white/5 hover:bg-white/10'
-        : 'bg-white/60 border-black/5 hover:bg-white hover:shadow-md';
-    const subText = isDark ? 'text-white/60' : 'text-black/60';
-    const modalBg = isDark ? 'bg-[#1c1c1e]' : 'bg-white';
-    const modalText = isDark ? 'text-white' : 'text-black';
-    const modalSub = isDark ? 'text-white/70' : 'text-black/60';
+    const PAGE_SIZE = 10;
+    const dateLocale = t('locale');
 
-    const handleSort = (field: 'date' | 'companyName') => {
-        if (sortField === field) {
-            setSortOrder(sortOrder === 'asc' ? 'desc' : 'asc');
-        } else {
-            setSortField(field);
-            setSortOrder('desc');
-        }
-    };
-
-    const filteredApps = useMemo(() => {
+    const filtered = useMemo(() => {
         const q = searchTerm.trim().toLowerCase();
+        const tq = tagFilter.trim().toLowerCase();
         return applications
             .filter(app => {
-                // Extended search: company, position, department, city, platform, hrName
-                const haystack = [
-                    app.companyName, app.position, app.department,
-                    app.city, app.platform, app.hrName,
-                ].map(s => (s ?? '').toLowerCase()).join(' ');
-                const matchesSearch = q ? haystack.includes(q) : true;
-                const matchesStatus = statusFilter ? app.status === statusFilter : true;
-                const matchesTag = tagFilter
-                    ? (app.tags ?? '').toLowerCase().split(',').some(t => t.trim().includes(tagFilter.toLowerCase()))
-                    : true;
-                return matchesSearch && matchesStatus && matchesTag;
+                if (statusFilter && app.status !== statusFilter) return false;
+                if (q) {
+                    const hit =
+                        app.companyName.toLowerCase().includes(q) ||
+                        app.position.toLowerCase().includes(q) ||
+                        (app.platform || '').toLowerCase().includes(q) ||
+                        (app.city || '').toLowerCase().includes(q);
+                    if (!hit) return false;
+                }
+                if (tq && !(app.tags || '').toLowerCase().includes(tq)) return false;
+                return true;
             })
             .sort((a, b) => {
-                if (sortField === 'date') {
-                    return sortOrder === 'asc'
-                        ? new Date(a.date).getTime() - new Date(b.date).getTime()
-                        : new Date(b.date).getTime() - new Date(a.date).getTime();
-                } else {
-                    return sortOrder === 'asc'
-                        ? a.companyName.localeCompare(b.companyName)
-                        : b.companyName.localeCompare(a.companyName);
-                }
+                const dir = sortOrder === 'asc' ? 1 : -1;
+                if (sortField === 'companyName') return a.companyName.localeCompare(b.companyName) * dir;
+                return (new Date(a.date).getTime() - new Date(b.date).getTime()) * dir;
             });
     }, [applications, searchTerm, statusFilter, tagFilter, sortField, sortOrder]);
 
-    // Reset page when filter/sort/view changes
-    useEffect(() => { setPage(1); }, [searchTerm, statusFilter, tagFilter, sortField, sortOrder, viewMode]);
-
-    const totalPages = Math.max(1, Math.ceil(filteredApps.length / PAGE_SIZE));
+    const totalPages = Math.max(1, Math.ceil(filtered.length / PAGE_SIZE));
     const safePage = Math.min(page, totalPages);
-    const pagedApps = useMemo(
-        () => filteredApps.slice((safePage - 1) * PAGE_SIZE, safePage * PAGE_SIZE),
-        [filteredApps, safePage]
-    );
-    const hasFilter = !!(searchTerm.trim() || statusFilter || tagFilter.trim());
+    const paginated = filtered.slice((safePage - 1) * PAGE_SIZE, safePage * PAGE_SIZE);
 
-    const handleStatusChange = async (id: string, newStatus: ApplicationStatus) => {
-        setUpdatingStatusId(id);
+    const handleStatusChange = async (app: Application, nextStatus: ApplicationStatus) => {
+        setUpdatingId(app.id);
         try {
-            await updateApplicationAsync(id, { status: newStatus });
+            await updateApplicationAsync(app.id, { status: nextStatus });
+            if (selectedApp?.id === app.id) {
+                setSelectedApp({ ...selectedApp, status: nextStatus });
+            }
         } finally {
-            setUpdatingStatusId(null);
+            setUpdatingId(null);
         }
     };
 
-    const handleDelete = async (id: string) => {
+    const handleConfirmDelete = async () => {
+        if (!confirmDeleteId) return;
         setDeleting(true);
         try {
-            await deleteApplicationAsync(id);
-            if (selectedApp?.id === id) setSelectedApp(null);
+            await deleteApplicationAsync(confirmDeleteId);
+            if (selectedApp?.id === confirmDeleteId) setSelectedApp(null);
+            setConfirmDeleteId(null);
         } finally {
             setDeleting(false);
-            setConfirmDeleteId(null);
         }
     };
 
-    const exportToExcel = async () => {
-        if (exporting) return;
+    const handleExportExcel = () => {
         setExporting('excel');
-        // yield to the event loop so the UI updates before sync XLSX call blocks
-        await new Promise(r => setTimeout(r, 0));
         try {
-            const ws = XLSX.utils.json_to_sheet(filteredApps.map(app => ({
-                No: app.no,
-                Firma: app.companyName,
-                Pozisyon: app.position,
-                Tarih: new Date(app.date).toLocaleDateString('tr-TR'),
-                Durum: app.status,
-                Platform: app.platform,
-                CvVersiyonu: app.cvVersion,
-                Notlar: app.motivation,
-                Etiketler: app.tags,
-            })));
+            const rows = filtered.map(a => ({
+                Firma: a.companyName,
+                Pozisyon: a.position,
+                Durum: a.status,
+                Tarih: a.date,
+                Çalışma: a.workType,
+                Şehir: a.city,
+                Platform: a.platform,
+                CV: a.cvVersion,
+                Maaş: [a.salaryMin, a.salaryMax].filter(Boolean).join(' - ') + (a.salaryCurrency ? ` ${a.salaryCurrency}` : ''),
+                Takip: a.followUpDate,
+                Etiketler: a.tags,
+            }));
+            const ws = XLSX.utils.json_to_sheet(rows);
             const wb = XLSX.utils.book_new();
-            XLSX.utils.book_append_sheet(wb, ws, "Basvurular");
-            XLSX.writeFile(wb, "nextstep_basvurular.xlsx");
+            XLSX.utils.book_append_sheet(wb, ws, 'NextStep');
+            XLSX.writeFile(wb, `nextstep-basvurular-${new Date().toISOString().split('T')[0]}.xlsx`);
         } finally {
             setExporting(null);
         }
     };
 
-    const exportToPDF = async () => {
-        if (exporting) return;
+    const handleExportPdf = () => {
         setExporting('pdf');
-        await new Promise(r => setTimeout(r, 0));
         try {
-            const doc = new jsPDF();
-            doc.text("NextStep Is Basvuru Raporu", 14, 15);
-            const tableData = filteredApps.map(app => [
-                app.no, app.companyName, app.position,
-                new Date(app.date).toLocaleDateString('tr-TR'), app.status, app.platform,
-            ]);
-            // eslint-disable-next-line @typescript-eslint/no-explicit-any
-            (doc as any).autoTable({
-                head: [['No', 'Firma', 'Pozisyon', 'Tarih', 'Durum', 'Platform']],
-                body: tableData, startY: 20, theme: 'grid',
-                styles: { fontSize: 8, font: 'helvetica' },
-                headStyles: { fillColor: [99, 102, 241] },
+            const doc = new jsPDF({ orientation: 'landscape' });
+            doc.setFontSize(16);
+            doc.text('NextStep — Applications Report', 14, 16);
+            autoTable(doc, {
+                startY: 22,
+                head: [['Company', 'Position', 'Status', 'Date', 'Work', 'Platform', 'CV']],
+                body: filtered.map(a => [
+                    a.companyName,
+                    a.position,
+                    a.status,
+                    a.date,
+                    a.workType || '—',
+                    a.platform || '—',
+                    a.cvVersion || '—',
+                ]),
+                styles: { fontSize: 9 },
+                headStyles: { fillColor: [0, 159, 147] },
             });
-            doc.save("nextstep_basvurular.pdf");
+            doc.save(`nextstep-basvurular-${new Date().toISOString().split('T')[0]}.pdf`);
         } finally {
             setExporting(null);
         }
     };
+
+    const card = isDark ? 'bg-[#141416] border-[#27272a] text-white' : 'bg-white border-[#e4e4e7] text-[#09090b]';
+    const muted = isDark ? 'text-zinc-400' : 'text-zinc-500';
+    const inputCls = isDark
+        ? 'rounded-xl border border-[#27272a] bg-[#18181b] px-3.5 py-2.5 text-sm text-white placeholder:text-zinc-500 outline-none focus:border-[#00c9a7]'
+        : 'rounded-xl border border-[#e4e4e7] bg-[#fafafa] px-3.5 py-2.5 text-sm text-[#09090b] placeholder:text-zinc-400 outline-none focus:border-[#009f93] focus:bg-white';
+
+    const hasFilters = Boolean(searchTerm || statusFilter || tagFilter);
 
     return (
-        <div className={`mx-auto max-w-[1300px] px-6 pt-24 pb-48 ${isDark ? 'text-white' : ''}`}>
-
-            {/* ── Header ──────────────────────────────────────────── */}
-            <div className="flex flex-col md:flex-row md:items-end justify-between gap-6 mb-8">
-                <Reveal direction="down" duration={0.6}>
-                    <div className="flex items-center gap-6">
-                        <div>
-                            <Caption>{t('apps.trackLabel')}</Caption>
-                            <h1 className={`mt-1 text-[clamp(28px,4vw,36px)] font-bold tracking-tight ${isDark ? 'text-white' : 'text-[#1d1d1f]'}`}>
-                                {t('apps.allApps')}
-                            </h1>
-                        </div>
-                        <div className="flex items-center gap-2 mt-4 ml-4">
-                            <button onClick={exportToExcel} disabled={exporting !== null || filteredApps.length === 0}
-                                className="flex items-center gap-2 rounded-full bg-emerald-50 px-4 py-2 text-sm font-medium text-emerald-600 transition-colors hover:bg-emerald-100 disabled:opacity-50 disabled:cursor-not-allowed">
-                                {exporting === 'excel'
-                                    ? <><div className="w-3.5 h-3.5 border-2 border-emerald-600 border-t-transparent rounded-full animate-spin" /> Hazırlanıyor</>
-                                    : <><Download size={14} /> EXCEL</>}
-                            </button>
-                            <button onClick={exportToPDF} disabled={exporting !== null || filteredApps.length === 0}
-                                className="flex items-center gap-2 rounded-full bg-rose-50 px-4 py-2 text-sm font-medium text-rose-600 transition-colors hover:bg-rose-100 disabled:opacity-50 disabled:cursor-not-allowed">
-                                {exporting === 'pdf'
-                                    ? <><div className="w-3.5 h-3.5 border-2 border-rose-600 border-t-transparent rounded-full animate-spin" /> Hazırlanıyor</>
-                                    : <><Download size={14} /> PDF</>}
-                            </button>
-                        </div>
+        <div className="mx-auto max-w-[1240px] px-4 sm:px-6 pt-7 pb-10 space-y-5">
+            {/* ── Header + Tri Mascot ─────────────────────────────── */}
+            <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+                <div className="flex items-center gap-4">
+                    <div className="hidden sm:block shrink-0 -my-2">
+                        <TriMascot size={74} mood={viewMode === 'kanban' ? 'celebrate' : 'idle'} />
                     </div>
-                </Reveal>
-
-                <Reveal direction="down" delay={0.1}>
-                    <div className="flex flex-col sm:flex-row gap-3 items-start sm:items-center">
-                        {/* View Toggle */}
-                        <div className={`flex rounded-full border p-1 gap-0.5 ${isDark ? 'border-white/10 bg-white/5' : 'border-black/10 bg-black/5'}`}>
-                            <button
-                                onClick={() => setViewMode('list')}
-                                className={`flex items-center gap-1.5 rounded-full px-3 py-1.5 text-xs font-bold transition-all ${viewMode === 'list' ? 'bg-white text-black shadow-sm' : isDark ? 'text-white/50' : 'text-black/60'}`}
-                            >
-                                <List size={13} /> {t('apps.list')}
-                            </button>
-                            <button
-                                onClick={() => setViewMode('kanban')}
-                                className={`flex items-center gap-1.5 rounded-full px-3 py-1.5 text-xs font-bold transition-all ${viewMode === 'kanban' ? 'bg-white text-black shadow-sm' : isDark ? 'text-white/50' : 'text-black/60'}`}
-                            >
-                                <LayoutGrid size={13} /> {t('apps.kanban')}
-                            </button>
-                        </div>
-
-                        {/* Search */}
-                        <div className="relative">
-                            <div className="pointer-events-none absolute inset-y-0 left-0 flex items-center pl-4">
-                                <Search size={16} className={isDark ? 'text-white/70' : 'text-black/60'} />
-                            </div>
-                            <input type="text" value={searchTerm} onChange={e => setSearchTerm(e.target.value)}
-                                placeholder={t('apps.searchPlaceholder')}
-                                aria-label="Başvurularda firma, pozisyon, departman ile arama yap"
-                                className={`w-full sm:w-52 rounded-full border py-2.5 pl-10 pr-4 text-sm transition-all ${inputDark}`} />
-                        </div>
-
-                        {/* Tag Filter */}
-                        <div className="relative">
-                            <div className="pointer-events-none absolute inset-y-0 left-0 flex items-center pl-4">
-                                <Tag size={14} className={isDark ? 'text-white/70' : 'text-black/60'} />
-                            </div>
-                            <input type="text" value={tagFilter} onChange={e => setTagFilter(e.target.value)}
-                                placeholder={t('apps.tagPlaceholder')}
-                                aria-label="Etikete göre filtrele"
-                                className={`w-full sm:w-36 rounded-full border py-2.5 pl-10 pr-4 text-sm transition-all ${inputDark}`} />
-                        </div>
-
-                        {/* Status Filter */}
-                        <div className="relative">
-                            <div className="pointer-events-none absolute inset-y-0 left-0 flex items-center pl-4">
-                                <Filter size={14} className={isDark ? 'text-white/70' : 'text-black/60'} />
-                            </div>
-                            <select value={statusFilter} onChange={e => setStatusFilter(e.target.value)}
-                                aria-label="Duruma göre filtrele"
-                                className={`w-full sm:w-44 appearance-none rounded-full border py-2.5 pl-10 pr-8 text-sm transition-all ${inputDark}`}>
-                                <option value="">{t('apps.allStatuses')}</option>
-                                {ALL_STATUSES.map(s => <option key={s} value={s}>{s}</option>)}
-                            </select>
-                        </div>
+                    <div>
+                        <p className={`text-xs font-semibold uppercase tracking-[0.16em] ${muted}`}>
+                            {t('apps.trackLabel')} · {filtered.length} {t('apps.pagination')}
+                        </p>
+                        <h1 className="mt-0.5 font-display font-bold text-[30px] sm:text-[36px] tracking-[-0.03em] leading-tight">
+                            {t('apps.allApps')}
+                        </h1>
                     </div>
-                </Reveal>
+                </div>
+
+                <div className="flex flex-wrap items-center gap-2">
+                    {/* View Switcher Pill */}
+                    <div
+                        className={`inline-flex rounded-xl border p-1 ${
+                            isDark ? 'bg-[#141416] border-[#27272a]' : 'bg-white border-[#e4e4e7]'
+                        }`}
+                    >
+                        <button
+                            type="button"
+                            onClick={() => setViewMode('list')}
+                            className={`inline-flex items-center gap-1.5 rounded-lg px-3 py-1.5 text-xs font-semibold transition-colors cursor-pointer ${
+                                viewMode === 'list'
+                                    ? 'bg-[#009f93] text-white'
+                                    : muted
+                            }`}
+                        >
+                            <List className="w-3.5 h-3.5" />
+                            {t('apps.list')}
+                        </button>
+                        <button
+                            type="button"
+                            onClick={() => setViewMode('kanban')}
+                            className={`inline-flex items-center gap-1.5 rounded-lg px-3 py-1.5 text-xs font-semibold transition-colors cursor-pointer ${
+                                viewMode === 'kanban'
+                                    ? 'bg-[#009f93] text-white'
+                                    : muted
+                            }`}
+                        >
+                            <LayoutGrid className="w-3.5 h-3.5" />
+                            {t('apps.kanban')}
+                        </button>
+                    </div>
+
+                    <button
+                        type="button"
+                        onClick={handleExportExcel}
+                        disabled={exporting !== null || filtered.length === 0}
+                        className="ns-btn-outline inline-flex items-center gap-1.5 px-3.5 py-2 text-xs disabled:opacity-40 cursor-pointer"
+                    >
+                        <Download className="w-3.5 h-3.5 text-emerald-600" />
+                        Excel
+                    </button>
+                    <button
+                        type="button"
+                        onClick={handleExportPdf}
+                        disabled={exporting !== null || filtered.length === 0}
+                        className="ns-btn-outline inline-flex items-center gap-1.5 px-3.5 py-2 text-xs disabled:opacity-40 cursor-pointer"
+                    >
+                        <Download className="w-3.5 h-3.5 text-rose-500" />
+                        PDF
+                    </button>
+                    <button
+                        type="button"
+                        onClick={() => navigate('/add')}
+                        className="ns-btn-teal inline-flex items-center gap-1.5 px-4 py-2 text-xs cursor-pointer"
+                    >
+                        <Plus className="w-4 h-4" />
+                        {lang === 'tr' ? 'Ekle' : 'Add'}
+                    </button>
+                </div>
             </div>
 
-            {/* ── Kanban View ──────────────────────────────────────── */}
-            {viewMode === 'kanban' && (
-                <Reveal direction="up" delay={0.1} className="w-full">
-                    <KanbanBoard
-                        apps={filteredApps}
-                        onSelect={setSelectedApp}
-                        onEdit={app => navigate(`/edit/${app.id}`)}
-                        onDelete={id => setConfirmDeleteId(id)}
-                        isDark={isDark}
+            {/* ── Filter Bar ──────────────────────────────────────── */}
+            <div className={`rounded-[20px] border p-3.5 flex flex-wrap items-center gap-2.5 ${card}`}>
+                <div className="relative flex-1 min-w-[200px]">
+                    <Search className={`w-4 h-4 absolute left-3.5 top-1/2 -translate-y-1/2 ${muted}`} />
+                    <input
+                        type="text"
+                        value={searchTerm}
+                        onChange={e => { setSearchTerm(e.target.value); setPage(1); }}
+                        placeholder={t('apps.searchPlaceholder')}
+                        className={`w-full pl-10 ${inputCls}`}
                     />
-                </Reveal>
-            )}
+                </div>
 
-            {/* ── List View ────────────────────────────────────────── */}
-            {viewMode === 'list' && (
-                <Reveal direction="up" delay={0.2} className="w-full">
-                    <div className="flex flex-col gap-4 apple-glass-card p-4 sm:p-8">
-                        {/* Desktop Headers */}
-                        <div className={`hidden lg:grid lg:grid-cols-12 gap-4 px-6 py-4 rounded-2xl border text-xs font-semibold uppercase tracking-wider ${isDark ? 'bg-gradient-to-r from-indigo-500/10 to-pink-500/10 border-white/10 text-white/70' : 'bg-gradient-to-r from-indigo-50/50 to-pink-50/50 border-black/5 text-black/60'}`}>
-                            <div className="col-span-2 cursor-pointer hover:text-black flex items-center gap-1 transition-colors" onClick={() => handleSort('companyName')}>
-                                Firma / Pozisyon
-                                {sortField === 'companyName' && (sortOrder === 'asc' ? <ArrowUp size={12} /> : <ArrowDown size={12} />)}
-                            </div>
-                            <div className="col-span-3">Durum</div>
-                            <div className="col-span-1 cursor-pointer hover:text-black flex items-center gap-1 transition-colors" onClick={() => handleSort('date')}>
-                                Tarih
-                                {sortField === 'date' && (sortOrder === 'asc' ? <ArrowUp size={12} /> : <ArrowDown size={12} />)}
-                            </div>
-                            <div className="col-span-1">Platform</div>
-                            <div className="col-span-1">CV</div>
-                            <div className="col-span-1">Motivasyon</div>
-                            <div className="col-span-1 text-center">Test</div>
-                            <div className="col-span-2 text-right">Aksiyon</div>
-                        </div>
+                <div className="relative min-w-[160px]">
+                    <Filter className={`w-3.5 h-3.5 absolute left-3 top-1/2 -translate-y-1/2 pointer-events-none ${muted}`} />
+                    <select
+                        value={statusFilter}
+                        onChange={e => { setStatusFilter(e.target.value); setPage(1); }}
+                        className={`w-full pl-9 pr-3 ${inputCls}`}
+                    >
+                        <option value="">{t('apps.allStatuses')}</option>
+                        {ALL_STATUSES.map(s => (
+                            <option key={s} value={s}>{s}</option>
+                        ))}
+                    </select>
+                </div>
 
-                        <div className="flex flex-col gap-4">
-                            <AnimatePresence>
-                                {filteredApps.length === 0 ? (
-                                    <div className={`text-center py-16 px-6 rounded-3xl border ${isDark ? 'bg-white/5 border-white/8 text-white/60' : 'bg-white border-black/5 text-black/55'}`}>
-                                        <div className="text-4xl mb-3">{hasFilter ? '🔍' : '📭'}</div>
-                                        <p className={`font-bold mb-1 ${isDark ? 'text-white/85' : 'text-black/70'}`}>
-                                            {hasFilter ? t('apps.noResult') : t('apps.noAppsTitle')}
-                                        </p>
-                                        <p className={`text-sm ${isDark ? 'text-white/60' : 'text-black/60'}`}>
-                                            {hasFilter ? t('apps.noResultSub') : t('apps.noAppsSub')}
-                                        </p>
-                                        {hasFilter && (
-                                            <button onClick={() => { setSearchTerm(''); setStatusFilter(''); setTagFilter(''); }}
-                                                className={`mt-5 rounded-full border px-5 py-2 text-xs font-bold transition-all ${isDark ? 'border-white/15 text-white/70 hover:bg-white/5' : 'border-black/10 text-black/70 hover:bg-black/5'}`}>
-                                                {t('apps.clearFilters')}
-                                            </button>
-                                        )}
-                                    </div>
-                                ) : (
-                                    pagedApps.map((app, index) => (
-                                        <motion.div
-                                            key={app.id}
-                                            initial={{ opacity: 0, y: 10 }}
-                                            animate={{ opacity: 1, y: 0 }}
-                                            exit={{ opacity: 0, y: -10 }}
-                                            transition={{ delay: index * 0.04 }}
-                                            className={`group flex flex-col lg:grid lg:grid-cols-12 gap-4 lg:items-center rounded-2xl p-4 sm:px-6 shadow-sm border transition-all hover:-translate-y-0.5 ${rowCls}`}
-                                        >
-                                            {/* Company + Position */}
-                                            <div className="col-span-2 flex flex-col">
-                                                <div className={`text-base font-bold truncate ${isDark ? 'text-white' : 'text-black'} group-hover:bg-gradient-to-r group-hover:from-indigo-500 group-hover:to-rose-500 group-hover:bg-clip-text group-hover:text-transparent transition-all`}>
-                                                    {app.companyName}
-                                                </div>
-                                                <div className={`text-sm truncate ${subText}`}>{app.position}</div>
-                                                {app.tags && (
-                                                    <div className="flex gap-1 flex-wrap mt-1">
-                                                        {app.tags.split(',').slice(0, 2).map(tag => tag.trim()).filter(Boolean).map(tag => (
-                                                            <span key={tag} className="text-[10px] font-medium px-2 py-0.5 rounded-full bg-indigo-50 text-indigo-500">
-                                                                {tag}
-                                                            </span>
-                                                        ))}
-                                                    </div>
-                                                )}
+                <div className="relative w-[150px]">
+                    <Tag className={`w-3.5 h-3.5 absolute left-3 top-1/2 -translate-y-1/2 pointer-events-none ${muted}`} />
+                    <input
+                        type="text"
+                        value={tagFilter}
+                        onChange={e => { setTagFilter(e.target.value); setPage(1); }}
+                        placeholder={t('apps.tagPlaceholder')}
+                        className={`w-full pl-9 ${inputCls}`}
+                    />
+                </div>
+
+                <button
+                    type="button"
+                    onClick={() => {
+                        if (sortField === 'date') setSortOrder(o => (o === 'desc' ? 'asc' : 'desc'));
+                        else { setSortField('date'); setSortOrder('desc'); }
+                    }}
+                    className={`inline-flex items-center gap-1.5 rounded-xl border px-3 py-2.5 text-xs font-semibold cursor-pointer ${
+                        isDark ? 'border-[#27272a] bg-[#18181b] text-zinc-200' : 'border-[#e4e4e7] bg-[#fafafa] text-zinc-700'
+                    }`}
+                >
+                    {sortOrder === 'desc' ? <ArrowDown className="w-3.5 h-3.5" /> : <ArrowUp className="w-3.5 h-3.5" />}
+                    {lang === 'tr' ? 'Tarih' : 'Date'}
+                </button>
+
+                {hasFilters && (
+                    <button
+                        type="button"
+                        onClick={() => { setSearchTerm(''); setStatusFilter(''); setTagFilter(''); setPage(1); }}
+                        className="inline-flex items-center gap-1 text-xs font-semibold text-[#009f93] hover:underline px-2 cursor-pointer"
+                    >
+                        <X className="w-3.5 h-3.5" />
+                        {t('apps.clearFilters')}
+                    </button>
+                )}
+            </div>
+
+            {/* ── Empty State ─────────────────────────────────────── */}
+            {filtered.length === 0 ? (
+                <div className={`rounded-[24px] border px-6 py-16 text-center flex flex-col items-center ${card}`}>
+                    <MintMascot size={88} mood={hasFilters ? 'confused' : 'wave'} />
+                    <h3 className="mt-3 font-display font-bold text-xl">
+                        {hasFilters ? t('apps.noResult') : t('apps.noAppsTitle')}
+                    </h3>
+                    <p className={`mt-1 text-sm max-w-sm ${muted}`}>
+                        {hasFilters ? t('apps.noResultSub') : t('apps.noAppsSub')}
+                    </p>
+                    {hasFilters ? (
+                        <button
+                            type="button"
+                            onClick={() => { setSearchTerm(''); setStatusFilter(''); setTagFilter(''); }}
+                            className="mt-5 ns-btn-outline px-5 py-2.5 text-sm cursor-pointer"
+                        >
+                            {t('apps.clearFilters')}
+                        </button>
+                    ) : (
+                        <button
+                            type="button"
+                            onClick={() => navigate('/add')}
+                            className="mt-5 ns-btn-teal inline-flex items-center gap-1.5 px-5 py-2.5 text-sm cursor-pointer"
+                        >
+                            <Plus className="w-4 h-4" />
+                            {lang === 'tr' ? 'Başvuru Ekle' : 'Add Application'}
+                        </button>
+                    )}
+                </div>
+            ) : viewMode === 'list' ? (
+                /* ── LIST VIEW ─────────────────────────────────────── */
+                <div className={`rounded-[24px] border overflow-hidden ${card}`}>
+                    <div className="overflow-x-auto">
+                        <table className="w-full text-left border-collapse">
+                            <thead>
+                                <tr
+                                    className={`border-b text-[11px] font-bold uppercase tracking-wider ${
+                                        isDark ? 'border-[#27272a] bg-white/[0.02] text-zinc-400' : 'border-[#f4f4f5] bg-[#fafafa] text-zinc-500'
+                                    }`}
+                                >
+                                    <th className="py-3.5 pl-6 pr-4">{t('col.company')}</th>
+                                    <th className="py-3.5 px-4">{t('col.status')}</th>
+                                    <th className="py-3.5 px-4">{t('col.date')}</th>
+                                    <th className="py-3.5 px-4 hidden md:table-cell">{t('col.platform')}</th>
+                                    <th className="py-3.5 px-4 hidden lg:table-cell">{t('col.cv')}</th>
+                                    <th className="py-3.5 pl-4 pr-6 text-right">{lang === 'tr' ? 'İşlemler' : 'Actions'}</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                {paginated.map(app => (
+                                    <tr
+                                        key={app.id}
+                                        onClick={() => setSelectedApp(app)}
+                                        className={`border-b last:border-b-0 cursor-pointer transition-colors ${
+                                            isDark ? 'border-[#27272a] hover:bg-white/[0.03]' : 'border-[#f4f4f5] hover:bg-[#fafafa]'
+                                        }`}
+                                    >
+                                        <td className="py-4 pl-6 pr-4">
+                                            <div className="font-semibold text-[14px]">{app.companyName}</div>
+                                            <div className={`text-[12.5px] ${muted}`}>
+                                                {app.position}
+                                                {app.workType && app.workType !== 'Belirtilmedi' ? ` · ${app.workType}` : ''}
                                             </div>
+                                        </td>
+                                        <td className="py-4 px-4" onClick={e => e.stopPropagation()}>
+                                            <select
+                                                value={app.status}
+                                                disabled={updatingId === app.id}
+                                                onChange={e => handleStatusChange(app, e.target.value as ApplicationStatus)}
+                                                className={`rounded-full border px-2.5 py-1 text-[11.5px] font-semibold outline-none cursor-pointer ${
+                                                    STATUS_BADGE[app.status] ?? 'bg-zinc-500/10 text-zinc-500 border-zinc-500/20'
+                                                }`}
+                                            >
+                                                {ALL_STATUSES.map(s => (
+                                                    <option key={s} value={s} className="bg-white text-black dark:bg-zinc-900 dark:text-white">
+                                                        {s}
+                                                    </option>
+                                                ))}
+                                            </select>
+                                        </td>
+                                        <td className={`py-4 px-4 text-[13px] ${muted}`}>
+                                            {new Date(app.date).toLocaleDateString(dateLocale)}
+                                        </td>
+                                        <td className={`py-4 px-4 text-[13px] hidden md:table-cell ${muted}`}>
+                                            {app.platform || '—'}
+                                        </td>
+                                        <td className={`py-4 px-4 text-[13px] hidden lg:table-cell ${muted}`}>
+                                            {app.cvVersion || '—'}
+                                        </td>
+                                        <td className="py-4 pl-4 pr-6 text-right" onClick={e => e.stopPropagation()}>
+                                            <div className="inline-flex items-center gap-1">
+                                                {app.jobLink && (
+                                                    <a
+                                                        href={app.jobLink}
+                                                        target="_blank"
+                                                        rel="noopener noreferrer"
+                                                        title={t('apps.open')}
+                                                        className={`p-2 rounded-lg transition-colors ${isDark ? 'hover:bg-white/10 text-zinc-400 hover:text-white' : 'hover:bg-zinc-100 text-zinc-500 hover:text-zinc-900'}`}
+                                                    >
+                                                        <ArrowUpRight className="w-4 h-4" />
+                                                    </a>
+                                                )}
+                                                <button
+                                                    type="button"
+                                                    onClick={() => navigate(`/edit/${app.id}`)}
+                                                    title={t('action.edit')}
+                                                    className={`p-2 rounded-lg transition-colors cursor-pointer ${isDark ? 'hover:bg-white/10 text-zinc-400 hover:text-[#00ddb3]' : 'hover:bg-teal-50 text-zinc-500 hover:text-[#009f93]'}`}
+                                                >
+                                                    <Pencil className="w-4 h-4" />
+                                                </button>
+                                                <button
+                                                    type="button"
+                                                    onClick={() => setConfirmDeleteId(app.id)}
+                                                    title={t('action.delete')}
+                                                    className={`p-2 rounded-lg transition-colors cursor-pointer ${isDark ? 'hover:bg-rose-500/15 text-zinc-400 hover:text-rose-400' : 'hover:bg-rose-50 text-zinc-500 hover:text-rose-600'}`}
+                                                >
+                                                    <Trash2 className="w-4 h-4" />
+                                                </button>
+                                            </div>
+                                        </td>
+                                    </tr>
+                                ))}
+                            </tbody>
+                        </table>
+                    </div>
 
-                                            {/* Status (quick change select) */}
-                                            <div className="col-span-3 flex items-center">
-                                                <div className="relative">
+                    {/* Pagination */}
+                    {totalPages > 1 && (
+                        <div className={`px-6 py-3.5 border-t flex items-center justify-between text-xs ${isDark ? 'border-[#27272a]' : 'border-[#f4f4f5]'}`}>
+                            <span className={muted}>
+                                {safePage} / {totalPages} ({filtered.length} {t('apps.pagination')})
+                            </span>
+                            <div className="flex items-center gap-2">
+                                <button
+                                    type="button"
+                                    disabled={safePage <= 1}
+                                    onClick={() => setPage(p => Math.max(1, p - 1))}
+                                    className="ns-btn-outline px-3 py-1.5 disabled:opacity-40 cursor-pointer"
+                                >
+                                    ←
+                                </button>
+                                <button
+                                    type="button"
+                                    disabled={safePage >= totalPages}
+                                    onClick={() => setPage(p => Math.min(totalPages, p + 1))}
+                                    className="ns-btn-outline px-3 py-1.5 disabled:opacity-40 cursor-pointer"
+                                >
+                                    →
+                                </button>
+                            </div>
+                        </div>
+                    )}
+                </div>
+            ) : (
+                /* ── KANBAN VIEW ───────────────────────────────────── */
+                <div className="overflow-x-auto pb-4">
+                    <div className="flex gap-3.5 min-w-max">
+                        {ALL_STATUSES.map(status => {
+                            const colApps = filtered.filter(a => a.status === status);
+                            return (
+                                <div
+                                    key={status}
+                                    className={`w-[268px] rounded-[20px] border p-3 flex flex-col gap-2.5 ${
+                                        isDark ? 'bg-[#111114] border-[#27272a]' : 'bg-[#f4f4f5]/80 border-[#e4e4e7]'
+                                    }`}
+                                >
+                                    <div className="flex items-center justify-between px-1">
+                                        <span className="text-[11.5px] font-bold uppercase tracking-wider truncate">
+                                            {status}
+                                        </span>
+                                        <span className={`rounded-full border px-2 py-0.5 text-[11px] font-bold ${STATUS_BADGE[status]}`}>
+                                            {colApps.length}
+                                        </span>
+                                    </div>
+
+                                    <div className="flex flex-col gap-2 min-h-[100px]">
+                                        {colApps.map(app => (
+                                            <motion.div
+                                                layout
+                                                key={app.id}
+                                                onClick={() => setSelectedApp(app)}
+                                                className={`rounded-2xl border p-3.5 cursor-pointer transition-all hover:-translate-y-0.5 ${card}`}
+                                            >
+                                                <div className="flex items-start justify-between gap-2">
+                                                    <div className="min-w-0">
+                                                        <p className="text-[13.5px] font-bold truncate">{app.companyName}</p>
+                                                        <p className={`text-[12px] truncate ${muted}`}>{app.position}</p>
+                                                    </div>
+                                                    {app.priority === 'Yüksek' && (
+                                                        <span className="shrink-0 rounded-full bg-rose-500/15 text-rose-500 px-2 py-0.5 text-[10px] font-bold">
+                                                            !
+                                                        </span>
+                                                    )}
+                                                </div>
+
+                                                <div className="mt-3 flex items-center justify-between gap-2" onClick={e => e.stopPropagation()}>
                                                     <select
                                                         value={app.status}
-                                                        onChange={e => handleStatusChange(app.id, e.target.value as ApplicationStatus)}
-                                                        disabled={updatingStatusId === app.id}
-                                                        className={`appearance-none text-xs font-semibold px-3 py-1.5 rounded-full border pr-7 cursor-pointer transition-all focus:outline-none disabled:opacity-60 ${
-                                                            STATUS_COLOR[app.status]
-                                                                ? `${STATUS_COLOR[app.status].bg} ${STATUS_COLOR[app.status].text} ${STATUS_COLOR[app.status].border}`
-                                                                : 'bg-gray-50 text-gray-600 border-gray-100'
+                                                        disabled={updatingId === app.id}
+                                                        onChange={e => handleStatusChange(app, e.target.value as ApplicationStatus)}
+                                                        className={`max-w-[140px] rounded-lg border px-2 py-1 text-[11px] font-semibold outline-none cursor-pointer ${
+                                                            isDark ? 'bg-[#18181b] border-[#27272a] text-zinc-200' : 'bg-[#fafafa] border-[#e4e4e7] text-zinc-700'
                                                         }`}
                                                     >
-                                                        {ALL_STATUSES.map(s => <option key={s} value={s}>{s}</option>)}
+                                                        {ALL_STATUSES.map(s => (
+                                                            <option key={s} value={s}>{s}</option>
+                                                        ))}
                                                     </select>
-                                                    <div className="pointer-events-none absolute right-2.5 top-1/2 -translate-y-1/2">
-                                                        {updatingStatusId === app.id
-                                                            ? <div className="w-3 h-3 border-2 border-current border-t-transparent rounded-full animate-spin opacity-60" />
-                                                            : <ArrowDown size={10} className="opacity-50" />
-                                                        }
+                                                    <div className="flex items-center gap-1">
+                                                        <button
+                                                            type="button"
+                                                            onClick={() => navigate(`/edit/${app.id}`)}
+                                                            className={`p-1.5 rounded-lg ${muted} hover:text-[#009f93] cursor-pointer`}
+                                                        >
+                                                            <Pencil className="w-3.5 h-3.5" />
+                                                        </button>
+                                                        <button
+                                                            type="button"
+                                                            onClick={() => setConfirmDeleteId(app.id)}
+                                                            className={`p-1.5 rounded-lg ${muted} hover:text-rose-500 cursor-pointer`}
+                                                        >
+                                                            <Trash2 className="w-3.5 h-3.5" />
+                                                        </button>
                                                     </div>
                                                 </div>
-                                            </div>
-
-                                            {/* Date */}
-                                            <div className={`col-span-1 text-sm ${subText}`}>
-                                                {new Date(app.date).toLocaleDateString('tr-TR')}
-                                            </div>
-
-                                            {/* Platform */}
-                                            <div className={`col-span-1 text-sm ${isDark ? 'text-white/80' : 'text-black/80'}`}>
-                                                {app.platform || '-'}
-                                            </div>
-
-                                            {/* CV */}
-                                            <div className={`col-span-1 text-sm ${isDark ? 'text-white/80' : 'text-black/80'}`}>
-                                                {app.cvVersion || '-'}
-                                            </div>
-
-                                            {/* Motivation */}
-                                            <div className={`col-span-1 text-sm ${subText}`}>
-                                                {app.motivation ? <span className="text-emerald-600 font-semibold">✓</span> : '-'}
-                                            </div>
-
-                                            {/* Test */}
-                                            <div className="col-span-1 text-sm text-center">
-                                                {app.testLink ? (
-                                                    <a href={app.testLink} target="_blank" rel="noopener noreferrer"
-                                                        className="text-indigo-500 hover:underline font-medium" onClick={e => e.stopPropagation()}>
-                                                        Test
-                                                    </a>
-                                                ) : <span className={subText}>-</span>}
-                                            </div>
-
-                                            {/* Actions */}
-                                            <div className="col-span-2 flex items-center lg:justify-end gap-2 max-lg:mt-2 flex-wrap">
-                                                {app.jobLink && (
-                                                    <a href={app.jobLink} target="_blank" rel="noopener noreferrer"
-                                                        className="btn-gradient inline-flex items-center justify-center px-3 py-1.5 text-xs text-white rounded-full" onClick={e => e.stopPropagation()}>
-                                                        {t('col.listing')}
-                                                    </a>
-                                                )}
-                                                <button onClick={() => setSelectedApp(app)}
-                                                    className={`inline-flex items-center justify-center rounded-full border px-3 py-1.5 text-xs font-semibold transition-all ${isDark ? 'border-white/10 text-white/70 hover:bg-white/5' : 'border-black/10 text-black hover:bg-black/5'}`}>
-                                                    {t('action.detail')}
-                                                </button>
-                                                <button onClick={() => navigate(`/edit/${app.id}`)}
-                                                    className="inline-flex items-center justify-center rounded-full border border-indigo-200 text-indigo-600 px-3 py-1.5 text-xs font-semibold hover:bg-indigo-50 transition-all"
-                                                    title={t('action.edit')}>
-                                                    <Pencil size={12} />
-                                                </button>
-                                                <button onClick={() => setConfirmDeleteId(app.id)}
-                                                    className="inline-flex items-center justify-center rounded-full border border-red-200 text-red-500 px-3 py-1.5 text-xs font-semibold hover:bg-red-50 transition-all"
-                                                    title={t('action.delete')}>
-                                                    <Trash2 size={12} />
-                                                </button>
-                                            </div>
-                                        </motion.div>
-                                    ))
-                                )}
-                            </AnimatePresence>
-                        </div>
-
-                        {/* ── Pagination ───────────────────────────────── */}
-                        {filteredApps.length > PAGE_SIZE && (
-                            <div className="flex items-center justify-between gap-3 flex-wrap pt-4 mt-2 border-t border-black/5">
-                                <p className={`text-xs ${subText}`}>
-                                    <span className="font-semibold">{(safePage - 1) * PAGE_SIZE + 1}–{Math.min(safePage * PAGE_SIZE, filteredApps.length)}</span>
-                                    {' / '}
-                                    <span className="font-semibold">{filteredApps.length}</span> başvuru
-                                </p>
-                                <div className="flex items-center gap-1.5">
-                                    <button onClick={() => setPage(p => Math.max(1, p - 1))}
-                                        disabled={safePage === 1}
-                                        className={`min-w-[40px] h-10 rounded-full border text-xs font-bold transition-all disabled:opacity-30 disabled:cursor-not-allowed ${isDark ? 'border-white/10 text-white/70 hover:bg-white/5' : 'border-black/10 text-black/70 hover:bg-black/5'}`}>
-                                        ←
-                                    </button>
-                                    {Array.from({ length: totalPages }, (_, i) => i + 1)
-                                        .filter(p => p === 1 || p === totalPages || Math.abs(p - safePage) <= 1)
-                                        .map((p, idx, arr) => (
-                                            <span key={p} className="flex items-center">
-                                                {idx > 0 && arr[idx - 1] !== p - 1 && (
-                                                    <span className={`px-1.5 text-xs ${subText}`}>···</span>
-                                                )}
-                                                <button onClick={() => setPage(p)}
-                                                    className={`min-w-[40px] h-10 rounded-full text-xs font-bold transition-all ${
-                                                        safePage === p
-                                                            ? 'bg-gradient-to-r from-indigo-500 to-pink-500 text-white shadow-md'
-                                                            : isDark
-                                                                ? 'border border-white/10 text-white/70 hover:bg-white/5'
-                                                                : 'border border-black/10 text-black/70 hover:bg-black/5'
-                                                    }`}>
-                                                    {p}
-                                                </button>
-                                            </span>
+                                            </motion.div>
                                         ))}
-                                    <button onClick={() => setPage(p => Math.min(totalPages, p + 1))}
-                                        disabled={safePage === totalPages}
-                                        className={`min-w-[40px] h-10 rounded-full border text-xs font-bold transition-all disabled:opacity-30 disabled:cursor-not-allowed ${isDark ? 'border-white/10 text-white/70 hover:bg-white/5' : 'border-black/10 text-black/70 hover:bg-black/5'}`}>
-                                        →
-                                    </button>
+                                        {colApps.length === 0 && (
+                                            <div className={`py-8 text-center text-xs ${muted}`}>{t('apps.kanbanEmpty')}</div>
+                                        )}
+                                    </div>
                                 </div>
-                            </div>
-                        )}
+                            );
+                        })}
                     </div>
-                </Reveal>
+                </div>
             )}
 
-            {/* ── Detail Modal ─────────────────────────────────────── */}
+            {/* ── Detail Modal ────────────────────────────────────── */}
             <AnimatePresence>
                 {selectedApp && (
                     <motion.div
-                        initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }}
-                        className="fixed inset-0 z-[100] flex items-center justify-center bg-black/30 backdrop-blur-md p-4 sm:p-6"
+                        initial={{ opacity: 0 }}
+                        animate={{ opacity: 1 }}
+                        exit={{ opacity: 0 }}
                         onClick={() => setSelectedApp(null)}
+                        className="fixed inset-0 z-50 bg-black/45 backdrop-blur-xs flex items-center justify-center p-4"
                     >
                         <motion.div
-                            initial={{ scale: 0.95, opacity: 0, y: 20 }}
-                            animate={{ scale: 1, opacity: 1, y: 0 }}
-                            exit={{ scale: 0.95, opacity: 0, y: 20 }}
-                            transition={{ type: "spring", duration: 0.5 }}
-                            className={`relative w-full max-w-2xl max-h-[85vh] sm:max-h-[90vh] overflow-y-auto rounded-3xl sm:rounded-[32px] p-5 sm:p-8 shadow-2xl ${modalBg}`}
+                            initial={{ opacity: 0, scale: 0.95, y: 12 }}
+                            animate={{ opacity: 1, scale: 1, y: 0 }}
+                            exit={{ opacity: 0, scale: 0.95, y: 12 }}
                             onClick={e => e.stopPropagation()}
-                            style={{ maxHeight: '85dvh' as React.CSSProperties['maxHeight'] }}
+                            className={`w-full max-w-[560px] max-h-[85vh] overflow-y-auto rounded-[26px] border p-6 shadow-2xl ${card}`}
                         >
-                            <button onClick={() => setSelectedApp(null)}
-                                aria-label="Kapat"
-                                className="absolute top-3 right-3 sm:top-6 sm:right-6 w-11 h-11 sm:w-10 sm:h-10 rounded-full bg-black/5 hover:bg-black/10 transition-colors flex items-center justify-center">
-                                <X size={20} className="text-black/70" />
-                            </button>
-
-                            {/* Edit button in modal */}
-                            <button
-                                onClick={() => { setSelectedApp(null); navigate(`/edit/${selectedApp.id}`); }}
-                                className="absolute top-6 right-16 flex items-center gap-1.5 px-4 py-2 rounded-full bg-indigo-50 text-indigo-600 text-xs font-bold hover:bg-indigo-100 transition-colors"
-                            >
-                                <Pencil size={12} /> {t('action.edit')}
-                            </button>
-
-                            <div className="mb-8">
-                                <div className="text-sm font-semibold text-blue-500 mb-2 uppercase tracking-wide">{t('apps.detailTitle')}</div>
-                                <h3 className={`text-3xl font-bold tracking-tight ${modalText}`}>{selectedApp.companyName}</h3>
-                                <div className={`text-lg mt-1 ${subText}`}>{selectedApp.position}</div>
-                                {selectedApp.department && (
-                                    <div className={`text-sm mt-0.5 ${modalSub}`}>{selectedApp.department}</div>
-                                )}
+                            <div className="flex items-start justify-between gap-4 pb-4 border-b border-black/8 dark:border-white/10">
+                                <div>
+                                    <span className={`inline-flex rounded-full border px-2.5 py-0.5 text-[11px] font-semibold mb-2 ${STATUS_BADGE[selectedApp.status]}`}>
+                                        {selectedApp.status}
+                                    </span>
+                                    <h2 className="font-display font-bold text-2xl">{selectedApp.companyName}</h2>
+                                    <p className={`text-sm ${muted}`}>{selectedApp.position}</p>
+                                </div>
+                                <button
+                                    type="button"
+                                    onClick={() => setSelectedApp(null)}
+                                    className="p-2 rounded-xl hover:bg-black/5 dark:hover:bg-white/10 cursor-pointer"
+                                >
+                                    <X className="w-5 h-5" />
+                                </button>
                             </div>
 
-                            <div className="grid grid-cols-1 sm:grid-cols-2 gap-6">
-                                <div>
-                                    <div className={`text-xs font-semibold uppercase tracking-wider mb-1 ${modalSub}`}>{t('apps.appDate')}</div>
-                                    <div className={`text-base font-medium ${modalText}`}>{new Date(selectedApp.date).toLocaleDateString(t('locale'))}</div>
+                            <div className="py-5 grid grid-cols-2 gap-3 text-sm">
+                                {[
+                                    [t('apps.appDate'), new Date(selectedApp.date).toLocaleDateString(dateLocale)],
+                                    [t('col.platform'), selectedApp.platform || '—'],
+                                    [t('add.workType'), `${selectedApp.workType || '—'} · ${selectedApp.city || '—'}`],
+                                    [t('col.cv'), selectedApp.cvVersion || '—'],
+                                    [t('apps.hrExpert'), selectedApp.hrName || selectedApp.hrEmail || '—'],
+                                    [t('apps.interviewDate'), selectedApp.interviewDate || '—'],
+                                    [t('apps.followUpDate'), selectedApp.followUpDate || '—'],
+                                    [
+                                        t('apps.salaryRange'),
+                                        selectedApp.salaryMin || selectedApp.salaryMax
+                                            ? `${selectedApp.salaryMin || '?'} - ${selectedApp.salaryMax || '?'} ${selectedApp.salaryCurrency}`
+                                            : '—',
+                                    ],
+                                ].map(([k, v]) => (
+                                    <div key={k} className={`rounded-xl p-3 ${isDark ? 'bg-white/[0.03]' : 'bg-[#fafafa]'}`}>
+                                        <div className={`text-[11px] font-semibold uppercase tracking-wider ${muted}`}>{k}</div>
+                                        <div className="font-semibold mt-0.5 truncate">{v}</div>
+                                    </div>
+                                ))}
+                            </div>
+
+                            {(selectedApp.motivation || selectedApp.interviewNotes || selectedApp.notes) && (
+                                <div className="space-y-3 pb-4 text-sm">
+                                    {selectedApp.motivation && (
+                                        <div>
+                                            <div className={`text-xs font-bold uppercase mb-1 ${muted}`}>{t('apps.motivationLetter')}</div>
+                                            <p className="whitespace-pre-wrap leading-relaxed">{selectedApp.motivation}</p>
+                                        </div>
+                                    )}
+                                    {selectedApp.interviewNotes && (
+                                        <div>
+                                            <div className={`text-xs font-bold uppercase mb-1 ${muted}`}>{t('apps.interviewNotes')}</div>
+                                            <p className="whitespace-pre-wrap leading-relaxed">{selectedApp.interviewNotes}</p>
+                                        </div>
+                                    )}
+                                    {selectedApp.notes && (
+                                        <div>
+                                            <div className={`text-xs font-bold uppercase mb-1 ${muted}`}>{t('apps.processNotes')}</div>
+                                            <p className="whitespace-pre-wrap leading-relaxed">{selectedApp.notes}</p>
+                                        </div>
+                                    )}
                                 </div>
-                                <div>
-                                    <div className={`text-xs font-semibold uppercase tracking-wider mb-1 ${modalSub}`}>{t('col.status')}</div>
-                                    <StatusBadge status={selectedApp.status} />
-                                </div>
-                                {selectedApp.priority && (
-                                    <div>
-                                        <div className={`text-xs font-semibold uppercase tracking-wider mb-1 ${modalSub}`}>{t('apps.priority')}</div>
-                                        <div className={`text-base font-medium ${modalText}`}>{selectedApp.priority}</div>
-                                    </div>
-                                )}
-                                {(selectedApp.salaryMin || selectedApp.salaryMax) && (
-                                    <div>
-                                        <div className={`text-xs font-semibold uppercase tracking-wider mb-1 ${modalSub}`}>{t('apps.salaryRange')}</div>
-                                        <div className={`text-base font-medium ${modalText}`}>
-                                            {selectedApp.salaryMin && selectedApp.salaryMax
-                                                ? `${selectedApp.salaryMin} – ${selectedApp.salaryMax} ${selectedApp.salaryCurrency ?? ''} / ${selectedApp.salaryPeriod ?? ''}`
-                                                : `${selectedApp.salaryMin || selectedApp.salaryMax} ${selectedApp.salaryCurrency ?? ''}`
-                                            }
-                                        </div>
-                                    </div>
-                                )}
-                                {selectedApp.hrName && (
-                                    <div>
-                                        <div className={`text-xs font-semibold uppercase tracking-wider mb-1 ${modalSub}`}>{t('apps.hrExpert')}</div>
-                                        <div className={`text-base font-medium ${modalText}`}>{selectedApp.hrName}</div>
-                                        {selectedApp.hrEmail && <div className={`text-sm ${subText}`}>{selectedApp.hrEmail}</div>}
-                                    </div>
-                                )}
-                                {selectedApp.interviewDate && (
-                                    <div>
-                                        <div className={`text-xs font-semibold uppercase tracking-wider mb-1 ${modalSub}`}>{t('apps.interviewDate')}</div>
-                                        <div className={`text-base font-medium ${modalText}`}>{selectedApp.interviewDate}</div>
-                                    </div>
-                                )}
-                                {selectedApp.followUpDate && (
-                                    <div>
-                                        <div className={`text-xs font-semibold uppercase tracking-wider mb-1 ${modalSub}`}>{t('apps.followUpDate')}</div>
-                                        <div className={`text-base font-medium ${modalText}`}>{selectedApp.followUpDate}</div>
-                                    </div>
-                                )}
-                                {selectedApp.offerAmount && (
-                                    <div>
-                                        <div className={`text-xs font-semibold uppercase tracking-wider mb-1 ${modalSub}`}>{t('apps.offerAmount')}</div>
-                                        <div className={`text-base font-medium ${modalText}`}>{selectedApp.offerAmount}</div>
-                                    </div>
-                                )}
-                                <div className="sm:col-span-2">
-                                    <div className={`text-xs font-semibold uppercase tracking-wider mb-2 ${modalSub}`}>{t('apps.processNotes')}</div>
-                                    <div className={`text-base bg-black/5 rounded-2xl p-4 min-h-[60px] ${modalText}`}>
-                                        {selectedApp.notes || t('apps.noNotes')}
-                                    </div>
-                                </div>
-                                {selectedApp.motivation && (
-                                    <div className="sm:col-span-2">
-                                        <div className={`text-xs font-semibold uppercase tracking-wider mb-2 ${modalSub}`}>{t('apps.motivationLetter')}</div>
-                                        <div className={`text-base bg-black/5 rounded-2xl p-4 min-h-[60px] ${modalText}`}>
-                                            {selectedApp.motivation}
-                                        </div>
-                                    </div>
-                                )}
-                                {selectedApp.interviewNotes && (
-                                    <div className="sm:col-span-2">
-                                        <div className={`text-xs font-semibold uppercase tracking-wider mb-2 ${modalSub}`}>{t('apps.interviewNotes')}</div>
-                                        <div className={`text-base bg-black/5 rounded-2xl p-4 ${modalText}`}>
-                                            {selectedApp.interviewNotes}
-                                        </div>
-                                    </div>
-                                )}
-                                {selectedApp.tags && (
-                                    <div className="sm:col-span-2">
-                                        <div className={`text-xs font-semibold uppercase tracking-wider mb-2 ${modalSub}`}>{t('apps.tags')}</div>
-                                        <div className="flex flex-wrap gap-2">
-                                            {selectedApp.tags.split(',').map(tag => tag.trim()).filter(Boolean).map(tag => (
-                                                <span key={tag} className="text-xs font-medium px-3 py-1 rounded-full bg-indigo-50 text-indigo-600 border border-indigo-100">
-                                                    {tag}
-                                                </span>
-                                            ))}
-                                        </div>
-                                    </div>
-                                )}
-                                {selectedApp.testLink && (
-                                    <div className="sm:col-span-2">
-                                        <div className={`text-xs font-semibold uppercase tracking-wider mb-2 ${modalSub}`}>{t('apps.assessmentTest')}</div>
-                                        <a href={selectedApp.testLink} target="_blank" rel="noopener noreferrer" className="inline-flex items-center text-blue-600 hover:underline font-medium">
-                                            {t('apps.goToTest')}
+                            )}
+
+                            <div className="pt-4 border-t border-black/8 dark:border-white/10 flex items-center justify-between gap-2">
+                                <button
+                                    type="button"
+                                    onClick={() => setConfirmDeleteId(selectedApp.id)}
+                                    className="rounded-xl px-4 py-2 text-xs font-semibold text-rose-600 hover:bg-rose-500/10 cursor-pointer"
+                                >
+                                    {t('action.delete')}
+                                </button>
+                                <div className="flex items-center gap-2">
+                                    {selectedApp.jobLink && (
+                                        <a
+                                            href={selectedApp.jobLink}
+                                            target="_blank"
+                                            rel="noopener noreferrer"
+                                            className="ns-btn-outline px-4 py-2 text-xs inline-flex items-center gap-1"
+                                        >
+                                            {t('apps.open')}
+                                            <ArrowUpRight className="w-3.5 h-3.5" />
                                         </a>
-                                    </div>
-                                )}
+                                    )}
+                                    <button
+                                        type="button"
+                                        onClick={() => navigate(`/edit/${selectedApp.id}`)}
+                                        className="ns-btn-teal px-4 py-2 text-xs cursor-pointer"
+                                    >
+                                        {t('action.edit')}
+                                    </button>
+                                </div>
                             </div>
                         </motion.div>
                     </motion.div>
                 )}
             </AnimatePresence>
 
-            {/* ── Delete Confirm Modal ─────────────────────────────── */}
+            {/* ── Delete Confirmation Modal ───────────────────────── */}
             <AnimatePresence>
                 {confirmDeleteId && (
                     <motion.div
-                        initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }}
-                        className="fixed inset-0 z-[110] flex items-center justify-center bg-black/40 backdrop-blur-md p-4"
-                        onClick={() => !deleting && setConfirmDeleteId(null)}
+                        initial={{ opacity: 0 }}
+                        animate={{ opacity: 1 }}
+                        exit={{ opacity: 0 }}
+                        onClick={() => setConfirmDeleteId(null)}
+                        className="fixed inset-0 z-50 bg-black/45 backdrop-blur-xs flex items-center justify-center p-4"
                     >
                         <motion.div
-                            initial={{ scale: 0.92, opacity: 0 }}
-                            animate={{ scale: 1, opacity: 1 }}
-                            exit={{ scale: 0.92, opacity: 0 }}
-                            transition={{ type: 'spring', duration: 0.4 }}
-                            className={`relative w-full max-w-sm rounded-3xl p-8 shadow-2xl ${isDark ? 'bg-[#1c1c1e]' : 'bg-white'}`}
+                            initial={{ opacity: 0, scale: 0.95 }}
+                            animate={{ opacity: 1, scale: 1 }}
+                            exit={{ opacity: 0, scale: 0.95 }}
                             onClick={e => e.stopPropagation()}
+                            className={`w-full max-w-[400px] rounded-[24px] border p-6 shadow-2xl ${card}`}
                         >
-                            <div className="text-3xl mb-4 text-center">🗑️</div>
-                            <h3 className={`text-xl font-bold text-center mb-2 ${isDark ? 'text-white' : 'text-[#1d1d1f]'}`}>
-                                {t('apps.deleteTitle')}
-                            </h3>
-                            <p className={`text-sm text-center mb-8 ${isDark ? 'text-white/50' : 'text-black/50'}`}>
-                                {t('apps.deleteMsg')}
-                            </p>
-                            <div className="flex gap-3">
-                                <button onClick={() => setConfirmDeleteId(null)} disabled={deleting}
-                                    className={`flex-1 rounded-full border py-3 text-sm font-semibold transition-all ${isDark ? 'border-white/10 text-white/70' : 'border-black/10 text-black/70 hover:bg-black/5'}`}>
+                            <h3 className="font-display font-bold text-xl">{t('apps.deleteTitle')}</h3>
+                            <p className={`mt-2 text-sm ${muted}`}>{t('apps.deleteMsg')}</p>
+                            <div className="mt-6 flex justify-end gap-2.5">
+                                <button
+                                    type="button"
+                                    onClick={() => setConfirmDeleteId(null)}
+                                    className="ns-btn-outline px-4 py-2 text-xs cursor-pointer"
+                                >
                                     {t('action.cancel')}
                                 </button>
-                                <button onClick={() => handleDelete(confirmDeleteId)} disabled={deleting}
-                                    className="flex-1 rounded-full bg-red-500 text-white py-3 text-sm font-bold hover:bg-red-600 transition-all disabled:opacity-50">
+                                <button
+                                    type="button"
+                                    disabled={deleting}
+                                    onClick={handleConfirmDelete}
+                                    className="rounded-xl bg-rose-600 px-4 py-2 text-xs font-semibold text-white hover:bg-rose-700 disabled:opacity-50 cursor-pointer"
+                                >
                                     {deleting ? t('action.deleting') : t('apps.confirmDelete')}
                                 </button>
                             </div>
@@ -756,9 +726,6 @@ const Applications = () => {
                     </motion.div>
                 )}
             </AnimatePresence>
-
-            {/* hidden import ref (used from Settings) */}
-            <input ref={importRef} type="file" accept=".json" className="hidden" />
         </div>
     );
 };
