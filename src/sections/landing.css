@@ -13,3 +13,4 @@
 .landing > div { isolation: isolate; }
 .landing > .hero-and-navigation-root { position: relative; z-index: 50; }
 .landing > .sana-learn-root { position: relative; z-index: 10; }
+.landing > .sana-learn-root:has(.demo.expanded) { z-index: 60; }

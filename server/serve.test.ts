@@ -10,9 +10,9 @@ const BASE = `http://127.0.0.1:${PORT}`;
 let server: ChildProcess;
 
 before(async () => {
-  if (!existsSync(join(ROOT, 'dist/index.html'))) {
-    mkdirSync(join(ROOT, 'dist'), { recursive: true });
-    writeFileSync(join(ROOT, 'dist/index.html'), '<!doctype html>');
+  mkdirSync(join(ROOT, 'dist'), { recursive: true });
+  for (const page of ['dist/index.html', 'dist/demo.html']) {
+    if (!existsSync(join(ROOT, page))) writeFileSync(join(ROOT, page), '<!doctype html>');
   }
   server = spawn(process.execPath, ['server/serve.ts'], { cwd: ROOT, env: { PATH: process.env.PATH, PORT: String(PORT) }, stdio: 'ignore' });
   for (let i = 0; i < 50; i += 1) {
@@ -39,4 +39,10 @@ test('does not serve files outside dist', async () => {
 test('has no API and answers GET only', async () => {
   assert.equal((await fetch(`${BASE}/api/gemini`, { method: 'POST', body: '{}' })).status, 404);
   assert.equal((await fetch(`${BASE}/`, { method: 'POST', body: 'x' })).status, 405);
+});
+
+test('only the demo can be framed, and only by this site', async () => {
+  const policy = async (path: string) => (await fetch(BASE + path)).headers.get('content-security-policy') ?? '';
+  assert.match(await policy('/demo.html'), /frame-ancestors 'self'/);
+  assert.match(await policy('/'), /frame-ancestors 'none'/);
 });

@@ -34,6 +34,9 @@ function cacheFor(pathname: string) {
   return 'no-cache';
 }
 
+// Only the landing page may frame the demo; nothing else can be framed.
+const DEMO_HEADERS = { 'Content-Security-Policy': "frame-ancestors 'self'; base-uri 'self'; object-src 'none'" };
+
 function sendText(res: ServerResponse, status: number, body: string) {
   res.writeHead(status, { ...SECURITY_HEADERS, 'Content-Type': 'text/plain; charset=utf-8', 'Cache-Control': 'no-store' });
   res.end(body);
@@ -53,6 +56,7 @@ async function serveFile(req: IncomingMessage, res: ServerResponse, pathname: st
   }
   res.writeHead(200, {
     ...SECURITY_HEADERS,
+    ...(pathname === '/demo.html' ? DEMO_HEADERS : {}),
     'Content-Type': TYPES[extname(file)] ?? 'application/octet-stream',
     'Content-Length': info.size,
     'Cache-Control': cacheFor(pathname),

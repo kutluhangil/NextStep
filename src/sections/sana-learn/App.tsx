@@ -3,6 +3,7 @@ import { BellRing, ChartNoAxesColumn, Columns3, PenLine } from 'lucide-react';
 import { Link } from 'react-router-dom';
 import { useAppLink, useCopy } from '../shared/hooks';
 import { GITHUB_URL } from '../shared/links';
+import LiveDemo from './LiveDemo';
 import './style.css';
 
 const PROMOS = ['score', 'dot', 'bell', 'kanban', 'date', 'funnel'];
@@ -12,12 +13,14 @@ export default function ApplicationTracking() {
     const appLink = useAppLink();
     const [pinned, setPinned] = useState(true);
 
-    // The two floating links step aside once the footer arrives.
+    // The floating links step aside for the footer and while the demo is in use.
     useEffect(() => {
-        const footer = document.querySelector('.footer-root');
-        if (!footer) return;
-        const observer = new IntersectionObserver(([entry]) => setPinned(!entry.isIntersecting));
-        observer.observe(footer);
+        const covering = new Set<Element>();
+        const observer = new IntersectionObserver(entries => {
+            entries.forEach(({ target, isIntersecting }) => (isIntersecting ? covering.add(target) : covering.delete(target)));
+            setPinned(covering.size === 0);
+        }, { rootMargin: '0px 0px -120px 0px' });
+        document.querySelectorAll('.footer-root, .demo').forEach(element => observer.observe(element));
         return () => observer.disconnect();
     }, []);
 
@@ -44,17 +47,7 @@ export default function ApplicationTracking() {
                         </div>
                     ))}
                 </div>
-                <picture>
-                    <source media="(max-width: 950px)" srcSet="/landing/desk-1200.webp" />
-                    <img
-                        className="product-photo"
-                        src="/landing/desk-2800.webp"
-                        width="4400"
-                        height="3712"
-                        fetchPriority="high"
-                        alt={c('Kitap ve klasörlerin üstünde, NextStep açık bir dizüstü bilgisayar', 'A laptop running NextStep on top of a pile of books and binders')}
-                    />
-                </picture>
+                <LiveDemo />
             </section>
             <a className={`notice ${pinned ? '' : 'away'}`} href={GITHUB_URL} target="_blank" rel="noopener noreferrer">
                 {c('NextStep ücretsiz ve açık kaynak.', 'NextStep is free and open source.')}

@@ -87,6 +87,7 @@ flowchart LR
 | Route | Page |
 |---|---|
 | `/` | Landing page |
+| `/demo.html` | The app on sample data, framed in the landing page laptop; memory only, no account |
 | `/login` · `/register` · `/forgot-password` | Auth |
 | `/dashboard` · `/analytics` | Overview and charts |
 | `/applications` · `/add` · `/edit/:id` | The tracker |
@@ -119,6 +120,7 @@ The live site, [nextstep.kutluhangil.dev](https://nextstep.kutluhangil.dev), run
 src/pages/            Landing, auth, Dashboard, Applications, Add / Edit, Analytics, CV, Settings
 src/sections/         the seven landing page sections, each with its own scoped CSS
 src/components/       layout (top bar, about), auth shell, application form, common
+src/demo/             the landing page demo: sample data and a sandboxed store
 src/store/            useAppStore: the application model and statuses
 src/lib/              firebase, auth and Firestore services, i18n, safe storage
 server/serve.ts       serves the build (Node 24, no dependencies)

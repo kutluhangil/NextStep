@@ -8,7 +8,7 @@ import { logoutUser } from '../../lib/authService';
 
 const ITEM = 'flex min-h-10 w-full cursor-pointer items-center rounded-md px-3 text-left text-[14px] hover:bg-ns-surface';
 
-export function AppTopBar() {
+export function AppTopBar({ demo = false }: { demo?: boolean }) {
     const user = useAppStore(s => s.user);
     const setTheme = useAppStore(s => s.setTheme);
     const logout = useAppStore(s => s.logout);
@@ -56,7 +56,10 @@ export function AppTopBar() {
     const settings = [
         { label: isDark ? (tr ? 'Açık tema' : 'Light theme') : (tr ? 'Koyu tema' : 'Dark theme'), run: () => setTheme(isDark ? 'light' : 'dark') },
         { label: tr ? 'English' : 'Türkçe', run: () => setLang(tr ? 'en' : 'tr') },
-        { label: tr ? 'Çıkış yap' : 'Sign out', run: () => void handleLogout() },
+        // The demo runs in a frame, so signing up opens in the page around it.
+        demo
+            ? { label: tr ? 'Hesap oluştur' : 'Create an account', run: () => { window.top!.location.href = '/register'; } }
+            : { label: tr ? 'Çıkış yap' : 'Sign out', run: () => void handleLogout() },
     ];
 
     return (
@@ -94,7 +97,7 @@ export function AppTopBar() {
                         </button>
                         {accountOpen && (
                             <div className="absolute right-0 top-[calc(100%+3px)] min-w-[240px] rounded-[10px] bg-ns-bg p-1 shadow-[0_0_0_1px_var(--ns-border),0_8px_16px_#00000014]">
-                                <Link to="/settings" onClick={closeMenus} className={ITEM}>{t('nav.settings')}</Link>
+                                {!demo && <Link to="/settings" onClick={closeMenus} className={ITEM}>{t('nav.settings')}</Link>}
                                 {settings.map(item => <button type="button" key={item.label} onClick={() => { closeMenus(); item.run(); }} className={ITEM}>{item.label}</button>)}
                             </div>
                         )}
@@ -117,7 +120,7 @@ export function AppTopBar() {
 
             {mobileOpen && (
                 <nav aria-label={tr ? 'Mobil menü' : 'Mobile navigation'} className="absolute left-0 top-[52px] h-[calc(100svh-52px)] w-full overflow-y-auto bg-ns-bg px-6 py-8 min-[951px]:hidden">
-                    {[...pages, { to: '/settings', label: t('nav.settings') }].map(page => (
+                    {(demo ? pages : [...pages, { to: '/settings', label: t('nav.settings') }]).map(page => (
                         <Link key={page.to} to={page.to} onClick={closeMenus} aria-current={isCurrent(page.to) ? 'page' : undefined} className="flex min-h-[54px] items-center border-b border-ns-border">{page.label}</Link>
                     ))}
                     {settings.map(item => (

@@ -1,5 +1,5 @@
 /* eslint-disable react-refresh/only-export-components */
-import React, { createContext, useContext, useState } from 'react';
+import React, { createContext, useContext, useEffect, useState } from 'react';
 import { safeStorage } from './safeStorage';
 
 export type Lang = 'tr' | 'en';
@@ -211,6 +211,15 @@ export const LanguageProvider = ({ children }: { children: React.ReactNode }) =>
         setLangState(l);
         safeStorage.set('nextstep-lang', l);
     };
+
+    // Follows a change made in another tab, or between the landing page and its demo.
+    useEffect(() => {
+        const onStorage = (e: StorageEvent) => {
+            if (e.key === 'nextstep-lang' && (e.newValue === 'tr' || e.newValue === 'en')) setLangState(e.newValue);
+        };
+        window.addEventListener('storage', onStorage);
+        return () => window.removeEventListener('storage', onStorage);
+    }, []);
 
     const t = (key: TranslationKey): string =>
         translations[key]?.[lang] ?? translations[key]?.tr ?? key;
