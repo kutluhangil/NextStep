@@ -1,30 +1,48 @@
 import { useState } from 'react';
 import { motion } from 'framer-motion';
 import { Link, useNavigate } from 'react-router-dom';
+import { Eye, EyeOff, Loader2, AlertCircle } from 'lucide-react';
 import { useAppStore } from '../../store/useAppStore';
 import { registerUser, loginWithGoogle } from '../../lib/authService';
 import { useDocumentTitle } from '../../hooks/useDocumentTitle';
+import { AuthShell } from '../../components/auth/AuthShell';
+import { useLanguage } from '../../lib/i18n';
+import type { MascotMood } from '../../components/mascots';
 
-// Per-field character limits — declared once, reused in JSX + validation
 const LIMITS = {
-    firstName: { max: 50, label: 'Ad' },
-    lastName: { max: 50, label: 'Soyad' },
-    email: { max: 254, label: 'E-posta' },        // RFC 5321
-    password: { min: 6, max: 128, label: 'Şifre' }, // 128 = common ceiling
+    firstName: { max: 50 },
+    lastName: { max: 50 },
+    email: { max: 254 },
+    password: { min: 6, max: 128 },
 } as const;
 
 const Register = () => {
-    useDocumentTitle('Kayıt Ol');
+    const { lang } = useLanguage();
+    useDocumentTitle(lang === 'tr' ? 'Kayıt Ol' : 'Create Account');
+
     const [firstName, setFirstName] = useState('');
     const [lastName, setLastName] = useState('');
     const [email, setEmail] = useState('');
     const [password, setPassword] = useState('');
     const [showPass, setShowPass] = useState(false);
+    const [focusField, setFocusField] = useState<'none' | 'text' | 'password'>('none');
     const [loading, setLoading] = useState(false);
     const [error, setError] = useState('');
     const [fieldErrors, setFieldErrors] = useState<Record<string, string>>({});
+
     const login = useAppStore(state => state.login);
     const navigate = useNavigate();
+
+    const mascotMood: MascotMood =
+        error || Object.keys(fieldErrors).length > 0
+            ? 'confused'
+            : focusField === 'password'
+              ? showPass
+                  ? 'peek'
+                  : 'coverEyes'
+              : loading
+                ? 'celebrate'
+                : 'wave';
 
     const handleGoogleLogin = async () => {
         if (loading) return;
@@ -32,13 +50,17 @@ const Register = () => {
         setError('');
         try {
             const user = await loginWithGoogle();
-            const name = user.displayName || user.email?.split('@')[0] || 'Kullanıcı';
+            const name = user.displayName || user.email?.split('@')[0] || (lang === 'tr' ? 'Kullanıcı' : 'User');
             login(user.email ?? '', name, user.uid);
             navigate('/dashboard', { replace: true });
         } catch (err: unknown) {
             const e = err as { code?: string };
             if (e.code !== 'auth/popup-closed-by-user') {
-                setError('Google ile kayıt yapılamadı. Tekrar deneyin.');
+                setError(
+                    lang === 'tr'
+                        ? 'Google ile kayıt yapılamadı. Tekrar deneyin.'
+                        : 'Could not sign up with Google. Please try again.'
+                );
             }
         } finally {
             setLoading(false);
@@ -54,21 +76,35 @@ const Register = () => {
         const trimmedLast = lastName.trim();
         const displayName = `${trimmedFirst} ${trimmedLast}`.trim();
 
-        // ── Per-field validation with specific messages ──
         const errs: Record<string, string> = {};
+        if (!trimmedFirst) {
+            errs.firstName = lang === 'tr' ? 'Ad alanı zorunludur.' : 'First name is required.';
+        } else if (trimmedFirst.length > LIMITS.firstName.max) {
+            errs.firstName = lang === 'tr' ? `Ad en fazla ${LIMITS.firstName.max} karakter olabilir.` : `Max ${LIMITS.firstName.max} chars.`;
+        }
 
-        if (!trimmedFirst) errs.firstName = 'Ad alanı zorunludur.';
-        else if (trimmedFirst.length > LIMITS.firstName.max) errs.firstName = `Ad en fazla ${LIMITS.firstName.max} karakter olabilir (şu an ${trimmedFirst.length}).`;
+        if (trimmedLast.length > LIMITS.lastName.max) {
+            errs.lastName = lang === 'tr' ? `Soyad en fazla ${LIMITS.lastName.max} karakter olabilir.` : `Max ${LIMITS.lastName.max} chars.`;
+        }
 
-        if (trimmedLast.length > LIMITS.lastName.max) errs.lastName = `Soyad en fazla ${LIMITS.lastName.max} karakter olabilir (şu an ${trimmedLast.length}).`;
+        if (!trimmedEmail) {
+            errs.email = lang === 'tr' ? 'E-posta alanı zorunludur.' : 'Email is required.';
+        } else if (trimmedEmail.length > LIMITS.email.max) {
+            errs.email = lang === 'tr' ? `E-posta en fazla ${LIMITS.email.max} karakter olabilir.` : `Max ${LIMITS.email.max} chars.`;
+        } else if (!/^[a-zA-Z0-9._%+-]+@[a-zA-Z0-9.-]+\.[a-zA-Z]{2,}$/.test(trimmedEmail)) {
+            errs.email = lang === 'tr' ? 'Geçerli bir e-posta adresi girin.' : 'Enter a valid email address.';
+        }
 
-        if (!trimmedEmail) errs.email = 'E-posta alanı zorunludur.';
-        else if (trimmedEmail.length > LIMITS.email.max) errs.email = `E-posta en fazla ${LIMITS.email.max} karakter olabilir (şu an ${trimmedEmail.length}).`;
-        else if (!/^[a-zA-Z0-9._%+-]+@[a-zA-Z0-9.-]+\.[a-zA-Z]{2,}$/.test(trimmedEmail)) errs.email = 'Geçerli bir e-posta adresi girin (örn. ad@firma.com).';
-
-        if (!password) errs.password = 'Şifre alanı zorunludur.';
-        else if (password.length < LIMITS.password.min) errs.password = `Şifre en az ${LIMITS.password.min} karakter olmalı (şu an ${password.length}).`;
-        else if (password.length > LIMITS.password.max) errs.password = `Şifre en fazla ${LIMITS.password.max} karakter olabilir (şu an ${password.length}).`;
+        if (!password) {
+            errs.password = lang === 'tr' ? 'Şifre alanı zorunludur.' : 'Password is required.';
+        } else if (password.length < LIMITS.password.min) {
+            errs.password =
+                lang === 'tr'
+                    ? `Şifre en az ${LIMITS.password.min} karakter olmalı.`
+                    : `Password must be at least ${LIMITS.password.min} characters.`;
+        } else if (password.length > LIMITS.password.max) {
+            errs.password = lang === 'tr' ? `Şifre en fazla ${LIMITS.password.max} karakter olabilir.` : `Max ${LIMITS.password.max} chars.`;
+        }
 
         if (Object.keys(errs).length > 0) {
             setFieldErrors(errs);
@@ -85,152 +121,212 @@ const Register = () => {
             navigate('/dashboard', { replace: true });
         } catch (err: unknown) {
             const e = err as { code?: string; message?: string };
-            if (e.code === 'auth/email-already-in-use') setFieldErrors({ email: 'Bu e-posta adresi zaten kayıtlı. Giriş yapmayı deneyin.' });
-            else if (e.code === 'auth/weak-password') setFieldErrors({ password: 'Şifre yeterince güçlü değil. En az 6 karakter girin.' });
-            else if (e.code === 'auth/invalid-email') setFieldErrors({ email: 'Geçersiz e-posta adresi formatı.' });
-            else if (e.code === 'auth/network-request-failed') setError('Ağ bağlantısı yok. İnternetinizi kontrol edin.');
-            else setError('Kayıt yapılamadı: ' + (e.message ?? 'beklenmeyen bir hata oluştu.'));
+            if (e.code === 'auth/email-already-in-use') {
+                setFieldErrors({
+                    email:
+                        lang === 'tr'
+                            ? 'Bu e-posta zaten kayıtlı. Giriş yapmayı deneyin.'
+                            : 'This email is already registered. Try signing in.',
+                });
+            } else if (e.code === 'auth/weak-password') {
+                setFieldErrors({
+                    password:
+                        lang === 'tr' ? 'Şifre en az 6 karakter olmalı.' : 'Password must be at least 6 characters.',
+                });
+            } else if (e.code === 'auth/invalid-email') {
+                setFieldErrors({
+                    email: lang === 'tr' ? 'Geçersiz e-posta formatı.' : 'Invalid email format.',
+                });
+            } else if (e.code === 'auth/network-request-failed') {
+                setError(lang === 'tr' ? 'Ağ bağlantısı yok.' : 'No internet connection.');
+            } else {
+                setError((lang === 'tr' ? 'Kayıt yapılamadı: ' : 'Sign up failed: ') + (e.message ?? ''));
+            }
         } finally {
             setLoading(false);
         }
     };
 
-    const field = (
-        name: 'firstName' | 'lastName' | 'email',
-        label: string, value: string,
-        onChange: (v: string) => void,
-        type = 'text', placeholder = ''
-    ) => {
-        const err = fieldErrors[name];
-        const max = name === 'email' ? LIMITS.email.max : LIMITS[name].max;
-        const overLimit = value.length > max;
-        return (
-            <div>
-                <label className="mb-1.5 flex items-center justify-between text-xs font-bold uppercase tracking-wider text-black/60">
-                    <span>{label}{name !== 'lastName' && <span className="text-rose-500 ml-1" aria-hidden="true">*</span>}</span>
-                    <span className={`font-mono normal-case tracking-normal text-[10px] ${overLimit ? 'text-rose-600' : 'text-black/55'}`}>
-                        {value.length}/{max}
-                    </span>
-                </label>
-                <input type={type} value={value} onChange={e => { onChange(e.target.value); if (err) setFieldErrors(p => { const n = { ...p }; delete n[name]; return n; }); }}
-                    placeholder={placeholder}
-                    maxLength={max}
-                    aria-invalid={!!err}
-                    autoComplete={type === 'email' ? 'email' : name === 'firstName' ? 'given-name' : name === 'lastName' ? 'family-name' : 'off'}
-                    className={`w-full rounded-xl border bg-[#fafafa] px-4 py-3.5 text-base sm:text-sm font-medium text-black outline-none transition-all placeholder:text-black/45 focus:bg-white focus:ring-2 ${err ? 'border-rose-400 bg-rose-50/30 focus:ring-rose-400/20 focus:border-rose-400' : 'border-black/8 focus:border-orange-300 focus:ring-orange-400/20'}`} />
-                {err && (
-                    <p className="mt-1.5 text-xs font-semibold text-rose-600 flex items-start gap-1" role="alert">
-                        <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" className="mt-0.5 flex-shrink-0">
-                            <circle cx="12" cy="12" r="10" /><line x1="12" y1="8" x2="12" y2="12" /><line x1="12" y1="16" x2="12.01" y2="16" />
-                        </svg>
-                        {err}
-                    </p>
-                )}
-            </div>
-        );
+    const clearFieldError = (name: string) => {
+        if (fieldErrors[name]) {
+            setFieldErrors(prev => {
+                const next = { ...prev };
+                delete next[name];
+                return next;
+            });
+        }
     };
 
+    const inputClass = (hasErr?: boolean) =>
+        `w-full rounded-xl border bg-[#fafafa] px-4 py-3 text-base sm:text-sm font-medium text-[#09090b] outline-none transition-all placeholder:text-[#a1a1aa] focus:bg-white focus:ring-2 ${
+            hasErr
+                ? 'border-rose-400 bg-rose-50/40 focus:border-rose-400 focus:ring-rose-400/20'
+                : 'border-[#e4e4e7] focus:border-[#009f93] focus:ring-[#009f93]/15'
+        }`;
+
     return (
-        <div className="relative flex min-h-screen items-center justify-center bg-[#f8f8fa] px-6 py-20 overflow-hidden">
-            <div className="pointer-events-none absolute -top-32 -right-32 w-96 h-96 bg-orange-100/50 rounded-full blur-3xl" />
-            <div className="pointer-events-none absolute -bottom-32 -left-32 w-96 h-96 bg-teal-100/50 rounded-full blur-3xl" />
-
-            <motion.div initial={{ opacity: 0, y: 28 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.55, ease: 'easeOut' }}
-                className="relative w-full max-w-[440px]">
-
-                <div className="mb-8 text-center">
-                    <div className="inline-flex items-center gap-2 mb-6">
-                        <div className="w-9 h-9 rounded-2xl bg-gradient-to-br from-orange-400 to-rose-500 flex items-center justify-center shadow-lg">
-                            <span className="text-white font-bold text-sm">N</span>
-                        </div>
-                        <span className="text-xl font-bold text-[#1d1d1f] tracking-tight">NextStep</span>
+        <AuthShell
+            title={lang === 'tr' ? 'Hesap oluştur' : 'Create your account'}
+            subtitle={lang === 'tr' ? 'Kariyer takibine saniyeler içinde ücretsiz başla.' : 'Start tracking your job search free in seconds.'}
+            mascotMood={mascotMood}
+            mascotLook={{ x: focusField === 'text' ? 0.5 : 0.2, y: 0.1 }}
+        >
+            <form onSubmit={handleRegister} className="flex flex-col gap-3.5">
+                {error && (
+                    <div className="rounded-xl border border-rose-200 bg-rose-50 px-4 py-3 text-[13px] font-semibold text-rose-700">
+                        {error}
                     </div>
-                    <h1 className="text-3xl font-bold text-[#1d1d1f] tracking-tight mb-2">Hesap Oluştur</h1>
-                    <p className="text-sm text-black/50">Kariyer takibine hemen başlayın</p>
-                </div>
+                )}
 
-                <div className="bg-white rounded-[28px] border border-black/5 shadow-[0_8px_40px_rgba(0,0,0,0.08)] p-8">
-                    <form onSubmit={handleRegister} className="flex flex-col gap-4">
-                        {error && (
-                            <div className="text-xs font-semibold text-rose-600 bg-rose-50 border border-rose-100 rounded-xl px-4 py-3">{error}</div>
+                <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                    <div>
+                        <label className="mb-1.5 flex items-center justify-between text-[12px] font-semibold text-[#52525b]">
+                            <span>{lang === 'tr' ? 'Ad' : 'First name'} *</span>
+                            <span className="font-mono text-[10px] text-[#a1a1aa]">{firstName.length}/{LIMITS.firstName.max}</span>
+                        </label>
+                        <input
+                            type="text"
+                            value={firstName}
+                            maxLength={LIMITS.firstName.max}
+                            autoComplete="given-name"
+                            onFocus={() => setFocusField('text')}
+                            onBlur={() => setFocusField('none')}
+                            onChange={e => { setFirstName(e.target.value); clearFieldError('firstName'); }}
+                            className={inputClass(!!fieldErrors.firstName)}
+                            placeholder={lang === 'tr' ? 'Adın' : 'Jane'}
+                        />
+                        {fieldErrors.firstName && (
+                            <p className="mt-1 text-xs font-semibold text-rose-600 flex items-center gap-1">
+                                <AlertCircle className="w-3.5 h-3.5 shrink-0" /> {fieldErrors.firstName}
+                            </p>
                         )}
-
-                        <div className="grid grid-cols-2 gap-3">
-                            {field('firstName', 'Ad', firstName, setFirstName)}
-                            {field('lastName', 'Soyad', lastName, setLastName)}
-                        </div>
-                        {field('email', 'E-posta', email, setEmail, 'email', 'ornek@email.com')}
-
-                        <div>
-                            <label className="mb-1.5 flex items-center justify-between text-xs font-bold uppercase tracking-wider text-black/60">
-                                <span>Şifre<span className="text-rose-500 ml-1" aria-hidden="true">*</span></span>
-                                <span className={`font-mono normal-case tracking-normal text-[10px] ${password.length > LIMITS.password.max ? 'text-rose-600' : 'text-black/55'}`}>
-                                    {password.length}/{LIMITS.password.max}
-                                </span>
-                            </label>
-                            <div className="relative">
-                                <input type={showPass ? 'text' : 'password'} value={password}
-                                    onChange={e => { setPassword(e.target.value); if (fieldErrors.password) setFieldErrors(p => { const n = { ...p }; delete n.password; return n; }); }}
-                                    placeholder="En az 6 karakter" minLength={LIMITS.password.min} maxLength={LIMITS.password.max}
-                                    autoComplete="new-password"
-                                    aria-invalid={!!fieldErrors.password}
-                                    className={`w-full rounded-xl border bg-[#fafafa] px-4 py-3.5 pr-12 text-base sm:text-sm font-medium text-black outline-none transition-all placeholder:text-black/45 focus:bg-white focus:ring-2 ${fieldErrors.password ? 'border-rose-400 bg-rose-50/30 focus:ring-rose-400/20 focus:border-rose-400' : 'border-black/8 focus:border-orange-300 focus:ring-orange-400/20'}`} />
-                                <button type="button" onClick={() => setShowPass(p => !p)}
-                                    className="absolute right-4 top-1/2 -translate-y-1/2 text-black/55 hover:text-black/60 transition-colors" tabIndex={-1}>
-                                    <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
-                                        {showPass ? <><path d="M17.94 17.94A10.07 10.07 0 0112 20c-7 0-11-8-11-8a18.45 18.45 0 015.06-5.94" /><line x1="1" y1="1" x2="23" y2="23" /></> : <><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z" /><circle cx="12" cy="12" r="3" /></>}
-                                    </svg>
-                                </button>
-                            </div>
-                            {fieldErrors.password && (
-                                <p className="mt-1.5 text-xs font-semibold text-rose-600 flex items-start gap-1" role="alert">
-                                    <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" className="mt-0.5 flex-shrink-0">
-                                        <circle cx="12" cy="12" r="10" /><line x1="12" y1="8" x2="12" y2="12" /><line x1="12" y1="16" x2="12.01" y2="16" />
-                                    </svg>
-                                    {fieldErrors.password}
-                                </p>
-                            )}
-                        </div>
-
-                        <motion.button type="submit" disabled={loading || !email || !password || !firstName} whileTap={{ scale: 0.98 }}
-                            className="mt-2 w-full rounded-full bg-gradient-to-r from-orange-400 via-rose-500 to-pink-500 py-4 text-sm font-bold text-white transition-all hover:shadow-[0_8px_24px_rgba(249,115,22,0.4)] hover:-translate-y-0.5 disabled:opacity-50">
-                            {loading ? 'Hesap oluşturuluyor...' : 'Hesap Oluştur'}
-                        </motion.button>
-                    </form>
-
-                    {/* Divider */}
-                    <div className="relative mt-5 mb-4">
-                        <div className="absolute inset-0 flex items-center">
-                            <div className="w-full border-t border-black/8" />
-                        </div>
-                        <div className="relative flex justify-center">
-                            <span className="bg-white px-3 text-xs text-black/60 font-medium">veya</span>
-                        </div>
                     </div>
 
-                    {/* Google Sign Up */}
-                    <button
-                        type="button"
-                        onClick={handleGoogleLogin}
-                        disabled={loading}
-                        className="w-full flex items-center justify-center gap-3 rounded-full border border-black/10 bg-white py-3.5 text-sm font-semibold text-black/80 transition-all hover:bg-black/5 hover:border-black/15 disabled:opacity-50"
-                    >
-                        <svg width="18" height="18" viewBox="0 0 48 48">
-                            <path fill="#FFC107" d="M43.6 20H24v8h11.3C33.6 33.8 29.3 37 24 37c-7.2 0-13-5.8-13-13s5.8-13 13-13c3.1 0 5.9 1.1 8.1 2.9l5.7-5.7C34.5 5.1 29.5 3 24 3 12.4 3 3 12.4 3 24s9.4 21 21 21c10.5 0 20-7.5 20-21 0-1.3-.1-2.7-.4-4z"/>
-                            <path fill="#FF3D00" d="M6.3 14.7l6.6 4.8C14.6 15.1 18.9 12 24 12c3.1 0 5.9 1.1 8.1 2.9l5.7-5.7C34.5 5.1 29.5 3 24 3 16.3 3 9.6 7.9 6.3 14.7z"/>
-                            <path fill="#4CAF50" d="M24 45c5.2 0 9.9-1.9 13.5-5l-6.2-5.2C29.5 36.5 26.9 37 24 37c-5.2 0-9.5-3.2-11.3-7.8l-6.5 5C9.6 40.2 16.3 45 24 45z"/>
-                            <path fill="#1976D2" d="M43.6 20H24v8h11.3c-.8 2.3-2.3 4.3-4.3 5.8l6.2 5.2C41.3 36.1 44 30.7 44 24c0-1.3-.1-2.7-.4-4z"/>
-                        </svg>
-                        Google ile Kayıt Ol
-                    </button>
-
-                    <div className="mt-5 text-center text-sm text-black/50">
-                        Zaten hesabın var mı?{' '}
-                        <Link to="/login" className="font-bold text-orange-600 hover:text-orange-700 transition-colors">Giriş Yap</Link>
+                    <div>
+                        <label className="mb-1.5 flex items-center justify-between text-[12px] font-semibold text-[#52525b]">
+                            <span>{lang === 'tr' ? 'Soyad' : 'Last name'}</span>
+                            <span className="font-mono text-[10px] text-[#a1a1aa]">{lastName.length}/{LIMITS.lastName.max}</span>
+                        </label>
+                        <input
+                            type="text"
+                            value={lastName}
+                            maxLength={LIMITS.lastName.max}
+                            autoComplete="family-name"
+                            onFocus={() => setFocusField('text')}
+                            onBlur={() => setFocusField('none')}
+                            onChange={e => { setLastName(e.target.value); clearFieldError('lastName'); }}
+                            className={inputClass(!!fieldErrors.lastName)}
+                            placeholder={lang === 'tr' ? 'Soyadın' : 'Doe'}
+                        />
                     </div>
                 </div>
-            </motion.div>
-        </div>
+
+                <div>
+                    <label className="mb-1.5 block text-[12px] font-semibold text-[#52525b]">
+                        {lang === 'tr' ? 'E-posta' : 'Email'} *
+                    </label>
+                    <input
+                        type="email"
+                        value={email}
+                        maxLength={LIMITS.email.max}
+                        autoComplete="email"
+                        onFocus={() => setFocusField('text')}
+                        onBlur={() => setFocusField('none')}
+                        onChange={e => { setEmail(e.target.value); clearFieldError('email'); }}
+                        className={inputClass(!!fieldErrors.email)}
+                        placeholder="ornek@email.com"
+                    />
+                    {fieldErrors.email && (
+                        <p className="mt-1 text-xs font-semibold text-rose-600 flex items-center gap-1">
+                            <AlertCircle className="w-3.5 h-3.5 shrink-0" /> {fieldErrors.email}
+                        </p>
+                    )}
+                </div>
+
+                <div>
+                    <label className="mb-1.5 flex items-center justify-between text-[12px] font-semibold text-[#52525b]">
+                        <span>{lang === 'tr' ? 'Şifre' : 'Password'} *</span>
+                        <span className="font-mono text-[10px] text-[#a1a1aa]">{password.length}/{LIMITS.password.max}</span>
+                    </label>
+                    <div className="relative">
+                        <input
+                            type={showPass ? 'text' : 'password'}
+                            value={password}
+                            minLength={LIMITS.password.min}
+                            maxLength={LIMITS.password.max}
+                            autoComplete="new-password"
+                            onFocus={() => setFocusField('password')}
+                            onBlur={() => setFocusField('none')}
+                            onChange={e => { setPassword(e.target.value); clearFieldError('password'); }}
+                            className={`${inputClass(!!fieldErrors.password)} pr-11`}
+                            placeholder={lang === 'tr' ? 'En az 6 karakter' : 'At least 6 characters'}
+                        />
+                        <button
+                            type="button"
+                            onClick={() => setShowPass(p => !p)}
+                            className="absolute right-3.5 top-1/2 -translate-y-1/2 text-[#71717a] hover:text-[#09090b] cursor-pointer"
+                            tabIndex={-1}
+                        >
+                            {showPass ? <EyeOff className="w-4 h-4" /> : <Eye className="w-4 h-4" />}
+                        </button>
+                    </div>
+                    {fieldErrors.password && (
+                        <p className="mt-1 text-xs font-semibold text-rose-600 flex items-center gap-1">
+                            <AlertCircle className="w-3.5 h-3.5 shrink-0" /> {fieldErrors.password}
+                        </p>
+                    )}
+                </div>
+
+                <motion.button
+                    type="submit"
+                    disabled={loading || !email || !password || !firstName}
+                    whileTap={{ scale: 0.98 }}
+                    className="mt-2 w-full ns-btn-teal py-3.5 text-[14.5px] flex items-center justify-center gap-2 disabled:opacity-50 cursor-pointer"
+                >
+                    {loading && <Loader2 className="w-4 h-4 animate-spin" />}
+                    {loading
+                        ? lang === 'tr'
+                            ? 'Hesap oluşturuluyor...'
+                            : 'Creating account...'
+                        : lang === 'tr'
+                          ? 'Hesap Oluştur'
+                          : 'Create Account'}
+                </motion.button>
+            </form>
+
+            <div className="relative my-5">
+                <div className="absolute inset-0 flex items-center">
+                    <div className="w-full border-t border-[#e4e4e7]" />
+                </div>
+                <div className="relative flex justify-center">
+                    <span className="bg-white px-3 text-xs font-medium text-[#a1a1aa]">
+                        {lang === 'tr' ? 'veya' : 'or'}
+                    </span>
+                </div>
+            </div>
+
+            <button
+                type="button"
+                onClick={handleGoogleLogin}
+                disabled={loading}
+                className="w-full flex items-center justify-center gap-2.5 rounded-xl border border-[#e4e4e7] bg-white py-3 text-[14px] font-semibold text-[#18181b] hover:bg-[#fafafa] transition-colors disabled:opacity-50 cursor-pointer"
+            >
+                <svg width="18" height="18" viewBox="0 0 48 48" aria-hidden="true">
+                    <path fill="#FFC107" d="M43.6 20H24v8h11.3C33.6 33.8 29.3 37 24 37c-7.2 0-13-5.8-13-13s5.8-13 13-13c3.1 0 5.9 1.1 8.1 2.9l5.7-5.7C34.5 5.1 29.5 3 24 3 12.4 3 3 12.4 3 24s9.4 21 21 21c10.5 0 20-7.5 20-21 0-1.3-.1-2.7-.4-4z" />
+                    <path fill="#FF3D00" d="M6.3 14.7l6.6 4.8C14.6 15.1 18.9 12 24 12c3.1 0 5.9 1.1 8.1 2.9l5.7-5.7C34.5 5.1 29.5 3 24 3 16.3 3 9.6 7.9 6.3 14.7z" />
+                    <path fill="#4CAF50" d="M24 45c5.2 0 9.9-1.9 13.5-5l-6.2-5.2C29.5 36.5 26.9 37 24 37c-5.2 0-9.5-3.2-11.3-7.8l-6.5 5C9.6 40.2 16.3 45 24 45z" />
+                    <path fill="#1976D2" d="M43.6 20H24v8h11.3c-.8 2.3-2.3 4.3-4.3 5.8l6.2 5.2C41.3 36.1 44 30.7 44 24c0-1.3-.1-2.7-.4-4z" />
+                </svg>
+                {lang === 'tr' ? 'Google ile Kayıt Ol' : 'Continue with Google'}
+            </button>
+
+            <p className="mt-5 text-center text-[13.5px] text-[#71717a]">
+                {lang === 'tr' ? 'Zaten hesabın var mı?' : 'Already have an account?'}{' '}
+                <Link to="/login" className="font-semibold text-[#009f93] hover:text-[#008b80]">
+                    {lang === 'tr' ? 'Giriş Yap' : 'Sign In'}
+                </Link>
+            </p>
+        </AuthShell>
     );
 };
 
