@@ -32,8 +32,8 @@ class ErrorBoundary extends Component<{ children: ReactNode }, BoundaryState> {
             </p>
             <button onClick={() => window.location.reload()}
               style={{
-                background: 'linear-gradient(135deg, #f97316, #ec4899)', color: '#fff', border: 'none',
-                padding: '12px 28px', borderRadius: 999, fontSize: 14, fontWeight: 700, cursor: 'pointer',
+                background: '#009f93', color: '#fff', border: 'none',
+                padding: '12px 28px', borderRadius: 12, fontSize: 14, fontWeight: 700, cursor: 'pointer',
               }}>
               Yeniden Yükle
             </button>
@@ -73,8 +73,8 @@ const ProtectedRoute = ({ children }: { children: React.ReactNode }) => {
 };
 
 const PageLoader = () => (
-  <div className="min-h-screen w-full flex items-center justify-center bg-[#f8f8fa]">
-    <div className="w-8 h-8 border-4 border-black/10 border-t-black rounded-full animate-spin" />
+  <div className="min-h-screen w-full flex items-center justify-center bg-[#fafafa] dark:bg-[#09090b]">
+    <div className="w-8 h-8 border-4 border-[#009f93]/20 border-t-[#009f93] rounded-full animate-spin" />
   </div>
 );
 

@@ -2,54 +2,53 @@ import { motion } from 'framer-motion';
 import { Link } from 'react-router-dom';
 import { useDocumentTitle } from '../hooks/useDocumentTitle';
 import { useLanguage } from '../lib/i18n';
+import { BotMascot, DuoMascot } from '../components/mascots';
+import { BrandMark } from '../components/common/BrandMark';
 
 const NotFound = () => {
     const { lang } = useLanguage();
     useDocumentTitle(lang === 'tr' ? '404 — Sayfa Bulunamadı' : '404 — Page Not Found');
 
     return (
-        <div className="relative min-h-screen w-full flex items-center justify-center px-5 overflow-hidden"
-            style={{ background: '#faf9f6', minHeight: '100dvh' as React.CSSProperties['minHeight'] }}>
-            <div className="pointer-events-none absolute -top-32 -right-32 w-96 h-96 rounded-full"
-                style={{ background: 'radial-gradient(circle, rgba(249,115,22,0.12) 0%, transparent 70%)' }} />
-            <div className="pointer-events-none absolute -bottom-32 -left-32 w-96 h-96 rounded-full"
-                style={{ background: 'radial-gradient(circle, rgba(20,184,166,0.10) 0%, transparent 70%)' }} />
+        <div className="min-h-screen w-full bg-[#fafafa] text-[#09090b] flex flex-col items-center justify-center px-5 py-12">
+            <div className="mb-8">
+                <Link to="/">
+                    <BrandMark size={30} />
+                </Link>
+            </div>
 
             <motion.div
-                initial={{ opacity: 0, y: 24 }}
+                initial={{ opacity: 0, y: 18 }}
                 animate={{ opacity: 1, y: 0 }}
-                transition={{ duration: 0.6, ease: [0.16, 1, 0.3, 1] }}
-                className="relative z-10 text-center max-w-md mx-auto">
-                <p className="text-[11px] font-bold uppercase tracking-[0.28em] mb-3" style={{ color: '#f97316' }}>
-                    {lang === 'tr' ? 'Hata 404' : 'Error 404'}
-                </p>
-                <h1 className="font-black tracking-[-0.04em] leading-none mb-4"
-                    style={{
-                        fontSize: 'clamp(72px,18vw,140px)',
-                        background: 'linear-gradient(135deg, #f97316 0%, #ec4899 50%, #14b8a6 100%)',
-                        WebkitBackgroundClip: 'text',
-                        WebkitTextFillColor: 'transparent',
-                        backgroundClip: 'text',
-                    }}>
+                transition={{ duration: 0.45, ease: [0.22, 1, 0.36, 1] }}
+                className="w-full max-w-[480px] rounded-[28px] border border-[#e4e4e7] bg-white p-8 sm:p-10 text-center shadow-sm"
+            >
+                <div className="flex items-end justify-center gap-2 mb-4">
+                    <BotMascot size={86} mood="confused" />
+                    <DuoMascot size={86} mood="confused" />
+                </div>
+
+                <span className="inline-block rounded-full bg-[#009f93]/10 text-[#009f93] px-3 py-1 text-xs font-bold uppercase tracking-wider">
                     404
+                </span>
+                <h1 className="mt-3 font-display font-bold text-3xl tracking-tight text-[#09090b]">
+                    {lang === 'tr' ? 'Sayfa bulunamadı' : 'Page not found'}
                 </h1>
-                <h2 className="text-2xl font-black tracking-tight mb-3" style={{ color: '#1a1a1a' }}>
-                    {lang === 'tr' ? 'Sayfa bulunamadı.' : 'Page not found.'}
-                </h2>
-                <p className="text-base leading-relaxed mb-8" style={{ color: '#6b6560' }}>
+                <p className="mt-2 text-sm text-[#71717a] leading-relaxed">
                     {lang === 'tr'
-                        ? 'Aradığın sayfa kaldırılmış, taşınmış ya da hiç var olmamış olabilir.'
-                        : "The page you're looking for might have been removed, renamed or never existed."}
+                        ? 'Aradığın sayfa taşınmış ya da hiç var olmamış olabilir.'
+                        : "The page you're looking for might have moved or no longer exists."}
                 </p>
-                <div className="flex flex-col sm:flex-row gap-3 justify-center">
-                    <Link to="/"
-                        className="rounded-full px-8 py-3.5 text-sm font-bold text-white transition-all hover:scale-[1.03] hover:shadow-[0_8px_32px_rgba(249,115,22,0.3)]"
-                        style={{ background: 'linear-gradient(135deg, #f97316 0%, #ec4899 50%, #14b8a6 100%)' }}>
-                        {lang === 'tr' ? 'Anasayfaya Dön' : 'Back to Home'}
+
+                <div className="mt-7 flex flex-col sm:flex-row gap-2.5 justify-center">
+                    <Link to="/" className="ns-btn-teal px-6 py-3 text-sm">
+                        {lang === 'tr' ? 'Ana Sayfaya Dön' : 'Back to Home'}
                     </Link>
-                    <button onClick={() => window.history.back()}
-                        className="rounded-full px-8 py-3.5 text-sm font-semibold transition-all hover:bg-black/5"
-                        style={{ border: '1.5px solid #e2ded8', color: '#6b6560' }}>
+                    <button
+                        type="button"
+                        onClick={() => window.history.back()}
+                        className="ns-btn-outline px-6 py-3 text-sm cursor-pointer"
+                    >
                         ← {lang === 'tr' ? 'Geri Git' : 'Go Back'}
                     </button>
                 </div>

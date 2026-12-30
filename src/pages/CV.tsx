@@ -1,19 +1,18 @@
 import { useState, useRef } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
-import { useLanguage } from '../lib/i18n';
+import { Upload, Trash2, CheckCircle2, AlertTriangle, ShieldCheck, FileText } from 'lucide-react';
 import * as pdfjsLib from 'pdfjs-dist';
+import { useLanguage } from '../lib/i18n';
 import { useDocumentTitle } from '../hooks/useDocumentTitle';
 import { useAppStore } from '../store/useAppStore';
 import { useDark } from '../hooks/useDark';
-import { Trash2 } from 'lucide-react';
+import { BotMascot } from '../components/mascots';
 
-// Use bundled worker inline
 pdfjsLib.GlobalWorkerOptions.workerSrc = new URL(
     'pdfjs-dist/build/pdf.worker.min.mjs',
     import.meta.url
 ).toString();
 
-// ── ATS Scoring ────────────────────────────────────────────────────
 const ATS_KEYWORDS = [
     'experience', 'education', 'skills', 'summary', 'project', 'achievement',
     'responsible', 'developed', 'managed', 'led', 'created', 'built', 'designed',
@@ -26,7 +25,7 @@ const ATS_MUST_SECTIONS = ['experience', 'education', 'skills', 'contact', 'dene
 
 function computeATSScore(text: string): { score: number; breakdown: Record<string, number>; tips: string[] } {
     const lower = text.toLowerCase();
-    const words = lower.split(/\s+/);
+    const words = lower.split(/\s+/).filter(Boolean);
     const tips: string[] = [];
 
     const keywordScore = Math.min(30, ATS_KEYWORDS.filter(k => lower.includes(k)).length * 2);
@@ -39,22 +38,29 @@ function computeATSScore(text: string): { score: number; breakdown: Record<strin
     if (!emailScore) tips.push('E-posta adresi eklemeyi unutmayın.');
     if (!phoneScore) tips.push('Telefon numarası eksik.');
     if (linkScore === 0) tips.push('GitHub veya LinkedIn profil linki ekleyin.');
-    if (lengthScore < 15) tips.push('CV içeriği çok kısa — daha fazla deneyim/beceri ekleyin.');
+    if (lengthScore < 15) tips.push('CV içeriği çok kısa — daha fazla deneyim ve beceri ekleyin.');
     if (sectionScore < 15) tips.push('Experience, Education, Skills bölümleri net başlıklarla ayrılmalı.');
-    if (keywordScore < 15) tips.push("Sektörünüze özgü anahtar kelimeler kullanın.");
+    if (keywordScore < 15) tips.push('Sektörünüze özgü eylem fiilleri ve anahtar kelimeler kullanın.');
 
     const total = keywordScore + sectionScore + lengthScore + emailScore + phoneScore + linkScore;
     return {
         score: Math.min(100, total),
-        breakdown: { 'Anahtar Kelimeler': keywordScore, 'Bölümler': sectionScore, 'İçerik Uzunluğu': lengthScore, 'İletişim Bilgisi': emailScore + phoneScore, 'Profil Linkleri': linkScore },
+        breakdown: {
+            'Anahtar Kelimeler': keywordScore,
+            'Bölümler': sectionScore,
+            'İçerik Uzunluğu': lengthScore,
+            'İletişim Bilgisi': emailScore + phoneScore,
+            'Profil Linkleri': linkScore,
+        },
         tips,
     };
 }
 
-// ── CV Sections Parser ─────────────────────────────────────────────
 function parseCVSections(text: string): Record<string, string> {
-    const sectionHeaders = ['EXPERIENCE', 'EDUCATION', 'SKILLS', 'SUMMARY', 'CONTACT', 'PROJECTS', 'CERTIFICATIONS',
-        'DENEYİM', 'EĞİTİM', 'BECERİLER', 'ÖZET', 'İLETİŞİM', 'PROJELER'];
+    const sectionHeaders = [
+        'EXPERIENCE', 'EDUCATION', 'SKILLS', 'SUMMARY', 'CONTACT', 'PROJECTS', 'CERTIFICATIONS',
+        'DENEYİM', 'EĞİTİM', 'BECERİLER', 'ÖZET', 'İLETİŞİM', 'PROJELER',
+    ];
     const sections: Record<string, string> = {};
     let currentSection = 'Genel';
     const lines = text.split('\n');
@@ -72,30 +78,49 @@ function parseCVSections(text: string): Record<string, string> {
     return sections;
 }
 
-// ── Score Ring ─────────────────────────────────────────────────────
-const ScoreRing = ({ score, isDark }: { score: number; isDark?: boolean }) => {
-    const r = 52, c = 2 * Math.PI * r;
-    const color = score >= 75 ? '#22c55e' : score >= 50 ? '#f59e0b' : '#ef4444';
+const MAX_BREAKDOWN: Record<string, number> = {
+    'Anahtar Kelimeler': 30,
+    'Bölümler': 25,
+    'İçerik Uzunluğu': 20,
+    'İletişim Bilgisi': 20,
+    'Profil Linkleri': 5,
+};
+
+const ScoreRing = ({ score, isDark }: { score: number; isDark: boolean }) => {
+    const r = 52;
+    const c = 2 * Math.PI * r;
+    const color = score >= 75 ? '#009f93' : score >= 50 ? '#f4b400' : '#ef4444';
     return (
         <div className="relative flex items-center justify-center w-36 h-36">
             <svg viewBox="0 0 120 120" className="w-36 h-36 -rotate-90">
-                <circle cx="60" cy="60" r={r} strokeWidth="10" stroke={isDark ? 'rgba(255,255,255,0.08)' : 'rgba(0,0,0,0.06)'} fill="none" />
-                <circle cx="60" cy="60" r={r} strokeWidth="10" stroke={color} fill="none" strokeLinecap="round"
-                    strokeDasharray={c} strokeDashoffset={c - (score / 100) * c}
-                    style={{ transition: 'stroke-dashoffset 1.5s ease' }} />
+                <circle cx="60" cy="60" r={r} strokeWidth="10" stroke={isDark ? 'rgba(255,255,255,0.08)' : '#f4f4f5'} fill="none" />
+                <circle
+                    cx="60"
+                    cy="60"
+                    r={r}
+                    strokeWidth="10"
+                    stroke={color}
+                    fill="none"
+                    strokeLinecap="round"
+                    strokeDasharray={c}
+                    strokeDashoffset={c - (score / 100) * c}
+                    style={{ transition: 'stroke-dashoffset 1s cubic-bezier(0.22, 1, 0.36, 1)' }}
+                />
             </svg>
             <div className="absolute text-center">
-                <div className="text-3xl font-black" style={{ color }}>{score}</div>
-                <div className={`text-xs font-bold ${isDark ? 'text-white/60' : 'text-black/55'}`}>/ 100</div>
+                <div className="font-display text-3xl font-bold leading-none" style={{ color }}>
+                    {score}
+                </div>
+                <div className={`text-xs font-semibold mt-1 ${isDark ? 'text-zinc-400' : 'text-zinc-500'}`}>/ 100</div>
             </div>
         </div>
     );
 };
 
-// ── Main Component ─────────────────────────────────────────────────
 const CVPage = () => {
-    useDocumentTitle('CV Analizi');
-    const { t, lang } = useLanguage();
+    const { lang } = useLanguage();
+    useDocumentTitle(lang === 'tr' ? 'CV & ATS Analizi' : 'CV & ATS Audit');
+
     const cvAnalysis = useAppStore(s => s.cvAnalysis);
     const saveCVAnalysisAsync = useAppStore(s => s.saveCVAnalysisAsync);
     const deleteCVAnalysisAsync = useAppStore(s => s.deleteCVAnalysisAsync);
@@ -106,16 +131,19 @@ const CVPage = () => {
     const [loading, setLoading] = useState(false);
     const [dragOver, setDragOver] = useState(false);
     const [errorMsg, setErrorMsg] = useState('');
+    const [activeSection, setActiveSection] = useState<string>('');
     const fileRef = useRef<HTMLInputElement>(null);
 
-    // Derived values from persisted store
     const fileName = cvAnalysis?.fileName ?? '';
     const sections = cvAnalysis?.sections ?? {};
-    const atsResult = cvAnalysis
-        ? { score: cvAnalysis.atsScore, breakdown: cvAnalysis.atsBreakdown, tips: cvAnalysis.atsTips }
-        : null;
+    const sectionKeys = Object.keys(sections).filter(k => sections[k]?.trim());
+    const currentSectionKey = sectionKeys.includes(activeSection) ? activeSection : sectionKeys[0] ?? '';
 
     const processPDF = async (file: File) => {
+        if (!file.name.toLowerCase().endsWith('.pdf')) {
+            setErrorMsg(lang === 'tr' ? 'Lütfen yalnızca PDF dosyası yükleyin.' : 'Please upload a PDF file.');
+            return;
+        }
         setLoading(true);
         setErrorMsg('');
         try {
@@ -129,7 +157,6 @@ const CVPage = () => {
             }
             const parsedSections = parseCVSections(fullText);
             const ats = computeATSScore(fullText);
-            // Persist to store (local) and Firestore (cloud) so it survives navigation AND re-login
             const cv = {
                 fileName: file.name,
                 sections: parsedSections,
@@ -138,197 +165,254 @@ const CVPage = () => {
                 atsTips: ats.tips,
                 uploadedAt: Date.now(),
             };
-            if (firebaseUid) {
-                await saveCVAnalysisAsync(cv);
-            } else {
-                setCVAnalysis(cv);
-            }
+            if (firebaseUid) await saveCVAnalysisAsync(cv);
+            else setCVAnalysis(cv);
         } catch {
-            setErrorMsg(lang === 'tr' ? 'PDF okunamadı. Lütfen farklı bir dosya deneyin.' : 'Could not read PDF. Please try a different file.');
+            setErrorMsg(
+                lang === 'tr'
+                    ? 'PDF okunamadı. Metin tabanlı bir PDF deneyin.'
+                    : 'Could not read PDF. Please try a text-based PDF.'
+            );
         } finally {
             setLoading(false);
         }
     };
 
-    const handleFile = (f: File) => {
-        if (f.type !== 'application/pdf') {
-            setErrorMsg(lang === 'tr' ? 'Yalnızca PDF dosyaları desteklenmektedir.' : 'Only PDF files are supported.');
-            return;
-        }
-        if (f.size > 10 * 1024 * 1024) {
-            setErrorMsg(lang === 'tr' ? 'Dosya 10MB sınırını aşıyor.' : 'File exceeds the 10MB limit.');
-            return;
-        }
-        processPDF(f);
-    };
+    const card = isDark ? 'bg-[#141416] border-[#27272a] text-white' : 'bg-white border-[#e4e4e7] text-[#09090b]';
+    const muted = isDark ? 'text-zinc-400' : 'text-zinc-500';
 
-    const handleClearCV = async () => {
-        if (firebaseUid) {
-            await deleteCVAnalysisAsync();
-        } else {
-            setCVAnalysis(null);
-        }
-        setErrorMsg('');
-        if (fileRef.current) fileRef.current.value = '';
-    };
-
-    // Theme-aware classes
-    const cardCls = isDark ? 'bg-[#1c1c1e] border-white/5' : 'bg-white border-black/5';
-    const sectionCls = isDark ? 'bg-white/[0.03] border-white/5' : 'bg-[#fafafa] border-black/5';
-    const titleCls = isDark ? 'text-white' : 'text-[#1d1d1f]';
-    const subCls = isDark ? 'text-white/70' : 'text-black/60';
-    const mutedCls = isDark ? 'text-white/60' : 'text-black/55';
-    const dropzoneCls = isDark
-        ? 'border-white/15 bg-white/[0.03] hover:border-orange-400 hover:bg-orange-500/10'
-        : 'border-black/10 bg-white hover:border-orange-300 hover:bg-orange-50/30';
-    const dropzoneActiveCls = isDark ? 'border-orange-400 bg-orange-500/15' : 'border-orange-400 bg-orange-50/50';
+    const botMood = loading
+        ? 'scan'
+        : cvAnalysis
+          ? cvAnalysis.atsScore >= 75
+              ? 'celebrate'
+              : 'wave'
+          : 'idle';
 
     return (
-        <div className={`w-full min-h-screen ${isDark ? 'bg-[#0d0d0f]' : 'bg-[#f8f8fa]'}`}>
-            <div className="mx-auto max-w-[1000px] px-4 sm:px-6 pt-20 sm:pt-24 pb-32">
+        <div className="mx-auto max-w-[1040px] px-4 sm:px-6 pt-7 pb-10 space-y-6">
+            {/* Header Banner with Bot Mascot */}
+            <div className="rounded-[28px] bg-[#f4b400] text-[#09090b] p-6 sm:p-8 flex flex-col sm:flex-row items-center justify-between gap-6">
+                <div>
+                    <span className="inline-flex items-center gap-1.5 rounded-full bg-[#09090b] text-[#00ddb3] px-3 py-1 text-[11px] font-bold uppercase tracking-wider">
+                        <ShieldCheck className="w-3.5 h-3.5" />
+                        {lang === 'tr' ? '%100 Tarayıcı İçi · Gizli' : '100% In-Browser · Private'}
+                    </span>
+                    <h1 className="mt-3 font-display font-bold text-[30px] sm:text-[38px] tracking-[-0.035em] leading-tight">
+                        {lang === 'tr' ? 'CV & ATS Puanlayıcı' : 'CV & ATS Audit'}
+                    </h1>
+                    <p className="mt-1.5 text-[14.5px] text-[#09090b]/80 max-w-lg">
+                        {lang === 'tr'
+                            ? 'PDF dosyan tarayıcıda anında ayrıştırılır; 5 eksenli ATS puanını ve eksik noktaları saniyeler içinde gör.'
+                            : 'Your PDF is parsed locally in your browser for an instant 5-axis ATS score and actionable fixes.'}
+                    </p>
+                </div>
+                <div className="shrink-0">
+                    <BotMascot size={112} mood={botMood} />
+                </div>
+            </div>
 
-                {/* Header */}
-                <motion.div initial={{ opacity: 0, y: 16 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.5 }} className="mb-8 sm:mb-10">
-                    <p className={`text-xs font-bold tracking-[0.18em] uppercase mb-2 ${subCls}`}>CV</p>
-                    <h1 className={`text-3xl sm:text-4xl font-bold tracking-tight mb-2 ${titleCls}`}>{t('cv.title')}</h1>
-                    <p className={`text-sm ${mutedCls}`}>{t('cv.subtitle')}</p>
-                </motion.div>
+            {/* Dropzone */}
+            <div
+                onDragOver={e => { e.preventDefault(); setDragOver(true); }}
+                onDragLeave={() => setDragOver(false)}
+                onDrop={e => {
+                    e.preventDefault();
+                    setDragOver(false);
+                    const file = e.dataTransfer.files?.[0];
+                    if (file) void processPDF(file);
+                }}
+                onClick={() => fileRef.current?.click()}
+                className={`rounded-[24px] border-2 border-dashed p-8 sm:p-10 text-center cursor-pointer transition-all ${
+                    dragOver
+                        ? 'border-[#009f93] bg-[#009f93]/8'
+                        : isDark
+                          ? 'border-[#27272a] bg-[#141416] hover:border-[#00c9a7]/50'
+                          : 'border-[#d4d4d8] bg-white hover:border-[#009f93]'
+                }`}
+            >
+                <input
+                    ref={fileRef}
+                    type="file"
+                    accept="application/pdf,.pdf"
+                    className="hidden"
+                    onChange={e => {
+                        const file = e.target.files?.[0];
+                        if (file) void processPDF(file);
+                        e.target.value = '';
+                    }}
+                />
+                <div className="w-12 h-12 rounded-2xl bg-[#009f93]/12 text-[#009f93] flex items-center justify-center mx-auto mb-3">
+                    <Upload className="w-5 h-5" />
+                </div>
+                <div className="font-display font-bold text-[17px]">
+                    {loading
+                        ? lang === 'tr'
+                            ? 'Bot PDF metnini tarıyor...'
+                            : 'Bot is scanning your PDF...'
+                        : fileName
+                          ? `${fileName} (${lang === 'tr' ? 'değiştirmek için tıkla' : 'click to replace'})`
+                          : lang === 'tr'
+                            ? 'PDF CV dosyanı buraya sürükle veya tıkla'
+                            : 'Drag & drop your PDF resume here, or click to browse'}
+                </div>
+                <p className={`mt-1 text-xs ${muted}`}>
+                    {lang === 'tr'
+                        ? 'Dosya sunucuya gönderilmez; özet sonuç hesabına eşitlenir.'
+                        : 'Files stay in your browser; only your score summary syncs to your account.'}
+                </p>
+            </div>
 
-                {/* Upload Zone */}
-                <motion.div initial={{ opacity: 0, y: 20 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: 0.1 }}
-                    onDragOver={e => { e.preventDefault(); setDragOver(true); }}
-                    onDragLeave={() => setDragOver(false)}
-                    onDrop={e => { e.preventDefault(); setDragOver(false); const f = e.dataTransfer.files[0]; if (f) handleFile(f); }}
-                    onClick={() => { if (!fileName) fileRef.current?.click(); }}
-                    className={`relative group rounded-3xl border-2 border-dashed transition-all p-10 sm:p-16 text-center mb-6 ${fileName ? 'cursor-default' : 'cursor-pointer'} ${dragOver ? dropzoneActiveCls : dropzoneCls}`}
-                >
-                    <input ref={fileRef} type="file" accept=".pdf" className="hidden" onChange={e => { const f = e.target.files?.[0]; if (f) handleFile(f); }} />
-                    {loading ? (
-                        <div className="flex flex-col items-center gap-3">
-                            <svg className="animate-spin h-8 w-8 text-orange-400" viewBox="0 0 24 24" fill="none">
-                                <circle className="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" strokeWidth="4" />
-                                <path className="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4z" />
-                            </svg>
-                            <p className={`text-sm font-medium ${mutedCls}`}>{t('cv.analyzing')}</p>
-                        </div>
-                    ) : fileName ? (
-                        <div className="flex flex-col items-center gap-3">
-                            <div className={`w-12 h-12 rounded-2xl flex items-center justify-center text-2xl ${isDark ? 'bg-emerald-500/15 border border-emerald-500/30' : 'bg-emerald-50 border border-emerald-200'}`}>✅</div>
-                            <p className={`text-sm font-bold ${titleCls}`}>{fileName}</p>
-                            {cvAnalysis?.uploadedAt && (
-                                <p className={`text-xs ${subCls}`}>
-                                    {lang === 'tr' ? 'Yüklenme: ' : 'Uploaded: '}
-                                    {new Date(cvAnalysis.uploadedAt).toLocaleString(lang === 'tr' ? 'tr-TR' : 'en-US', { dateStyle: 'medium', timeStyle: 'short' })}
-                                </p>
-                            )}
-                            <div className="flex flex-wrap gap-2 mt-3 justify-center">
-                                <button type="button" onClick={(e) => { e.stopPropagation(); fileRef.current?.click(); }}
-                                    className={`rounded-full border px-4 py-2 text-xs font-bold transition-all ${isDark ? 'bg-orange-500/15 border-orange-500/30 text-orange-400 hover:bg-orange-500/25' : 'bg-orange-50 border-orange-200 text-orange-600 hover:bg-orange-100'}`}>
-                                    {lang === 'tr' ? 'Farklı CV Yükle' : 'Upload Different CV'}
-                                </button>
-                                <button type="button" onClick={(e) => { e.stopPropagation(); handleClearCV(); }}
-                                    className={`flex items-center gap-1.5 rounded-full border px-4 py-2 text-xs font-bold transition-all ${isDark ? 'bg-rose-500/15 border-rose-500/30 text-rose-400 hover:bg-rose-500/25' : 'bg-rose-50 border-rose-200 text-rose-600 hover:bg-rose-100'}`}>
-                                    <Trash2 size={12} /> {lang === 'tr' ? 'CV\'yi Kaldır' : 'Remove CV'}
-                                </button>
+            {errorMsg && (
+                <div className="rounded-xl border border-rose-300 bg-rose-50 px-4 py-3 text-sm font-semibold text-rose-700">
+                    {errorMsg}
+                </div>
+            )}
+
+            {/* Results */}
+            <AnimatePresence>
+                {cvAnalysis && (
+                    <motion.div
+                        initial={{ opacity: 0, y: 12 }}
+                        animate={{ opacity: 1, y: 0 }}
+                        exit={{ opacity: 0 }}
+                        className="space-y-5"
+                    >
+                        <div className="grid grid-cols-1 lg:grid-cols-12 gap-5">
+                            {/* Score Card */}
+                            <div className={`lg:col-span-5 rounded-[24px] border p-6 flex flex-col items-center justify-between text-center ${card}`}>
+                                <div className="w-full flex items-center justify-between mb-2">
+                                    <span className={`text-xs font-bold uppercase tracking-wider ${muted}`}>
+                                        {lang === 'tr' ? 'ATS SKORU' : 'ATS SCORE'}
+                                    </span>
+                                    <button
+                                        type="button"
+                                        onClick={() => void deleteCVAnalysisAsync()}
+                                        className="inline-flex items-center gap-1 text-xs font-semibold text-rose-500 hover:underline cursor-pointer"
+                                    >
+                                        <Trash2 className="w-3.5 h-3.5" />
+                                        {lang === 'tr' ? 'Temizle' : 'Clear'}
+                                    </button>
+                                </div>
+                                <ScoreRing score={cvAnalysis.atsScore} isDark={isDark} />
+                                <div className="mt-3">
+                                    <div className="font-display font-bold text-lg">
+                                        {cvAnalysis.atsScore >= 80
+                                            ? lang === 'tr'
+                                                ? 'Güçlü ATS Uyumu!'
+                                                : 'Strong ATS Readiness!'
+                                            : cvAnalysis.atsScore >= 55
+                                              ? lang === 'tr'
+                                                  ? 'İyi Başlangıç — Birkaç Dokunuş Gerekli'
+                                                  : 'Good Start — Room to Polish'
+                                              : lang === 'tr'
+                                                ? 'Geliştirilmesi Gerekiyor'
+                                                : 'Needs Improvement'}
+                                    </div>
+                                    <p className={`text-xs mt-1 truncate max-w-[260px] ${muted}`}>{fileName}</p>
+                                </div>
+                            </div>
+
+                            {/* Breakdown Bars */}
+                            <div className={`lg:col-span-7 rounded-[24px] border p-6 ${card}`}>
+                                <h2 className="font-display font-bold text-[17px] mb-5">
+                                    {lang === 'tr' ? '5 Eksenli Puan Kırılımı' : '5-Axis Score Breakdown'}
+                                </h2>
+                                <div className="space-y-4">
+                                    {Object.entries(cvAnalysis.atsBreakdown).map(([k, v]) => {
+                                        const max = MAX_BREAKDOWN[k] ?? 25;
+                                        const pct = Math.min(100, Math.round((v / max) * 100));
+                                        return (
+                                            <div key={k}>
+                                                <div className="flex justify-between text-xs font-semibold mb-1.5">
+                                                    <span>{k}</span>
+                                                    <span className={muted}>
+                                                        {v} / {max}
+                                                    </span>
+                                                </div>
+                                                <div className={`h-2.5 rounded-full overflow-hidden ${isDark ? 'bg-white/8' : 'bg-[#f4f4f5]'}`}>
+                                                    <div
+                                                        className="h-full rounded-full bg-[#009f93] transition-all duration-500"
+                                                        style={{ width: `${pct}%` }}
+                                                    />
+                                                </div>
+                                            </div>
+                                        );
+                                    })}
+                                </div>
                             </div>
                         </div>
-                    ) : (
-                        <div className="flex flex-col items-center gap-3">
-                            <div className={`w-14 h-14 rounded-2xl flex items-center justify-center text-3xl group-hover:scale-110 transition-transform ${isDark ? 'bg-white/5' : 'bg-black/5'}`}>📄</div>
-                            <p className={`text-base font-semibold ${titleCls}`}>{t('cv.dropzone')}</p>
-                            <p className={`text-xs ${subCls}`}>PDF • Maks. 10MB</p>
-                        </div>
-                    )}
-                </motion.div>
 
-                {/* Error message */}
-                {errorMsg && (
-                    <motion.div initial={{ opacity: 0, y: -8 }} animate={{ opacity: 1, y: 0 }}
-                        className={`rounded-2xl border px-5 py-3 text-sm font-semibold flex items-center gap-2 mb-5 ${isDark ? 'bg-rose-500/10 border-rose-500/30 text-rose-300' : 'bg-rose-50 border-rose-200 text-rose-700'}`}
-                        role="alert">
-                        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5">
-                            <circle cx="12" cy="12" r="10" /><line x1="12" y1="8" x2="12" y2="12" /><line x1="12" y1="16" x2="12.01" y2="16" />
-                        </svg>
-                        {errorMsg}
+                        {/* Improvement Tips */}
+                        <div className={`rounded-[24px] border p-6 ${card}`}>
+                            <h2 className="font-display font-bold text-[17px] mb-4">
+                                {lang === 'tr' ? 'İyileştirme Önerileri' : 'Actionable Recommendations'}
+                            </h2>
+                            {cvAnalysis.atsTips.length === 0 ? (
+                                <div className="flex items-center gap-2.5 text-sm font-semibold text-[#009f93]">
+                                    <CheckCircle2 className="w-5 h-5" />
+                                    {lang === 'tr'
+                                        ? 'Tüm temel ATS kontrolleri başarıyla geçti!'
+                                        : 'All core ATS checks passed!'}
+                                </div>
+                            ) : (
+                                <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                                    {cvAnalysis.atsTips.map(tip => (
+                                        <div
+                                            key={tip}
+                                            className={`flex items-start gap-2.5 rounded-xl border p-3.5 text-sm ${
+                                                isDark
+                                                    ? 'bg-amber-500/8 border-amber-500/20 text-amber-200'
+                                                    : 'bg-[#FFFBEB] border-amber-200 text-amber-900'
+                                            }`}
+                                        >
+                                            <AlertTriangle className="w-4 h-4 shrink-0 mt-0.5 text-amber-500" />
+                                            <span>{tip}</span>
+                                        </div>
+                                    ))}
+                                </div>
+                            )}
+                        </div>
+
+                        {/* Parsed Sections */}
+                        {sectionKeys.length > 0 && (
+                            <div className={`rounded-[24px] border p-6 ${card}`}>
+                                <div className="flex items-center gap-2 mb-4">
+                                    <FileText className="w-4 h-4 text-[#009f93]" />
+                                    <h2 className="font-display font-bold text-[17px]">
+                                        {lang === 'tr' ? 'Ayrıştırılan CV Bölümleri' : 'Parsed CV Sections'}
+                                    </h2>
+                                </div>
+                                <div className="flex flex-wrap gap-2 mb-4">
+                                    {sectionKeys.map(key => (
+                                        <button
+                                            type="button"
+                                            key={key}
+                                            onClick={() => setActiveSection(key)}
+                                            className={`rounded-xl px-3.5 py-1.5 text-xs font-semibold transition-colors cursor-pointer ${
+                                                currentSectionKey === key
+                                                    ? 'bg-[#009f93] text-white'
+                                                    : isDark
+                                                      ? 'bg-white/6 text-zinc-300 hover:bg-white/10'
+                                                      : 'bg-[#f4f4f5] text-zinc-700 hover:bg-[#e4e4e7]'
+                                            }`}
+                                        >
+                                            {key}
+                                        </button>
+                                    ))}
+                                </div>
+                                <pre
+                                    className={`rounded-2xl border p-4 text-xs sm:text-sm whitespace-pre-wrap font-sans leading-relaxed max-h-[300px] overflow-y-auto ${
+                                        isDark ? 'bg-[#0d0d10] border-[#27272a] text-zinc-200' : 'bg-[#fafafa] border-[#e4e4e7] text-zinc-800'
+                                    }`}
+                                >
+                                    {sections[currentSectionKey]?.trim()}
+                                </pre>
+                            </div>
+                        )}
                     </motion.div>
                 )}
-
-                {/* Results */}
-                <AnimatePresence>
-                    {atsResult && (
-                        <motion.div key="results" initial={{ opacity: 0, y: 24 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.5 }}
-                            className="flex flex-col gap-5">
-
-                            {/* ATS Score */}
-                            <div className={`rounded-3xl border shadow-[0_2px_24px_#00000008] p-6 sm:p-8 ${cardCls}`}>
-                                <h3 className={`text-base font-bold mb-6 ${titleCls}`}>{t('cv.atsScore')}</h3>
-                                <div className="flex flex-col sm:flex-row items-center sm:items-start gap-8">
-                                    <ScoreRing score={atsResult.score} isDark={isDark} />
-                                    <div className="flex-1 w-full">
-                                        <div className="space-y-3 mb-5">
-                                            {Object.entries(atsResult.breakdown).map(([k, v]) => {
-                                                const maxMap: Record<string, number> = {
-                                                    'Anahtar Kelimeler': 30,
-                                                    'Bölümler': 25,
-                                                    'İçerik Uzunluğu': 20,
-                                                    'İletişim Bilgisi': 20,
-                                                    'Profil Linkleri': 5,
-                                                };
-                                                const max = maxMap[k] ?? 30;
-                                                return (
-                                                    <div key={k}>
-                                                        <div className={`flex justify-between text-xs font-medium mb-1 ${subCls}`}>
-                                                            <span>{k}</span><span>{v} / {max}</span>
-                                                        </div>
-                                                        <div className={`h-2 rounded-full overflow-hidden ${isDark ? 'bg-white/8' : 'bg-black/5'}`}>
-                                                            <motion.div className="h-full rounded-full"
-                                                                initial={{ width: 0 }}
-                                                                animate={{ width: `${Math.min((v / max) * 100, 100)}%` }}
-                                                                transition={{ duration: 0.8, ease: 'easeOut' }}
-                                                                style={{ background: 'linear-gradient(90deg, #f97316, #14b8a6)' }} />
-                                                        </div>
-                                                    </div>
-                                                );
-                                            })}
-                                        </div>
-                                        {atsResult.tips.length > 0 && (
-                                            <div className={`rounded-2xl border p-4 ${isDark ? 'bg-amber-500/10 border-amber-500/20' : 'bg-amber-50 border-amber-100'}`}>
-                                                <p className={`text-xs font-bold mb-2 ${isDark ? 'text-amber-300' : 'text-amber-700'}`}>💡 {lang === 'tr' ? 'İyileştirme Önerileri' : 'Suggestions'}</p>
-                                                <ul className="space-y-1">
-                                                    {atsResult.tips.map((tip, i) => (
-                                                        <li key={i} className={`text-xs flex items-start gap-2 ${isDark ? 'text-amber-200' : 'text-amber-600'}`}>
-                                                            <span className="mt-0.5 flex-shrink-0">→</span>{tip}
-                                                        </li>
-                                                    ))}
-                                                </ul>
-                                            </div>
-                                        )}
-                                    </div>
-                                </div>
-                            </div>
-
-                            {/* CV Sections */}
-                            {Object.entries(sections).filter(([, v]) => v.trim().length > 10).length > 0 && (
-                                <div className={`rounded-3xl border shadow-[0_2px_24px_#00000008] p-6 sm:p-8 ${cardCls}`}>
-                                    <h3 className={`text-base font-bold mb-5 ${titleCls}`}>{lang === 'tr' ? 'CV Bölümleri' : 'CV Sections'}</h3>
-                                    <div className="space-y-4">
-                                        {Object.entries(sections).filter(([, v]) => v.trim().length > 10).map(([section, content]) => (
-                                            <details key={section} className={`group rounded-2xl border overflow-hidden ${sectionCls}`}>
-                                                <summary className={`flex justify-between items-center px-5 py-4 cursor-pointer font-semibold text-sm list-none ${titleCls}`}>
-                                                    {section || 'Genel'}
-                                                    <svg className={`w-4 h-4 group-open:rotate-180 transition-transform ${subCls}`} fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth="2"><path strokeLinecap="round" strokeLinejoin="round" d="M19 9l-7 7-7-7" /></svg>
-                                                </summary>
-                                                <pre className={`px-5 pb-4 text-xs leading-relaxed whitespace-pre-wrap font-sans ${subCls}`}>{content.trim()}</pre>
-                                            </details>
-                                        ))}
-                                    </div>
-                                </div>
-                            )}
-
-                        </motion.div>
-                    )}
-                </AnimatePresence>
-            </div>
+            </AnimatePresence>
         </div>
     );
 };
