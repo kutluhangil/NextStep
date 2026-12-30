@@ -1,8 +1,12 @@
 {
-    "rewrites": [
-        {
-            "source": "/(.*)",
-            "destination": "/index.html"
-        }
-    ]
+  "buildCommand": "mkdir -p dist && touch dist/.keep",
+  "installCommand": "true",
+  "outputDirectory": "dist",
+  "redirects": [
+    {
+      "source": "/:path*",
+      "destination": "https://nextstep.kutluhangil.dev/:path*",
+      "permanent": true
+    }
+  ]
 }

@@ -695,7 +695,7 @@ const LandingPage = () => {
                         <FooterCol title={lang === 'tr' ? 'Kaynak' : 'Resources'} links={[
                             { label: lang === 'tr' ? 'Giriş Yap' : 'Sign In', onClick: () => navigate('/login') },
                             { label: lang === 'tr' ? 'Kayıt Ol' : 'Sign Up', onClick: () => navigate('/register') },
-                            { label: lang === 'tr' ? 'İletişim' : 'Contact', href: 'mailto:kutluhangul@windowslive.com' },
+                            { label: lang === 'tr' ? 'İletişim' : 'Contact', href: 'mailto:destek@kutluhangil.dev' },
                         ]} />
                     </div>
 

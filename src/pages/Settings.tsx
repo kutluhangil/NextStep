@@ -61,16 +61,16 @@ const Settings = () => {
                     feedback_type: fbType,
                     feedback_message: fbMessage,
                     user_email: user?.email ?? 'anonymous',
-                    to_email: 'kutluhangul@windowslive.com',
+                    to_email: 'destek@kutluhangil.dev',
                 }, publicKey);
             } else {
-                window.location.href = `mailto:kutluhangul@windowslive.com?subject=NextStep Feedback: ${fbType}&body=${encodeURIComponent(fbMessage)}`;
+                window.location.href = `mailto:destek@kutluhangil.dev?subject=NextStep Feedback: ${fbType}&body=${encodeURIComponent(fbMessage)}`;
             }
             setFbSent(true);
             setFbMessage('');
             setTimeout(() => setFbSent(false), 3500);
         } catch {
-            window.location.href = `mailto:kutluhangul@windowslive.com?subject=NextStep Feedback: ${fbType}&body=${encodeURIComponent(fbMessage)}`;
+            window.location.href = `mailto:destek@kutluhangil.dev?subject=NextStep Feedback: ${fbType}&body=${encodeURIComponent(fbMessage)}`;
         } finally {
             setFbSending(false);
         }
@@ -418,7 +418,7 @@ const Settings = () => {
                                 </div>
                             </div>
                             <div className="flex items-center justify-between gap-3 flex-wrap">
-                                <p className={`text-xs ${subColor}`}>→ kutluhangul@windowslive.com</p>
+                                <p className={`text-xs ${subColor}`}>→ destek@kutluhangil.dev</p>
                                 <button onClick={handleFeedback} disabled={!fbMessage.trim() || fbSending || fbSent}
                                     className="rounded-full px-5 sm:px-6 py-2.5 text-sm font-bold text-white transition-all hover:-translate-y-0.5 disabled:opacity-50 whitespace-nowrap"
                                     style={{ background: fbSent ? '#22c55e' : 'linear-gradient(135deg, #f97316, #14b8a6)' }}>

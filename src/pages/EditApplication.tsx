@@ -1,4 +1,4 @@
-import React, { useState, useEffect } from 'react';
+import React, { useState } from 'react';
 import { useNavigate, useParams } from 'react-router-dom';
 import { motion, AnimatePresence } from 'framer-motion';
 import { useAppStore } from '../store/useAppStore';
@@ -85,13 +85,14 @@ const EditApplication = () => {
         ? "w-full rounded-xl border border-white/8 bg-white/5 px-4 py-3 text-sm font-medium text-white transition-all placeholder:text-white/45 focus:outline-none focus:ring-2 focus:ring-orange-400/30 focus:border-orange-300"
         : "w-full rounded-xl border border-black/8 bg-[#fafafa] px-4 py-3 text-sm font-medium text-black transition-all placeholder:text-black/45 focus:outline-none focus:ring-2 focus:ring-orange-400/30 focus:border-orange-300";
 
-    const [form, setForm] = useState<Partial<Application>>({});
+    const [form, setForm] = useState<Partial<Application>>({ ...application });
+    const [loadedApplication, setLoadedApplication] = useState(application);
 
-    useEffect(() => {
-        if (application) {
-            setForm({ ...application });
-        }
-    }, [application]);
+    // The record can arrive or change after the first render; refill the form when it does.
+    if (application !== loadedApplication) {
+        setLoadedApplication(application);
+        if (application) setForm({ ...application });
+    }
 
     if (!application) {
         return (

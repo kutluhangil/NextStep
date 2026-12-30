@@ -22,3 +22,8 @@ dist-ssr
 *.njsproj
 *.sln
 *.sw?
+
+# Server secrets
+deploy/.env
+deploy/tunnel.env
+.vercel

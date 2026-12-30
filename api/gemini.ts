@@ -1,44 +1,87 @@
-// Server-side Gemini proxy: the API key stays in Vercel (GEMINI_API_KEY) and never reaches the browser.
-const MODEL = process.env.GEMINI_MODEL ?? "gemini-2.5-flash";
+// Gemini proxy: GEMINI_API_KEY stays on the server and never reaches the browser.
+const MODEL = process.env.GEMINI_MODEL ?? 'gemini-2.5-flash';
 const MAX_CHARS = 24_000;
+const MAX_MESSAGES = 40;
+const WINDOW_MS = 60_000;
+const MAX_PER_WINDOW = 10;
+// The whole site shares one daily budget, so a flood of visitors cannot run up the bill.
+const DAILY_LIMIT = Number(process.env.DAILY_CHAT_LIMIT) || 300;
 
-type Part = { text?: unknown };
-type Content = { role?: unknown; parts?: Part[] };
-
-function clean(contents: unknown): { role?: string; parts: { text: string }[] }[] | null {
-  if (!Array.isArray(contents) || contents.length === 0 || contents.length > 40) return null;
-  let size = 0;
-  const out = [];
-  for (const c of contents as Content[]) {
-    if (!Array.isArray(c?.parts)) return null;
-    const parts = c.parts.map((p) => ({ text: String(p?.text ?? "") }));
-    size += parts.reduce((n, p) => n + p.text.length, 0);
-    out.push({ ...(c.role === "user" || c.role === "model" ? { role: c.role } : {}), parts });
-  }
-  return size > MAX_CHARS ? null : out;
+interface Content {
+    role?: 'user' | 'model';
+    parts: { text: string }[];
 }
 
-export default async function handler(req: any, res: any) {
-  res.setHeader("Cache-Control", "no-store");
-  if (req.method !== "POST") return res.status(405).json({ error: "POST only" });
-  const key = process.env.GEMINI_API_KEY;
-  if (!key) return res.status(503).json({ error: "Gemini is not configured" });
+interface GeminiAnswer {
+    candidates?: { content?: { parts?: { text?: string }[] } }[];
+}
 
-  const contents = clean(req.body?.contents);
-  if (!contents) return res.status(400).json({ error: "Invalid request" });
+const recent = new Map<string, number[]>();
+let budget = { day: '', used: 0 };
 
-  try {
-    const upstream = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/${MODEL}:generateContent`, {
-      method: "POST",
-      headers: { "Content-Type": "application/json", "x-goog-api-key": key },
-      body: JSON.stringify({ contents }),
-      signal: AbortSignal.timeout(30_000),
-    });
-    const json = await upstream.json().catch(() => ({}));
-    if (!upstream.ok) return res.status(502).json({ error: json?.error?.message ?? `Gemini error ${upstream.status}` });
-    const text = json?.candidates?.[0]?.content?.parts?.map((p: Part) => p.text ?? "").join("") ?? "";
-    return res.status(200).json({ text });
-  } catch {
-    return res.status(504).json({ error: "Gemini did not answer in time" });
-  }
+function isRateLimited(ip: string): boolean {
+    const now = Date.now();
+    const hits = (recent.get(ip) ?? []).filter((time) => now - time < WINDOW_MS);
+    if (recent.size > 5_000) recent.clear();
+    recent.set(ip, [...hits, now]);
+    return hits.length >= MAX_PER_WINDOW;
+}
+
+function takeFromBudget(): boolean {
+    const day = new Date().toISOString().slice(0, 10);
+    if (budget.day !== day) budget = { day, used: 0 };
+    if (budget.used >= DAILY_LIMIT) return false;
+    budget.used += 1;
+    return true;
+}
+
+function clean(contents: unknown): Content[] | null {
+    if (!Array.isArray(contents) || contents.length === 0 || contents.length > MAX_MESSAGES) return null;
+    let size = 0;
+    const out: Content[] = [];
+    for (const content of contents) {
+        if (!Array.isArray(content?.parts)) return null;
+        const parts = content.parts.map((part: { text?: unknown } | null) => ({ text: String(part?.text ?? '') }));
+        size += parts.reduce((sum: number, part: { text: string }) => sum + part.text.length, 0);
+        out.push(content.role === 'user' || content.role === 'model' ? { role: content.role, parts } : { parts });
+    }
+    return size > MAX_CHARS ? null : out;
+}
+
+// Cloudflare replaces 502 and 504 answers with its own page, so failures use 503.
+const reply = (status: number, body: { text: string } | { error: string }) =>
+    Response.json(body, { status, headers: { 'Cache-Control': 'no-store' } });
+
+export async function POST(request: Request): Promise<Response> {
+    const site = request.headers.get('sec-fetch-site');
+    if (site && site !== 'same-origin') return reply(403, { error: 'Forbidden' });
+
+    const key = process.env.GEMINI_API_KEY;
+    if (!key) return reply(503, { error: 'Gemini is not configured' });
+    if (isRateLimited(request.headers.get('cf-connecting-ip') ?? 'unknown')) {
+        return reply(429, { error: 'Too many requests, try again in a minute' });
+    }
+
+    const body = (await request.json().catch(() => null)) as { contents?: unknown } | null;
+    const contents = clean(body?.contents);
+    if (!contents) return reply(400, { error: 'Invalid request' });
+    if (!takeFromBudget()) return reply(429, { error: 'The daily limit is reached, try again tomorrow' });
+
+    try {
+        const upstream = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/${MODEL}:generateContent`, {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json', 'x-goog-api-key': key },
+            body: JSON.stringify({ contents }),
+            signal: AbortSignal.timeout(30_000),
+        });
+        const json = (await upstream.json().catch(() => null)) as GeminiAnswer | null;
+        if (!upstream.ok) {
+            console.error(`Gemini answered ${upstream.status}`);
+            return reply(503, { error: 'The assistant is not available right now, try again later' });
+        }
+        const parts = json?.candidates?.[0]?.content?.parts ?? [];
+        return reply(200, { text: parts.map((part) => part.text ?? '').join('') });
+    } catch {
+        return reply(503, { error: 'Gemini did not answer in time' });
+    }
 }

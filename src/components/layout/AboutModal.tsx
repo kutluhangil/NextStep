@@ -255,7 +255,7 @@ export const AboutModal = ({ isOpen, onClose }: Props) => {
                                     {[
                                         { href: 'https://github.com/kutluhangil', icon: <Github size={16} />, label: 'GitHub', bg: INK, color: '#fff', shadow: 'rgba(26,26,26,0.2)' },
                                         { href: 'https://www.linkedin.com/in/kutluhangil/', icon: <Linkedin size={16} />, label: 'LinkedIn', bg: '#0A66C2', color: '#fff', shadow: 'rgba(10,102,194,0.25)' },
-                                        { href: 'mailto:kutluhangul@windowslive.com', icon: <Mail size={16} />, label: c.contact, bg: '#fff', color: INK, shadow: 'rgba(0,0,0,0.05)', border: `1px solid ${BORDER}` },
+                                        { href: 'mailto:destek@kutluhangil.dev', icon: <Mail size={16} />, label: c.contact, bg: '#fff', color: INK, shadow: 'rgba(0,0,0,0.05)', border: `1px solid ${BORDER}` },
                                     ].map(({ href, icon, label, bg, color, shadow, border }) => (
                                         <a key={label} href={href} target="_blank" rel="noopener noreferrer" style={{ textDecoration: 'none' }}>
                                             <motion.div

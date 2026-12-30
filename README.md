@@ -110,15 +110,21 @@ npm install
 npm run dev      # http://localhost:5173
 npm run build
 npm run lint
+npm test
 ```
 
-`.env` takes the seven `VITE_FIREBASE_*` values, `GEMINI_API_KEY` for the career chat (read only by the `api/gemini.ts` server function, never bundled) and the three `VITE_EMAILJS_*` values for the feedback form.
+`.env` takes the seven `VITE_FIREBASE_*` values and the three `VITE_EMAILJS_*` values for the feedback form. `GEMINI_API_KEY` for the career chat is read only by the server (`api/gemini.ts`) and is never bundled; to try the chat locally run `npm run build` and `GEMINI_API_KEY=… npm start` (http://localhost:8080).
+
+The live site, [nextstep.kutluhangil.dev](https://nextstep.kutluhangil.dev), runs on a home server behind a Cloudflare Tunnel. `deploy/deploy.sh` lints, tests, builds and publishes it; it needs `deploy/.env` and `deploy/tunnel.env`, which stay out of git.
 
 ```
 src/pages/            Landing, auth, Dashboard, Applications, Add / Edit, Analytics, CV, Settings
 src/components/       layout (navbar, about), common (Gemini widget, floating dock, reveal), analytics
 src/store/            useAppStore: the application model and statuses
 src/lib/              firebase, auth and Firestore services, i18n, safe storage
+api/gemini.ts         Gemini proxy with per-visitor and daily limits
+server/serve.ts       serves the build and the proxy (Node 24, no dependencies)
+deploy/               Docker Compose setup and deploy script
 public/               screenshots
 ```
 
